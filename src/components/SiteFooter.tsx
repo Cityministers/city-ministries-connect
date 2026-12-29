@@ -8,6 +8,7 @@ const footerLinks = [
   { to: "/add-church", label: "Add your Church" },
   { to: "/report-abuse", label: "Report Abuse" },
   { to: "/terms", label: "User Agreement" },
+  { to: "/privacy", label: "Privacy Policy" },
   { to: "/donate", label: "Donate" },
   { to: "/feedback", label: "Feedback" },
 ] as const;

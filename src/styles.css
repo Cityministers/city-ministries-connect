@@ -293,3 +293,20 @@
   }
 }
 
+
+/* Free map: keep the required credit quiet and dark instead of a white chip. */
+.maplibregl-map .maplibregl-ctrl.maplibregl-ctrl-attrib,
+.maplibregl-map .maplibregl-ctrl.maplibregl-ctrl-attrib.maplibregl-compact {
+  background-color: rgb(23 19 32 / 0.82);
+  color: #b9b6c9;
+}
+.maplibregl-map .maplibregl-ctrl-attrib a {
+  color: #d8d4e6;
+}
+.maplibregl-map .maplibregl-ctrl-attrib-button {
+  filter: invert(1);
+  opacity: 0.7;
+}
+.maplibregl-canvas:focus-visible {
+  outline: none;
+}

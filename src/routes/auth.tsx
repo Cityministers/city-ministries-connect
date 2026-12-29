@@ -242,6 +242,13 @@ function AuthPage() {
               >
                 {t("User & Privacy Agreement")}
               </Link>
+              {" · "}
+              <Link
+                to="/privacy"
+                className="text-sand underline decoration-mist/40 underline-offset-2"
+              >
+                {t("Privacy Policy")}
+              </Link>
             </p>
           )}
 

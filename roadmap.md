@@ -22,3 +22,14 @@
 - [x] Match the Needs map to the Ministries/Prayers map size exactly (60% of screen, at least 320px); no larger, no smaller.
 
 - [ ] Spiritual Rant: product/UX/safety/technical plan discussion (planning only, no build)
+
+## iPhone app (approved plan Dec 29 2026)
+- [x] Website: free map in place of Google Maps on all three maps, no zoom buttons
+- [x] Website: hide Spiritual Rant (menu, homepage, page redirects home)
+- [x] Website: privacy policy page linked from footer and sign-up
+- [ ] Set up the iPhone app with its own accounts and content
+- [ ] App: sign-in with Apple, Google and email
+- [ ] App: map and posts
+- [ ] App: church pages and prayer walls
+- [ ] App: profile, delete account, report, block, terms agreement
+- [ ] App: Apple checklist and store listing

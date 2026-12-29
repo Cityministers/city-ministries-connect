@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowLeft, HandHelping, Loader2, Mic, Pencil, RotateCcw, Sparkles, Square } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -10,6 +10,10 @@ import { topicalVerses, topicsForKeywords, type YVTopic } from "@/lib/youversion
 import { usfmToReference } from "@/lib/bible";
 
 export const Route = createFileRoute("/rant")({
+  // Hidden for now: the page stays in the code but nobody can open it.
+  beforeLoad: () => {
+    throw redirect({ to: "/" });
+  },
   head: () => ({
     meta: [
       { title: "Spiritual Rant — City Ministers" },

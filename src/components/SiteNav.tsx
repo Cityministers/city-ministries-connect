@@ -16,7 +16,6 @@ import {
 type MenuLink = { label: string; to: string } | { label: string; href: string };
 
 const menuLinks: MenuLink[] = [
-  { to: "/rant", label: "Spiritual Rant" },
   { to: "/about", label: "About Us" },
   {
     href: "https://josephdraper-portfolio-showcase.lovable.app/",
@@ -25,6 +24,7 @@ const menuLinks: MenuLink[] = [
   { to: "/contact", label: "Contact" },
   { to: "/report-abuse", label: "Report Abuse" },
   { to: "/terms", label: "User & Privacy Agreement" },
+  { to: "/privacy", label: "Privacy Policy" },
 ];
 
 const rowClass =

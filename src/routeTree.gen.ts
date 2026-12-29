@@ -23,6 +23,7 @@ import { Route as MapRouteImport } from './routes/map'
 import { Route as MinistriesRouteImport } from './routes/ministries'
 import { Route as MinistryMindsetRouteImport } from './routes/ministry-mindset'
 import { Route as NeedsRouteImport } from './routes/needs'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RantRouteImport } from './routes/rant'
 import { Route as RecommendationsDemoRouteImport } from './routes/recommendations-demo'
 import { Route as ReportAbuseRouteImport } from './routes/report-abuse'
@@ -121,6 +122,11 @@ const MinistryMindsetRoute = MinistryMindsetRouteImport.update({
 const NeedsRoute = NeedsRouteImport.update({
   id: '/needs',
   path: '/needs',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RantRoute = RantRouteImport.update({
@@ -293,6 +299,7 @@ export interface FileRoutesByFullPath {
   '/ministries': typeof MinistriesRoute
   '/ministry-mindset': typeof MinistryMindsetRoute
   '/needs': typeof NeedsRoute
+  '/privacy': typeof PrivacyRoute
   '/rant': typeof RantRoute
   '/recommendations-demo': typeof RecommendationsDemoRoute
   '/report-abuse': typeof ReportAbuseRoute
@@ -338,6 +345,7 @@ export interface FileRoutesByTo {
   '/ministries': typeof MinistriesRoute
   '/ministry-mindset': typeof MinistryMindsetRoute
   '/needs': typeof NeedsRoute
+  '/privacy': typeof PrivacyRoute
   '/rant': typeof RantRoute
   '/recommendations-demo': typeof RecommendationsDemoRoute
   '/report-abuse': typeof ReportAbuseRoute
@@ -385,6 +393,7 @@ export interface FileRoutesById {
   '/ministries': typeof MinistriesRoute
   '/ministry-mindset': typeof MinistryMindsetRoute
   '/needs': typeof NeedsRoute
+  '/privacy': typeof PrivacyRoute
   '/rant': typeof RantRoute
   '/recommendations-demo': typeof RecommendationsDemoRoute
   '/report-abuse': typeof ReportAbuseRoute
@@ -432,6 +441,7 @@ export interface FileRouteTypes {
     | '/ministries'
     | '/ministry-mindset'
     | '/needs'
+    | '/privacy'
     | '/rant'
     | '/recommendations-demo'
     | '/report-abuse'
@@ -477,6 +487,7 @@ export interface FileRouteTypes {
     | '/ministries'
     | '/ministry-mindset'
     | '/needs'
+    | '/privacy'
     | '/rant'
     | '/recommendations-demo'
     | '/report-abuse'
@@ -523,6 +534,7 @@ export interface FileRouteTypes {
     | '/ministries'
     | '/ministry-mindset'
     | '/needs'
+    | '/privacy'
     | '/rant'
     | '/recommendations-demo'
     | '/report-abuse'
@@ -570,6 +582,7 @@ export interface RootRouteChildren {
   MinistriesRoute: typeof MinistriesRoute
   MinistryMindsetRoute: typeof MinistryMindsetRoute
   NeedsRoute: typeof NeedsRoute
+  PrivacyRoute: typeof PrivacyRoute
   RantRoute: typeof RantRoute
   RecommendationsDemoRoute: typeof RecommendationsDemoRoute
   ReportAbuseRoute: typeof ReportAbuseRoute
@@ -685,6 +698,13 @@ declare module '@tanstack/react-router' {
       path: '/needs'
       fullPath: '/needs'
       preLoaderRoute: typeof NeedsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/rant': {
@@ -955,6 +975,7 @@ const rootRouteChildren: RootRouteChildren = {
   MinistriesRoute: MinistriesRoute,
   MinistryMindsetRoute: MinistryMindsetRoute,
   NeedsRoute: NeedsRoute,
+  PrivacyRoute: PrivacyRoute,
   RantRoute: RantRoute,
   RecommendationsDemoRoute: RecommendationsDemoRoute,
   ReportAbuseRoute: ReportAbuseRoute,

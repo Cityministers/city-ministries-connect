@@ -1,8 +1,10 @@
+import "maplibre-gl/dist/maplibre-gl.css";
+import type { Map as FreeMap, Marker } from "maplibre-gl";
 import { useServerFn } from "@tanstack/react-start";
 import { Loader2, Search } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { DARK_STYLE, loadMaps } from "@/components/LiveMap";
+import { loadMapLib, MAP_STYLE, mapZoom } from "@/lib/free-map";
 import { lookupAddress } from "@/lib/geo.functions";
 import type { LatLng } from "./MeetupScheduler";
 
@@ -23,48 +25,53 @@ export default function MeetupPinPicker({
   const { t } = useTranslation();
   const lookup = useServerFn(lookupAddress);
   const el = useRef<HTMLDivElement>(null);
-  const map = useRef<google.maps.Map | null>(null);
-  const marker = useRef<google.maps.Marker | null>(null);
+  const map = useRef<FreeMap | null>(null);
+  const marker = useRef<Marker | null>(null);
   const [query, setQuery] = useState(initialQuery);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    void loadMaps()
-      .then(() => {
+    void loadMapLib()
+      .then((lib) => {
         if (cancelled || !el.current) return;
         const start = value ?? PORTLAND;
-        map.current = new google.maps.Map(el.current, {
-          center: start,
-          zoom: value ? 17 : 13,
-          clickableIcons: false,
-          disableDefaultUI: true,
-          zoomControl: true,
-          styles: DARK_STYLE,
-          gestureHandling: "greedy",
+        const m = new lib.Map({
+          container: el.current,
+          style: MAP_STYLE,
+          center: [start.lng, start.lat],
+          zoom: mapZoom(value ? 17 : 13),
+          dragRotate: false,
+          attributionControl: { compact: true },
         });
-        marker.current = new google.maps.Marker({ position: start, map: map.current, draggable: true });
-        marker.current.addListener("dragend", () => {
-          const pos = marker.current?.getPosition();
-          if (pos) onChange({ lat: pos.lat(), lng: pos.lng() });
+        m.touchZoomRotate.disableRotation();
+        map.current = m;
+        const pin = new lib.Marker({ draggable: true, color: "#f2c14e" })
+          .setLngLat([start.lng, start.lat])
+          .addTo(m);
+        marker.current = pin;
+        pin.on("dragend", () => {
+          const pos = pin.getLngLat();
+          onChange({ lat: pos.lat, lng: pos.lng });
         });
-        map.current.addListener("click", (e: google.maps.MapMouseEvent) => {
-          if (!e.latLng) return;
-          marker.current?.setPosition(e.latLng);
-          onChange({ lat: e.latLng.lat(), lng: e.latLng.lng() });
+        m.on("click", (e) => {
+          pin.setLngLat(e.lngLat);
+          onChange({ lat: e.lngLat.lat, lng: e.lngLat.lng });
         });
         if (!value && navigator.geolocation) {
           navigator.geolocation.getCurrentPosition((p) => {
-            const here = { lat: p.coords.latitude, lng: p.coords.longitude };
-            map.current?.setCenter(here);
-            marker.current?.setPosition(here);
+            const here: [number, number] = [p.coords.longitude, p.coords.latitude];
+            m.setCenter(here);
+            pin.setLngLat(here);
           });
         }
       })
       .catch(() => setMsg(t("The map could not load.")));
     return () => {
       cancelled = true;
+      map.current?.remove();
+      map.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -79,9 +86,8 @@ export default function MeetupPinPicker({
         setMsg(t("Couldn't find that address. Try adding the city, or drag the pin."));
         return;
       }
-      map.current?.setCenter(found);
-      map.current?.setZoom(17);
-      marker.current?.setPosition(found);
+      map.current?.jumpTo({ center: [found.lng, found.lat], zoom: mapZoom(17) });
+      marker.current?.setLngLat([found.lng, found.lat]);
       onChange(found);
     } catch {
       setMsg(t("Something went wrong."));
@@ -114,8 +120,8 @@ export default function MeetupPinPicker({
       <button
         type="button"
         onClick={() => {
-          const pos = marker.current?.getPosition();
-          if (pos) onChange({ lat: pos.lat(), lng: pos.lng() });
+          const pos = marker.current?.getLngLat();
+          if (pos) onChange({ lat: pos.lat, lng: pos.lng });
           onDone();
         }}
         className="rounded-xl bg-tone-emerald/25 px-4 py-3 text-lg font-semibold text-sand ring-1 ring-tone-emerald/55"

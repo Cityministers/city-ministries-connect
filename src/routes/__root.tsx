@@ -17,6 +17,7 @@ import { applyLanguage, savedLanguage, updateDocumentLang } from "@/lib/i18n";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { hideBrokenServerStorage } from "../lib/server-storage-guard";
 
 function NotFoundComponent() {
   const { t } = useTranslation();
@@ -190,6 +191,8 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  // Must run before the Bible provider renders on the server.
+  hideBrokenServerStorage();
 
   // Apply the visitor's saved language after hydration so SSR and the first
   // client render always match (English), then switch once the bundle loads.
