@@ -1,0 +1,434 @@
+{
+  "apiVersion": 1,
+  "unknownEnumValue": "__unknown__",
+  "operations": [
+    {
+      "name": "listChurches",
+      "method": "GET",
+      "path": "/api/public/app-churches",
+      "file": "src/routes/api/public/app-churches.ts",
+      "public": true,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "churches": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "place": {
+                  "type": "string"
+                },
+                "address": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "serviceTimes": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "phone": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "website": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "lat": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "lng": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "description",
+                "place",
+                "address",
+                "serviceTimes",
+                "phone",
+                "website",
+                "lat",
+                "lng"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "churches"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "listMinistries",
+      "method": "GET",
+      "path": "/api/public/app-ministries",
+      "file": "src/routes/api/public/app-ministries.ts",
+      "public": true,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "posts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "body": {
+                  "type": "string"
+                },
+                "place": {
+                  "type": "string"
+                },
+                "author": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "lat": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "lng": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "verseRef": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "verseText": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "body",
+                "place",
+                "author",
+                "lat",
+                "lng",
+                "verseRef",
+                "verseText"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "posts"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "listNeeds",
+      "method": "GET",
+      "path": "/api/public/app-needs",
+      "file": "src/routes/api/public/app-needs.ts",
+      "public": true,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "posts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "body": {
+                  "type": "string"
+                },
+                "place": {
+                  "type": "string"
+                },
+                "author": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "lat": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "lng": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "verseRef": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "verseText": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "body",
+                "place",
+                "author",
+                "lat",
+                "lng",
+                "verseRef",
+                "verseText"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "posts"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "listPrayers",
+      "method": "GET",
+      "path": "/api/public/app-prayers",
+      "file": "src/routes/api/public/app-prayers.ts",
+      "public": true,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "posts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "body": {
+                  "type": "string"
+                },
+                "place": {
+                  "type": "string"
+                },
+                "author": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "lat": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "lng": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "verseRef": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "verseText": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "body",
+                "place",
+                "author",
+                "lat",
+                "lng",
+                "verseRef",
+                "verseText"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "posts"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "sources": {
+    "expo/lib/lovable-api-version.ts": "sha256:bbc28bb4d07a1e7199dd69f190bbfaac8cdd318c897aebaf1647153f5536ce16",
+    "src/integrations/supabase/client.server.ts": "sha256:56ec7f9ac40ccdf96d8aba4f7fe33a586590ac63420b81e6cd5dc1e4777ee28e",
+    "src/lib/api-auth.server.ts": "sha256:c12e6943f3a7e396340aff50f630e1f78ec789352ce58ed69c778f0b11e953cc",
+    "src/lib/api-route.ts": "sha256:fabfcda897ac0e5479e85ec6c8ea0939a3d89058eb8966cede6b41ce746247c0",
+    "src/lib/api-schemas/app-feed.ts": "sha256:f5dd67879f096db884d0bc792b8edabfd4e81d1da1f220ee40dfca5667fc4167",
+    "src/lib/emails/ActivityAlertEmail.tsx": "sha256:025aa6d8b55df6af605ec513d370f0da577c18b1b83ddd652ef4eceeb20465f8",
+    "src/lib/meetup-reminders.server.ts": "sha256:4dabd4820491678065075e866618a97fa4d6a4a6534b9dc0600d5e075f3c37b6",
+    "src/routes/api/public/activity-alert.ts": "sha256:f970c4b3df1d7ed31d7ff4b9ba6c6deaf20ac564e8ae7d3fdf1b8d23a67e67ce",
+    "src/routes/api/public/app-churches.ts": "sha256:6577a86f2da0916daf88629c95e1cf9e5729fc56caff861c1508ecc6ed0c339b",
+    "src/routes/api/public/app-ministries.ts": "sha256:c4b2d4f7e5b073508780f86becb5995c38c2b16556804082616c5131fd24af0a",
+    "src/routes/api/public/app-needs.ts": "sha256:3a396ed4eec39a32d6b8c128ec78f6d48a245aa6e2f1ce37e55b216b47c9b4de",
+    "src/routes/api/public/app-prayers.ts": "sha256:56429804d803e82a9812c6df058c4c52242f7fa648fe1451559f3e91845543cc",
+    "src/routes/api/public/meetup-reminders.ts": "sha256:15dede22959b3413d50ff56059b48ae5c069bd569e12bcc56034d8f36fd89040",
+    "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b",
+    "src/start.ts": "sha256:f3f07f1f6afe27708dd41bb992e3c7c470892d44a75c32eebe57abb6327ff28f"
+  }
+}

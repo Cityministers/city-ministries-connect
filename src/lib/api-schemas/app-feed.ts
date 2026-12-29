@@ -1,0 +1,31 @@
+import { z } from "zod/v4";
+
+/** One thing a neighbor posted, as the phone app lists it. */
+export const AppPost = z.object({
+  id: z.string(),
+  title: z.string(),
+  body: z.string(),
+  place: z.string(),
+  author: z.string().nullable(),
+  lat: z.number().nullable(),
+  lng: z.number().nullable(),
+  verseRef: z.string().nullable(),
+  verseText: z.string().nullable(),
+});
+
+export const AppChurch = z.object({
+  id: z.string(),
+  name: z.string(),
+  description: z.string(),
+  place: z.string(),
+  address: z.string().nullable(),
+  serviceTimes: z.string().nullable(),
+  phone: z.string().nullable(),
+  website: z.string().nullable(),
+  lat: z.number().nullable(),
+  lng: z.number().nullable(),
+});
+
+export function placeLabel(city: string | null, zip: string | null): string {
+  return [city, zip].filter((part) => part && part.trim().length > 0).join(" ");
+}

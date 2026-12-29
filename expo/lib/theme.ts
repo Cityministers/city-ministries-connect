@@ -13,36 +13,36 @@ export const hairline = StyleSheet.hairlineWidth;
 // Hex mirror of the RGB channels in global.css — change a token in both places.
 export const palette = {
   light: {
-    background: "#f2f2f7",
-    foreground: "#000000",
-    card: "#ffffff",
-    cardForeground: "#000000",
-    primary: "#0040dd",
-    primaryForeground: "#ffffff",
-    secondary: "#e5e5ea",
-    secondaryForeground: "#000000",
-    muted: "#e5e5ea",
-    mutedForeground: "#5c5c61",
-    destructive: "#d70015",
-    destructiveForeground: "#ffffff",
-    border: "#e7e7e8",
-    input: "#e5e5ea",
+    background: "#111018",
+    foreground: "#f4f1ea",
+    card: "#1b1726",
+    cardForeground: "#f4f1ea",
+    primary: "#e8c45c",
+    primaryForeground: "#111018",
+    secondary: "#252033",
+    secondaryForeground: "#f4f1ea",
+    muted: "#252033",
+    mutedForeground: "#b0acc4",
+    destructive: "#ff6961",
+    destructiveForeground: "#111018",
+    border: "#332d46",
+    input: "#252033",
   },
   dark: {
-    background: "#000000",
-    foreground: "#ffffff",
-    card: "#1c1c1e",
-    cardForeground: "#ffffff",
-    primary: "#409cff",
-    primaryForeground: "#000000",
-    secondary: "#2c2c2e",
-    secondaryForeground: "#ffffff",
-    muted: "#2c2c2e",
-    mutedForeground: "#98989d",
-    destructive: "#ff453a",
-    destructiveForeground: "#000000",
-    border: "#38383a",
-    input: "#2c2c2e",
+    background: "#111018",
+    foreground: "#f4f1ea",
+    card: "#1b1726",
+    cardForeground: "#f4f1ea",
+    primary: "#e8c45c",
+    primaryForeground: "#111018",
+    secondary: "#252033",
+    secondaryForeground: "#f4f1ea",
+    muted: "#252033",
+    mutedForeground: "#b0acc4",
+    destructive: "#ff6961",
+    destructiveForeground: "#111018",
+    border: "#332d46",
+    input: "#252033",
   },
 } as const;
 
@@ -51,7 +51,9 @@ export type ThemeColors = (typeof palette)[ColorScheme];
 
 // NativeWind's store is what `dark:` utilities read, so hook colors and utilities cannot disagree.
 export function useAppColorScheme(): ColorScheme {
-  return useColorScheme().colorScheme === "dark" ? "dark" : "light";
+  // City Ministers is a cathedral at night in both appearances (app.json pins "dark").
+  useColorScheme();
+  return "dark";
 }
 
 export function useThemeColors(): ThemeColors {

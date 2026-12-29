@@ -27,9 +27,14 @@
 - [x] Website: free map in place of Google Maps on all three maps, no zoom buttons
 - [x] Website: hide Spiritual Rant (menu, homepage, page redirects home)
 - [x] Website: privacy policy page linked from footer and sign-up
-- [ ] Set up the iPhone app with its own accounts and content — app folder created (expo/), still on the starter screen; waiting on the owner's answer about accounts (this project has one sign-in system, so app accounts cannot be fully separate from website accounts)
-- [ ] App: sign-in with Apple, Google and email
-- [ ] App: map and posts
-- [ ] App: church pages and prayer walls
-- [ ] App: profile, delete account, report, block, terms agreement
+- [x] App shares the website's accounts and content (owner's decision); app can read ministries, needs, prayers and churches
+- [x] App: four tabs (Ministries, Needs, Prayers, Churches) with post and church pages, cathedral glow look
+- [ ] App: sign-in with Apple, Google and email — next step: run the supabase-auth-expo install (the phone's sign-in client file is generated at the start of the next turn), then build the screens
+- [ ] App: create ministry / need / prayer posts (needs sign-in)
+- [ ] App: report a post and block a member (needs sign-in); required before any store submission
+- [ ] App: profile with delete account, terms agreement at sign-up, privacy screen
+- [ ] App: map view of pins (needs a native map package and a rebuild of the phone app)
+- [ ] App: church prayer walls
+- [ ] App: its own icon in place of the placeholder
+- [ ] Website: once the app is live, turn the site into a page that points to the app plus the admin CMS sign-in (owner's plan; do not start until the owner says so)
 - [ ] App: Apple checklist and store listing

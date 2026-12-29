@@ -6,8 +6,12 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
+import { apiContractPlugin } from "./scripts/api-contract";
+
 export default defineConfig({
   vite: {
+    // Regenerates the phone app's typed client whenever a route under src/routes/api/public changes.
+    plugins: [apiContractPlugin()],
     // CountrySelect is loaded only on some routes. Prebundle its country data at
     // startup so entering those routes cannot trigger a late dependency
     // re-optimization while React is mounted (stale React modules break hooks).

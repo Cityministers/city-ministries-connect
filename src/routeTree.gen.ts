@@ -53,7 +53,12 @@ import { Route as AuthenticatedGiftsListRouteImport } from './routes/_authentica
 import { Route as AuthenticatedMessagesConversationIdRouteImport } from './routes/_authenticated/messages.$conversationId'
 import { Route as AuthenticatedPeopleIdRouteImport } from './routes/_authenticated/people.$id'
 import { Route as ApiPublicActivityAlertRouteImport } from './routes/api/public/activity-alert'
+import { Route as ApiPublicAppChurchesRouteImport } from './routes/api/public/app-churches'
+import { Route as ApiPublicAppMinistriesRouteImport } from './routes/api/public/app-ministries'
+import { Route as ApiPublicAppNeedsRouteImport } from './routes/api/public/app-needs'
+import { Route as ApiPublicAppPrayersRouteImport } from './routes/api/public/app-prayers'
 import { Route as ApiPublicMeetupRemindersRouteImport } from './routes/api/public/meetup-reminders'
+import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -278,12 +283,37 @@ const ApiPublicActivityAlertRoute = ApiPublicActivityAlertRouteImport.update({
   path: '/api/public/activity-alert',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicAppChurchesRoute = ApiPublicAppChurchesRouteImport.update({
+  id: '/api/public/app-churches',
+  path: '/api/public/app-churches',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicAppMinistriesRoute = ApiPublicAppMinistriesRouteImport.update({
+  id: '/api/public/app-ministries',
+  path: '/api/public/app-ministries',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicAppNeedsRoute = ApiPublicAppNeedsRouteImport.update({
+  id: '/api/public/app-needs',
+  path: '/api/public/app-needs',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicAppPrayersRoute = ApiPublicAppPrayersRouteImport.update({
+  id: '/api/public/app-prayers',
+  path: '/api/public/app-prayers',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicMeetupRemindersRoute =
   ApiPublicMeetupRemindersRouteImport.update({
     id: '/api/public/meetup-reminders',
     path: '/api/public/meetup-reminders',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
+  id: '/api/public/version',
+  path: '/api/public/version',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -328,7 +358,12 @@ export interface FileRoutesByFullPath {
   '/messages/$conversationId': typeof AuthenticatedMessagesConversationIdRoute
   '/people/$id': typeof AuthenticatedPeopleIdRoute
   '/api/public/activity-alert': typeof ApiPublicActivityAlertRoute
+  '/api/public/app-churches': typeof ApiPublicAppChurchesRoute
+  '/api/public/app-ministries': typeof ApiPublicAppMinistriesRoute
+  '/api/public/app-needs': typeof ApiPublicAppNeedsRoute
+  '/api/public/app-prayers': typeof ApiPublicAppPrayersRoute
   '/api/public/meetup-reminders': typeof ApiPublicMeetupRemindersRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
   '/gifts/': typeof AuthenticatedGiftsIndexRoute
 }
 export interface FileRoutesByTo {
@@ -374,7 +409,12 @@ export interface FileRoutesByTo {
   '/messages/$conversationId': typeof AuthenticatedMessagesConversationIdRoute
   '/people/$id': typeof AuthenticatedPeopleIdRoute
   '/api/public/activity-alert': typeof ApiPublicActivityAlertRoute
+  '/api/public/app-churches': typeof ApiPublicAppChurchesRoute
+  '/api/public/app-ministries': typeof ApiPublicAppMinistriesRoute
+  '/api/public/app-needs': typeof ApiPublicAppNeedsRoute
+  '/api/public/app-prayers': typeof ApiPublicAppPrayersRoute
   '/api/public/meetup-reminders': typeof ApiPublicMeetupRemindersRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
   '/gifts': typeof AuthenticatedGiftsIndexRoute
 }
 export interface FileRoutesById {
@@ -422,7 +462,12 @@ export interface FileRoutesById {
   '/_authenticated/messages/$conversationId': typeof AuthenticatedMessagesConversationIdRoute
   '/_authenticated/people/$id': typeof AuthenticatedPeopleIdRoute
   '/api/public/activity-alert': typeof ApiPublicActivityAlertRoute
+  '/api/public/app-churches': typeof ApiPublicAppChurchesRoute
+  '/api/public/app-ministries': typeof ApiPublicAppMinistriesRoute
+  '/api/public/app-needs': typeof ApiPublicAppNeedsRoute
+  '/api/public/app-prayers': typeof ApiPublicAppPrayersRoute
   '/api/public/meetup-reminders': typeof ApiPublicMeetupRemindersRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
   '/_authenticated/gifts/': typeof AuthenticatedGiftsIndexRoute
 }
 export interface FileRouteTypes {
@@ -470,7 +515,12 @@ export interface FileRouteTypes {
     | '/messages/$conversationId'
     | '/people/$id'
     | '/api/public/activity-alert'
+    | '/api/public/app-churches'
+    | '/api/public/app-ministries'
+    | '/api/public/app-needs'
+    | '/api/public/app-prayers'
     | '/api/public/meetup-reminders'
+    | '/api/public/version'
     | '/gifts/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -516,7 +566,12 @@ export interface FileRouteTypes {
     | '/messages/$conversationId'
     | '/people/$id'
     | '/api/public/activity-alert'
+    | '/api/public/app-churches'
+    | '/api/public/app-ministries'
+    | '/api/public/app-needs'
+    | '/api/public/app-prayers'
     | '/api/public/meetup-reminders'
+    | '/api/public/version'
     | '/gifts'
   id:
     | '__root__'
@@ -563,7 +618,12 @@ export interface FileRouteTypes {
     | '/_authenticated/messages/$conversationId'
     | '/_authenticated/people/$id'
     | '/api/public/activity-alert'
+    | '/api/public/app-churches'
+    | '/api/public/app-ministries'
+    | '/api/public/app-needs'
+    | '/api/public/app-prayers'
     | '/api/public/meetup-reminders'
+    | '/api/public/version'
     | '/_authenticated/gifts/'
   fileRoutesById: FileRoutesById
 }
@@ -597,7 +657,12 @@ export interface RootRouteChildren {
   RoomsSlugRoute: typeof RoomsSlugRoute
   RoomsManageRoute: typeof RoomsManageRoute
   ApiPublicActivityAlertRoute: typeof ApiPublicActivityAlertRoute
+  ApiPublicAppChurchesRoute: typeof ApiPublicAppChurchesRoute
+  ApiPublicAppMinistriesRoute: typeof ApiPublicAppMinistriesRoute
+  ApiPublicAppNeedsRoute: typeof ApiPublicAppNeedsRoute
+  ApiPublicAppPrayersRoute: typeof ApiPublicAppPrayersRoute
   ApiPublicMeetupRemindersRoute: typeof ApiPublicMeetupRemindersRoute
+  ApiPublicVersionRoute: typeof ApiPublicVersionRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -910,11 +975,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicActivityAlertRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/app-churches': {
+      id: '/api/public/app-churches'
+      path: '/api/public/app-churches'
+      fullPath: '/api/public/app-churches'
+      preLoaderRoute: typeof ApiPublicAppChurchesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/app-ministries': {
+      id: '/api/public/app-ministries'
+      path: '/api/public/app-ministries'
+      fullPath: '/api/public/app-ministries'
+      preLoaderRoute: typeof ApiPublicAppMinistriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/app-needs': {
+      id: '/api/public/app-needs'
+      path: '/api/public/app-needs'
+      fullPath: '/api/public/app-needs'
+      preLoaderRoute: typeof ApiPublicAppNeedsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/app-prayers': {
+      id: '/api/public/app-prayers'
+      path: '/api/public/app-prayers'
+      fullPath: '/api/public/app-prayers'
+      preLoaderRoute: typeof ApiPublicAppPrayersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/meetup-reminders': {
       id: '/api/public/meetup-reminders'
       path: '/api/public/meetup-reminders'
       fullPath: '/api/public/meetup-reminders'
       preLoaderRoute: typeof ApiPublicMeetupRemindersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/version': {
+      id: '/api/public/version'
+      path: '/api/public/version'
+      fullPath: '/api/public/version'
+      preLoaderRoute: typeof ApiPublicVersionRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -990,7 +1090,12 @@ const rootRouteChildren: RootRouteChildren = {
   RoomsSlugRoute: RoomsSlugRoute,
   RoomsManageRoute: RoomsManageRoute,
   ApiPublicActivityAlertRoute: ApiPublicActivityAlertRoute,
+  ApiPublicAppChurchesRoute: ApiPublicAppChurchesRoute,
+  ApiPublicAppMinistriesRoute: ApiPublicAppMinistriesRoute,
+  ApiPublicAppNeedsRoute: ApiPublicAppNeedsRoute,
+  ApiPublicAppPrayersRoute: ApiPublicAppPrayersRoute,
   ApiPublicMeetupRemindersRoute: ApiPublicMeetupRemindersRoute,
+  ApiPublicVersionRoute: ApiPublicVersionRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
