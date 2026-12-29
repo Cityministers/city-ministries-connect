@@ -27,7 +27,7 @@
 - [x] Website: free map in place of Google Maps on all three maps, no zoom buttons
 - [x] Website: hide Spiritual Rant (menu, homepage, page redirects home)
 - [x] Website: privacy policy page linked from footer and sign-up
-- [ ] Set up the iPhone app with its own accounts and content
+- [ ] Set up the iPhone app with its own accounts and content — app folder created (expo/), still on the starter screen; waiting on the owner's answer about accounts (this project has one sign-in system, so app accounts cannot be fully separate from website accounts)
 - [ ] App: sign-in with Apple, Google and email
 - [ ] App: map and posts
 - [ ] App: church pages and prayer walls
