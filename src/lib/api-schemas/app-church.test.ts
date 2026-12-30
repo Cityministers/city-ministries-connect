@@ -1,6 +1,6 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { mediaPaths, membershipOf, sectionVisible } from "./app-church";
+import { mediaPaths, membershipOf, NewFreeItem, ownPhoto, photoType, sectionVisible } from "./app-church";
 
 describe("who sees a church's Ministry Board and Free section", () => {
   test("a public section is seen by everyone, signed in or not", () => {
@@ -47,5 +47,24 @@ describe("the photos and videos above a church's name", () => {
   });
   test("a church with no uploads shows none", () => {
     assert.deepEqual(mediaPaths(null, [{ path: 3 }, "x"]), []);
+  });
+});
+
+describe("photos on free items", () => {
+  test("only real pictures are accepted", () => {
+    assert.equal(photoType(new Uint8Array([0xff, 0xd8, 0xff, 0xe0])), "image/jpeg");
+    assert.equal(photoType(new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])), "image/png");
+    assert.equal(photoType(new TextEncoder().encode("<svg onload=alert(1)>")), null);
+    assert.equal(photoType(new Uint8Array([])), null);
+  });
+  test("an item shows a photo only from its giver's own folder", () => {
+    assert.equal(ownPhoto("giver-1/a.jpg", "giver-1"), "giver-1/a.jpg");
+    assert.equal(ownPhoto("someone-else/a.jpg", "giver-1"), null);
+    assert.equal(ownPhoto("giver-1/../someone-else/a.jpg", "giver-1"), null);
+    assert.equal(ownPhoto(null, "giver-1"), null);
+  });
+  test("any member can offer an item without a church", () => {
+    assert.equal(NewFreeItem.safeParse({ title: "Winter coats" }).success, true);
+    assert.equal(NewFreeItem.safeParse({ title: "W" }).success, false);
   });
 });

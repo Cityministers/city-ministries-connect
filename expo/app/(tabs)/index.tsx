@@ -4,6 +4,7 @@ import { FlatList, Platform, Pressable, Text, useWindowDimensions, View } from "
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useTabBarClearance } from "@/components/floating-tab-bar";
+import { FreeShelf } from "@/components/FreeShelf";
 import { KindBadge } from "@/components/KindBadge";
 import { KindIcon } from "@/components/KindIcon";
 import { Button } from "@/components/ui/Button";
@@ -147,45 +148,7 @@ export default function HomeScreen() {
         </Pressable>
       </View>
 
-      <View className="mt-inset flex-row gap-item px-margin">
-        <Pressable
-          onPress={() => router.navigate("/map")}
-          accessibilityRole="button"
-          className="min-h-[64px] flex-1 items-center justify-center rounded-control bg-primary px-item py-item active:opacity-80"
-        >
-          <Text
-            style={{
-              fontFamily: fonts.bodyBold,
-              fontSize: 17,
-              lineHeight: 22,
-              color: colors.primaryForeground,
-            }}
-          >
-            View Ministry Map
-          </Text>
-        </Pressable>
-        <Pressable
-          onPress={() => router.navigate("/needs")}
-          accessibilityRole="button"
-          className="min-h-[64px] flex-1 items-center justify-center rounded-control px-item py-item active:opacity-80"
-          style={{
-            backgroundColor: `${kinds.ministries.tone}26`,
-            borderWidth: 1,
-            borderColor: `${kinds.ministries.tone}73`,
-          }}
-        >
-          <Text
-            style={{
-              fontFamily: fonts.bodyBold,
-              fontSize: 17,
-              lineHeight: 22,
-              color: colors.foreground,
-            }}
-          >
-            View Needs
-          </Text>
-        </Pressable>
-      </View>
+      <FreeShelf />
 
       <View className="mt-group gap-item px-margin">
         <Text

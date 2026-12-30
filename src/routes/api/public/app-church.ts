@@ -78,7 +78,7 @@ export const Route = createFileRoute("/api/public/app-church")({
             .eq("status", "active");
           let freeQuery = supabase
             .from("church_free_items")
-            .select("id, owner_id, title, description")
+            .select("id, owner_id, title, description, photo_path")
             .eq("church_id", row.id)
             .eq("status", "active");
           if (hidden) {
@@ -112,6 +112,8 @@ export const Route = createFileRoute("/api/public/app-church")({
             : { data: [] };
           const nameById = new Map((profiles ?? []).map((p) => [p.id, p.display_name]));
 
+          const { signFreePhotos } = await import("@/lib/free-items.server");
+          const photoById = await signFreePhotos(free.data ?? []);
           const media = mediaPaths(row.avatar_url, row.gallery);
           const { signChurchMedia } = await import("@/lib/church-profile.server");
           const urlByPath = await signChurchMedia(media.map((m) => m.path));
@@ -166,6 +168,7 @@ export const Route = createFileRoute("/api/public/app-church")({
                 description: item.description,
                 giver: nameById.get(item.owner_id) ?? null,
                 mine: item.owner_id === userId,
+                photoUrl: photoById.get(item.id) ?? null,
               })),
             },
             requests: waiting.count ?? 0,

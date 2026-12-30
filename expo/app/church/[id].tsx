@@ -26,6 +26,7 @@ import { fonts, kinds } from "@/lib/kinds";
 import { readable } from "@/lib/layout";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
+import { FreePhoto } from "@/components/FreeShelf";
 
 function Fact({ label, value, onPress }: { label: string; value: string; onPress?: () => void }) {
   const colors = useThemeColors();
@@ -255,6 +256,9 @@ function FreeRow({
   const colors = useThemeColors();
   return (
     <View className="gap-stack rounded-control bg-card p-inset">
+      {item.photoUrl ? (
+        <FreePhoto url={item.photoUrl} label={`Photo of ${item.title}`} height={200} />
+      ) : null}
       <Text
         style={{
           fontFamily: fonts.bodyBold,

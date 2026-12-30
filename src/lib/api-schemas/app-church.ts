@@ -24,6 +24,14 @@ export const FreeItem = z.object({
   giver: z.string().nullable(),
   /** The caller offered it, so they can mark it as taken. */
   mine: z.boolean(),
+  /** A short-lived address of the item's photo, when it has one. */
+  photoUrl: z.string().nullable(),
+});
+
+/** A free item on the home page's shelf: any member's, or one from a church's open Free section. */
+export const FreeListing = FreeItem.extend({
+  place: z.string(),
+  church: z.object({ id: z.uuid(), name: z.string() }).nullable(),
 });
 
 /** A part of a church's page that the church opens to everyone or keeps for its members. */
@@ -106,10 +114,30 @@ export const JoinDecision = z.object({
   decision: z.enum(["approve", "decline"]),
 });
 
-export const FREE_LIMITS = { title: { min: 2, max: 60 }, description: 400 } as const;
+export const FREE_LIMITS = { title: { min: 2, max: 60 }, description: 400, photoBytes: 700_000 } as const;
 
 export const NewFreeItem = z.object({
-  churchId: z.uuid(),
+  /** Left out, the item is the member's own and shows to everyone; given, it sits in that church's Free section. */
+  churchId: z.uuid().optional(),
   title: z.string().trim().min(FREE_LIMITS.title.min).max(FREE_LIMITS.title.max),
   description: z.string().trim().max(FREE_LIMITS.description).default(""),
+  /** The photo as base64, already shrunk by the phone. */
+  photo: z
+    .string()
+    .max(Math.ceil(FREE_LIMITS.photoBytes / 3) * 4)
+    .optional(),
 });
+
+/** The kind of picture these bytes are, read from their first bytes; null for anything that is not a photo. */
+export function photoType(bytes: Uint8Array): "image/jpeg" | "image/png" | "image/webp" | null {
+  const starts = (at: number, ...sig: number[]) => sig.every((b, i) => bytes[at + i] === b);
+  if (starts(0, 0xff, 0xd8, 0xff)) return "image/jpeg";
+  if (starts(0, 0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a)) return "image/png";
+  if (starts(0, 0x52, 0x49, 0x46, 0x46) && starts(8, 0x57, 0x45, 0x42, 0x50)) return "image/webp";
+  return null;
+}
+
+/** A photo is shown only from its giver's own folder, so an item can never point at someone else's upload. */
+export function ownPhoto(path: string | null | undefined, ownerId: string): string | null {
+  return path && path.startsWith(`${ownerId}/`) && !path.includes("..") ? path : null;
+}

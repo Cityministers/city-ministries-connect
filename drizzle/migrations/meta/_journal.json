@@ -57,6 +57,13 @@
       "when": 1798621610556,
       "tag": "0007_church_free_items_update_guard",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798623184423,
+      "tag": "0008_free_items_for_any_member",
+      "breakpoints": true
     }
   ]
 }

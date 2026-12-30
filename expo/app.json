@@ -30,7 +30,15 @@
       "expo-image",
       "expo-font",
       "expo-secure-store",
-      "expo-maps"
+      "expo-maps",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "City Ministers lets you choose a photo of an item you are giving away, so neighbors can see it.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ]
     ],
     "android": {
       "package": "app.cityministers.wp576t"

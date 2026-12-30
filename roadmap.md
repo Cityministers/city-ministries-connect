@@ -69,5 +69,13 @@
 - [x] App church page: Free section — things given away at no cost; the church and its accepted members add items, the giver marks them taken, the church removes them, anyone can report or block
 - [x] The church chooses, separately, whether its Ministry Board and its Free section are open to everyone or only to members (switches on its own page in the app)
 - [ ] Not checked: a church video playing on an iPhone (no church has uploaded one yet; it opens in the phone's own player)
-- [ ] App: photos on free items; ask a giver about an item from the app (members write pick-up details in the item for now)
+- [x] App: photos on free items
+- [ ] App: ask a giver about an item from the app (members write pick-up details in the item for now)
 - [ ] Website: church page has no Free section, no switches for the two settings, and members can't see a members-only board there
+
+## Free box on the app's home page (Dec 30 2026)
+- [x] Home: Free box (swipeable photos of free items) with Post free item below it, in place of View Ministry Map and View Needs
+- [x] Any member with a confirmed email posts a free item with an optional photo; church items keep their church's public or members-only choice
+- [ ] Not checked: choosing a photo on an iPhone (needs a new build of the app; Quick view only so far)
+- [ ] App: take a photo with the camera for a free item (library only for now); choose one of your churches when posting from home
+- [ ] Website: free items do not appear anywhere on the website yet

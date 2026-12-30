@@ -108,35 +108,44 @@ export type Database = {
       }
       church_free_items: {
         Row: {
-          church_id: string
+          church_id: string | null
+          city: string
           created_at: string
           description: string
           id: string
           owner_id: string
+          photo_path: string | null
           status: string
           title: string
           updated_at: string
+          zip: string
         }
         ComputedFields: never
         Insert: {
-          church_id: string
+          church_id?: string | null
+          city?: string
           created_at?: string
           description?: string
           id?: string
           owner_id: string
+          photo_path?: string | null
           status?: string
           title: string
           updated_at?: string
+          zip?: string
         }
         Update: {
-          church_id?: string
+          church_id?: string | null
+          city?: string
           created_at?: string
           description?: string
           id?: string
           owner_id?: string
+          photo_path?: string | null
           status?: string
           title?: string
           updated_at?: string
+          zip?: string
         }
         Relationships: [
           {

@@ -197,6 +197,7 @@ export interface GetChurchOutput {
       description: string;
       giver: string | null;
       mine: boolean;
+      photoUrl: string | null;
     }[];
   };
   requests: number;
@@ -291,6 +292,26 @@ export interface ListChurchesOutput {
 }
 export function listChurches(input: ListChurchesInput = {}): Promise<ListChurchesOutput> {
   return api.get<ListChurchesOutput>(`/api/public/app-churches` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface ListFreeItemsOutput {
+  items: {
+    id: string;
+    title: string;
+    description: string;
+    giver: string | null;
+    mine: boolean;
+    photoUrl: string | null;
+    place: string;
+    church: {
+      id: string;
+      name: string;
+    } | null;
+  }[];
+}
+/** The newest things being given away: members' own items and those in churches' open Free sections. */
+export function listFreeItems(): Promise<ListFreeItemsOutput> {
+  return api.get<ListFreeItemsOutput>(`/api/public/app-free-items`);
 }
 
 export interface ListJoinRequestsInput {
@@ -411,14 +432,15 @@ export function markNotificationsRead(): Promise<MarkNotificationsReadOutput> {
 }
 
 export interface OfferFreeItemInput {
-  churchId: string;
+  churchId?: string;
   title: string;
   description?: string;
+  photo?: string;
 }
 export interface OfferFreeItemOutput {
   id: string;
 }
-/** The church or one of its accepted members offers something at no cost. */
+/** A member offers something at no cost: on their own, or in the Free section of a church they belong to. */
 export function offerFreeItem(input: OfferFreeItemInput): Promise<OfferFreeItemOutput> {
   return api.post<OfferFreeItemOutput>(`/api/public/app-free-items`, input);
 }

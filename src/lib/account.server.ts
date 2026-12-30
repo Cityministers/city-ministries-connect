@@ -28,6 +28,9 @@ export async function deleteAccount(supabase: SupabaseClient<Database>, uid: str
     await supabaseAdmin.storage.from("ministry-avatars").remove(files.map((f) => `${uid}/${f.name}`));
   }
 
+  const { removeFreePhotosOf } = await import("@/lib/free-items.server");
+  await removeFreePhotosOf(uid);
+
   const { error } = await supabaseAdmin.auth.admin.deleteUser(uid);
   if (error) throw new Error(error.message);
 }
