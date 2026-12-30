@@ -108,3 +108,8 @@
 ## Splash ministry cards
 - [x] Restore visible button containers for Ways to minister and open each existing explanation, returning to the same splash list.
 - [x] Check opening, returning, and continuing at phone and tablet sizes in Quick view; native devices not checked.
+
+## Home map (Dec 30 2026)
+- [x] Home: People offering to serve below Free; a map above Create a post that opens on Portland, OR and moves to a typed ZIP code, city, or city and country
+- [ ] Not checked: the home map on an iPhone (moving to a typed place, and scrolling the page past the map)
+- [ ] The home map shows the newest 200 posts of each kind worldwide, not every post in the place on screen

@@ -15,6 +15,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTabBarClearance } from "@/components/floating-tab-bar";
 import { EventShelf } from "@/components/EventShelf";
 import { FreeShelf } from "@/components/FreeShelf";
+import { HomeMap } from "@/components/HomeMap";
 import { TextLink } from "@/components/Form";
 import { KindBadge } from "@/components/KindBadge";
 import { KindIcon } from "@/components/KindIcon";
@@ -231,6 +232,10 @@ export default function HomeScreen() {
 
       <FreeShelf zip={zip} />
 
+      <MinisterShelf zip={zip} />
+
+      <HomeMap zip={zip} />
+
       <View className="mt-group gap-item px-margin">
         <Text
           style={{
@@ -270,8 +275,6 @@ export default function HomeScreen() {
           </Pressable>
         ))}
       </View>
-
-      <MinisterShelf zip={zip} />
     </View>
   );
 

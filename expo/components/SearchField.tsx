@@ -11,11 +11,14 @@ export function SearchField({
   onChange,
   placeholder,
   label,
+  onSubmit,
 }: {
   value: string;
   onChange: (text: string) => void;
   placeholder: string;
   label: string;
+  /** Called when the keyboard's search key is pressed. */
+  onSubmit?: () => void;
 }) {
   const colors = useThemeColors();
   return (
@@ -33,6 +36,7 @@ export function SearchField({
         placeholderTextColor={colors.mutedForeground}
         accessibilityLabel={label}
         returnKeyType="search"
+        onSubmitEditing={onSubmit}
         autoCorrect={false}
         autoCapitalize="none"
         className="min-h-[52px] flex-1"
@@ -40,6 +44,8 @@ export function SearchField({
           fontFamily: fonts.body,
           fontSize: 18,
           color: colors.foreground,
+          // Beside a button on a narrow phone the field shrinks instead of pushing its clear button away.
+          minWidth: 0,
           outlineStyle: "solid",
           outlineWidth: 0,
         }}

@@ -35,7 +35,7 @@ function pinElement(pin: Pin): HTMLElement {
 type Slot = { pin: Pin; el: HTMLElement };
 
 /** The same dark city map the website draws, with a square icon pin per post. */
-export function CityMap({ pins, selectedId, onSelect }: CityMapProps) {
+export function CityMap({ pins, selectedId, onSelect, center, embedded }: CityMapProps) {
   const colors = useThemeColors();
   const holder = useRef<HTMLDivElement | null>(null);
   const map = useRef<maplibregl.Map | null>(null);
@@ -52,13 +52,25 @@ export function CityMap({ pins, selectedId, onSelect }: CityMapProps) {
       center: [-122.66, 45.52],
       zoom: 10,
       attributionControl: { compact: true },
+      cooperativeGestures: embedded === true,
     });
     map.current = m;
     return () => {
       m.remove();
       map.current = null;
     };
+    // Only the first value matters: the map is built once.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // A named place moves the map there; without one the pins decide below.
+  const lat = center?.lat;
+  const lng = center?.lng;
+  useEffect(() => {
+    if (lat === undefined || lng === undefined) return;
+    centered.current = true;
+    map.current?.jumpTo({ center: [lng, lat], zoom: 11 });
+  }, [lat, lng]);
 
   useEffect(() => {
     const m = map.current;
@@ -73,10 +85,10 @@ export function CityMap({ pins, selectedId, onSelect }: CityMapProps) {
       return { pin, el, marker };
     });
     setSlots(next.map(({ pin, el }) => ({ pin, el })));
-    const center = mapCenter(pins);
-    if (center && !centered.current) {
+    const middle = mapCenter(pins);
+    if (middle && !centered.current) {
       centered.current = true;
-      m.jumpTo({ center: [center.lng, center.lat], zoom: 10 });
+      m.jumpTo({ center: [middle.lng, middle.lat], zoom: 10 });
     }
     return () => {
       for (const { marker } of next) marker.remove();

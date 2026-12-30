@@ -233,6 +233,19 @@ export function editCommunityEvent(input: EditCommunityEventInput): Promise<Edit
   return api.patch<EditCommunityEventOutput>(`/api/public/app-events`, input);
 }
 
+export interface FindPlaceInput {
+  q: string;
+}
+export interface FindPlaceOutput {
+  place: {
+    lat: number;
+    lng: number;
+  } | null;
+}
+export function findPlace(input: FindPlaceInput): Promise<FindPlaceOutput> {
+  return api.get<FindPlaceOutput>(`/api/public/app-place` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface GetChurchInput {
   id: string;
 }

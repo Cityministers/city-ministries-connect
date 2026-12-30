@@ -22,9 +22,10 @@ type PinImage = Awaited<ReturnType<typeof ImageModule.Image.loadAsync>>;
 const loaded = new Map<string, PinImage>();
 
 /** The city at night with a pin per post, each carrying the same icon the website draws for it. */
-export function CityMap({ pins, selectedId, onSelect }: CityMapProps) {
+export function CityMap({ pins, selectedId, onSelect, center: place }: CityMapProps) {
   const colors = useThemeColors();
-  const center = useMemo(() => mapCenter(pins), [pins]);
+  const middle = useMemo(() => mapCenter(pins), [pins]);
+  const center = place ?? middle;
   const names = useMemo(
     () => pins.map((pin) => pinImageName(pin, pin.id === selectedId)),
     [pins, selectedId],

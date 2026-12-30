@@ -63,7 +63,8 @@ async function callGoogle(address: string, country: string): Promise<LatLng | nu
   } catch { return null; }
 }
 /** A country is always part of lookup; a short code can never accidentally resolve to a US ZIP. */
-export async function geocodePlaces(places: { city: string; zip: string; country?: string }[]): Promise<Map<string, LatLng>> {
+/** `paid: false` keeps a lookup on the free services, for callers who are not signed in. */
+export async function geocodePlaces(places: { city: string; zip: string; country?: string }[], opts: { paid?: boolean } = {}): Promise<Map<string, LatLng>> {
   const out = new Map<string, LatLng>();
   const wanted = new Map<string, { city: string; zip: string; country: string }>();
   for (const p of places) {
@@ -78,7 +79,7 @@ export async function geocodePlaces(places: { city: string; zip: string; country
   for (const key of keys.filter((k) => !out.has(k)).slice(0, 25)) {
     const place = wanted.get(key);
     if (!place) continue;
-    const found = await callFallback(place.city, place.zip, place.country) ?? await callGoogle(addressOf(place.city, place.zip, place.country), place.country);
+    const found = await callFallback(place.city, place.zip, place.country) ?? (opts.paid === false ? null : await callGoogle(addressOf(place.city, place.zip, place.country), place.country));
     if (!found) continue;
     await supabaseAdmin.from("geo_cache").upsert({ place_key: key, city: place.city, zip: place.zip, country_code: place.country, lat: found.lat, lng: found.lng }, { onConflict: "place_key" });
     out.set(key, found);
@@ -98,7 +99,7 @@ export async function geocodeAddress(address: string, city: string, zip: string,
   return found;
 }
 /** Free text city or postal search; country comes from the selector, or a trailing country name. */
-export async function geocodeQuery(query: string, country = "US"): Promise<LatLng | null> {
+export async function geocodeQuery(query: string, country = "US", opts: { paid?: boolean } = {}): Promise<LatLng | null> {
   const raw = query.trim().slice(0, 120);
   if (raw.length < 2) return null;
   const names = [countryName(country), country].map((s) => s.toLowerCase());
@@ -107,13 +108,13 @@ export async function geocodeQuery(query: string, country = "US"): Promise<LatLn
   if (trailing && trailing[1]?.trim()) {
     const city = trailing[1].trim();
     const zip = trailing[2]!;
-    const found = await geocodePlaces([{ city, zip, country }]);
+    const found = await geocodePlaces([{ city, zip, country }], opts);
     return found.get(placeKey(city, zip, country)) ?? null;
   }
   // Country-scoped city or postal lookups stay separate in the geo cache.
   const zip = /^[\p{L}\p{N} -]{3,20}$/u.test(q) && /\d/.test(q) && !/[a-z]{4,}/i.test(q) && !q.includes(",") ? q : "";
   const city = zip ? "" : q;
-  const found = await geocodePlaces([{ city, zip, country }]);
+  const found = await geocodePlaces([{ city, zip, country }], opts);
   return found.get(placeKey(city, zip, country)) ?? null;
 }
 export async function geocodeChurch(address: string, city: string, zip: string, country = "US"): Promise<LatLng | null> {

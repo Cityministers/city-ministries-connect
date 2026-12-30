@@ -13,7 +13,16 @@ export type CityMapProps = {
   pins: Pin[];
   selectedId: string | null;
   onSelect: (pin: Pin) => void;
+  /** Where the map looks. Without it the map opens on the middle pin. */
+  center?: Place;
+  /** Sits inside a scrolling page: one finger scrolls the page, two move the map. */
+  embedded?: boolean;
 };
+
+export type Place = { lat: number; lng: number };
+
+/** Where a map opens before anyone names their own place. */
+export const PORTLAND: Place = { lat: 45.5152, lng: -122.6784 };
 
 /** Where the map opens: the middle pin, so one far-away post never drags the view off the city. */
 export function mapCenter(pins: Pin[]): { lat: number; lng: number } | null {

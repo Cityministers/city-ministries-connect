@@ -72,6 +72,7 @@ import { Route as ApiPublicAppMyPostsRouteImport } from './routes/api/public/app
 import { Route as ApiPublicAppNeedsRouteImport } from './routes/api/public/app-needs'
 import { Route as ApiPublicAppNotificationsRouteImport } from './routes/api/public/app-notifications'
 import { Route as ApiPublicAppPeopleRouteImport } from './routes/api/public/app-people'
+import { Route as ApiPublicAppPlaceRouteImport } from './routes/api/public/app-place'
 import { Route as ApiPublicAppPrayersRouteImport } from './routes/api/public/app-prayers'
 import { Route as ApiPublicAppReportsRouteImport } from './routes/api/public/app-reports'
 import { Route as ApiPublicAppTeamMessagesRouteImport } from './routes/api/public/app-team-messages'
@@ -401,6 +402,11 @@ const ApiPublicAppPeopleRoute = ApiPublicAppPeopleRouteImport.update({
   path: '/api/public/app-people',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicAppPlaceRoute = ApiPublicAppPlaceRouteImport.update({
+  id: '/api/public/app-place',
+  path: '/api/public/app-place',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicAppPrayersRoute = ApiPublicAppPrayersRouteImport.update({
   id: '/api/public/app-prayers',
   path: '/api/public/app-prayers',
@@ -502,6 +508,7 @@ export interface FileRoutesByFullPath {
   '/api/public/app-needs': typeof ApiPublicAppNeedsRoute
   '/api/public/app-notifications': typeof ApiPublicAppNotificationsRoute
   '/api/public/app-people': typeof ApiPublicAppPeopleRoute
+  '/api/public/app-place': typeof ApiPublicAppPlaceRoute
   '/api/public/app-prayers': typeof ApiPublicAppPrayersRoute
   '/api/public/app-reports': typeof ApiPublicAppReportsRoute
   '/api/public/app-team-messages': typeof ApiPublicAppTeamMessagesRoute
@@ -573,6 +580,7 @@ export interface FileRoutesByTo {
   '/api/public/app-needs': typeof ApiPublicAppNeedsRoute
   '/api/public/app-notifications': typeof ApiPublicAppNotificationsRoute
   '/api/public/app-people': typeof ApiPublicAppPeopleRoute
+  '/api/public/app-place': typeof ApiPublicAppPlaceRoute
   '/api/public/app-prayers': typeof ApiPublicAppPrayersRoute
   '/api/public/app-reports': typeof ApiPublicAppReportsRoute
   '/api/public/app-team-messages': typeof ApiPublicAppTeamMessagesRoute
@@ -646,6 +654,7 @@ export interface FileRoutesById {
   '/api/public/app-needs': typeof ApiPublicAppNeedsRoute
   '/api/public/app-notifications': typeof ApiPublicAppNotificationsRoute
   '/api/public/app-people': typeof ApiPublicAppPeopleRoute
+  '/api/public/app-place': typeof ApiPublicAppPlaceRoute
   '/api/public/app-prayers': typeof ApiPublicAppPrayersRoute
   '/api/public/app-reports': typeof ApiPublicAppReportsRoute
   '/api/public/app-team-messages': typeof ApiPublicAppTeamMessagesRoute
@@ -719,6 +728,7 @@ export interface FileRouteTypes {
     | '/api/public/app-needs'
     | '/api/public/app-notifications'
     | '/api/public/app-people'
+    | '/api/public/app-place'
     | '/api/public/app-prayers'
     | '/api/public/app-reports'
     | '/api/public/app-team-messages'
@@ -790,6 +800,7 @@ export interface FileRouteTypes {
     | '/api/public/app-needs'
     | '/api/public/app-notifications'
     | '/api/public/app-people'
+    | '/api/public/app-place'
     | '/api/public/app-prayers'
     | '/api/public/app-reports'
     | '/api/public/app-team-messages'
@@ -862,6 +873,7 @@ export interface FileRouteTypes {
     | '/api/public/app-needs'
     | '/api/public/app-notifications'
     | '/api/public/app-people'
+    | '/api/public/app-place'
     | '/api/public/app-prayers'
     | '/api/public/app-reports'
     | '/api/public/app-team-messages'
@@ -921,6 +933,7 @@ export interface RootRouteChildren {
   ApiPublicAppNeedsRoute: typeof ApiPublicAppNeedsRoute
   ApiPublicAppNotificationsRoute: typeof ApiPublicAppNotificationsRoute
   ApiPublicAppPeopleRoute: typeof ApiPublicAppPeopleRoute
+  ApiPublicAppPlaceRoute: typeof ApiPublicAppPlaceRoute
   ApiPublicAppPrayersRoute: typeof ApiPublicAppPrayersRoute
   ApiPublicAppReportsRoute: typeof ApiPublicAppReportsRoute
   ApiPublicAppTeamMessagesRoute: typeof ApiPublicAppTeamMessagesRoute
@@ -1373,6 +1386,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicAppPeopleRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/app-place': {
+      id: '/api/public/app-place'
+      path: '/api/public/app-place'
+      fullPath: '/api/public/app-place'
+      preLoaderRoute: typeof ApiPublicAppPlaceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/app-prayers': {
       id: '/api/public/app-prayers'
       path: '/api/public/app-prayers'
@@ -1514,6 +1534,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicAppNeedsRoute: ApiPublicAppNeedsRoute,
   ApiPublicAppNotificationsRoute: ApiPublicAppNotificationsRoute,
   ApiPublicAppPeopleRoute: ApiPublicAppPeopleRoute,
+  ApiPublicAppPlaceRoute: ApiPublicAppPlaceRoute,
   ApiPublicAppPrayersRoute: ApiPublicAppPrayersRoute,
   ApiPublicAppReportsRoute: ApiPublicAppReportsRoute,
   ApiPublicAppTeamMessagesRoute: ApiPublicAppTeamMessagesRoute,
