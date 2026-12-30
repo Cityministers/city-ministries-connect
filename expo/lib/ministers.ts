@@ -18,11 +18,12 @@ const tell = () => {
 type Near = { zip: string; people: Minister[] | undefined; failed: boolean };
 
 /** People offering to serve; with `zip`, only that area, kept apart from the list a person's page reads. */
-export function useMinisters(zip = "") {
+export function useMinisters(zip = "", id = "") {
   const [near, setNear] = useState<Near>({ zip: "", people: undefined, failed: false });
   const { session, loading } = useSession();
   // Names and pictures are for signed-in members, so a list read as a visitor is never reused.
   const who = session?.user.id ?? "visitor";
+  const key = id ? `${who}:id:${id}` : zip ? `${who}:zip:${zip}` : "";
   const [, redraw] = useReducer((n: number) => n + 1, 0);
   const latest = useRef(0);
 
@@ -37,10 +38,10 @@ export function useMinisters(zip = "") {
     if (loading) return;
     const ticket = ++latest.current;
     try {
-      const { people } = await listMinisters(zip ? { zip } : {});
+      const { people } = await listMinisters(id ? { id } : zip ? { zip } : {});
       if (ticket !== latest.current) return;
-      if (zip) {
-        setNear({ zip, people, failed: false });
+      if (key) {
+        setNear({ zip: key, people, failed: false });
         return;
       }
       cache = people;
@@ -48,14 +49,14 @@ export function useMinisters(zip = "") {
       failed = false;
     } catch {
       if (ticket !== latest.current) return;
-      if (zip) {
-        setNear({ zip, people: undefined, failed: true });
+      if (key) {
+        setNear({ zip: key, people: undefined, failed: true });
         return;
       }
       failed = true;
     }
     tell();
-  }, [loading, who, zip]);
+  }, [loading, who, zip, id, key]);
 
   // Read again whenever the page comes back into view: someone may have posted or been blocked meanwhile.
   useFocusEffect(
@@ -64,9 +65,9 @@ export function useMinisters(zip = "") {
     }, [reload]),
   );
 
-  const mine = near.zip === zip ? near : undefined;
-  const people = zip ? mine?.people : cacheFor === who ? cache : undefined;
-  const broke = zip ? Boolean(mine?.failed) : failed;
+  const mine = near.zip === key ? near : undefined;
+  const people = key ? mine?.people : cacheFor === who ? cache : undefined;
+  const broke = key ? Boolean(mine?.failed) : failed;
   return {
     people,
     status: people ? ("ready" as const) : broke ? ("failed" as const) : ("loading" as const),

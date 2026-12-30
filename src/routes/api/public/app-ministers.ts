@@ -8,7 +8,7 @@ import {
   ministerPhotoUrl,
   ownAvatarPath,
 } from "@/lib/api-schemas/app-ministers";
-import { AreaInput, areaZip } from "@/lib/api-schemas/app-search";
+import { AreaDetailInput, areaZip } from "@/lib/api-schemas/app-search";
 import { apiGet, apiHandlers } from "@/lib/api-route";
 
 export const Route = createFileRoute("/api/public/app-ministers")({
@@ -17,7 +17,7 @@ export const Route = createFileRoute("/api/public/app-ministers")({
       apiGet({
         name: "listMinisters",
         public: true,
-        input: AreaInput,
+        input: AreaDetailInput,
         output: MinisterList,
         handler: async ({ input, supabase, userId, request }) => {
           let query = supabase
@@ -28,9 +28,32 @@ export const Route = createFileRoute("/api/public/app-ministers")({
           const { blockedBy } = await import("@/lib/blocks.server");
           const hidden = exceptOwners(await blockedBy(supabase, userId));
           if (hidden) query = query.not("owner_id", "in", hidden);
-          // With an area, only the ministries offered there; a person's page still reads the whole list.
+          // Resolve the selected active post as the caller, even when it is outside the shelf.
+          let selected: {
+            id: string;
+            owner_id: string;
+            short_title: string | null;
+            title: string | null;
+            city: string | null;
+            zip: string | null;
+            icon_id: string | null;
+          } | null = null;
+          if (input.id) {
+            let lookup = supabase
+              .from("user_ministries")
+              .select("id, owner_id, short_title, title, city, zip, icon_id")
+              .eq("id", input.id)
+              .eq("status", "active");
+            if (hidden) lookup = lookup.not("owner_id", "in", hidden);
+            const result = await lookup.maybeSingle();
+            if (result.error) throw result.error;
+            selected = result.data;
+            if (!selected) return { people: [] };
+            query = query.eq("owner_id", selected.owner_id);
+          }
+          // Area filters apply only to shelves, not to a selected person's other offers.
           const zip = areaZip(input.zip);
-          if (zip) query = query.ilike("zip", `${zip}%`);
+          if (zip && !input.id) query = query.ilike("zip", `${zip}%`);
           const { data, error } = await query
             .order("updated_at", { ascending: false })
             .order("id", { ascending: true })
@@ -38,13 +61,15 @@ export const Route = createFileRoute("/api/public/app-ministers")({
           if (error) throw error;
 
           const people = groupByOwner(
-            data.map((row) => ({
-              id: row.id,
-              owner_id: row.owner_id,
-              title: row.short_title || row.title || "",
-              icon_id: row.icon_id ?? null,
-              place: placeLabel(row.city, row.zip),
-            })),
+            (selected ? [selected, ...data.filter((row) => row.id !== selected.id)] : data).map(
+              (row) => ({
+                id: row.id,
+                owner_id: row.owner_id,
+                title: row.short_title || row.title || "",
+                icon_id: row.icon_id ?? null,
+                place: placeLabel(row.city, row.zip),
+              }),
+            ),
           );
 
           // Names and pictures are read as the caller: the database shows member profiles to

@@ -86,7 +86,8 @@ export function SplashGate({ children }: { children: ReactNode }) {
   const home = useHome();
   const [room, setRoom] = useState(0);
 
-  const showing = eligible && !gone && (loading || !session);
+  const opening = eligible && !gone && (loading || !session);
+  const showing = opening && pathname === "/";
 
   function leave(to?: "/sign-up" | "/sign-in" | "church") {
     answered = true;
@@ -140,8 +141,13 @@ export function SplashGate({ children }: { children: ReactNode }) {
           )}
         </View>
       ) : null}
-      {showing && page === "ways" ? (
-        <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.plaster }]}>
+      {opening && page === "ways" ? (
+        <View
+          style={[
+            StyleSheet.absoluteFill,
+            { backgroundColor: colors.plaster, display: showing ? "flex" : "none" },
+          ]}
+        >
           <StatusBar style="dark" />
           <Image
             source={plaster}
@@ -222,21 +228,19 @@ export function SplashGate({ children }: { children: ReactNode }) {
                 </View>
               )
             }
-            ItemSeparatorComponent={() => (
-              <View
-                className="h-hairline"
-                style={{
-                  marginLeft: 20 + 72 + 12,
-                  marginRight: 20,
-                  backgroundColor: `${colors.parchmentInk}40`,
-                }}
-              />
-            )}
+            ItemSeparatorComponent={() => <View className="h-[12px]" />}
             renderItem={({ item }) => (
-              <View
-                accessible
+              <Pressable
+                onPress={() => router.push({ pathname: "/way/[id]", params: { id: item.id } })}
+                accessibilityRole="button"
                 accessibilityLabel={`${item.label}. ${item.tagline}`}
-                className="min-h-[96px] flex-row items-center gap-item px-margin py-item"
+                accessibilityHint="Learn what this ministry means"
+                className="min-h-[96px] flex-row items-center gap-item mx-margin px-inset py-item rounded-card active:opacity-70"
+                style={{
+                  backgroundColor: `${colors.parchment}B3`,
+                  borderWidth: 1,
+                  borderColor: `${colors.parchmentInk}40`,
+                }}
               >
                 <WayBadge id={item.id} tone={item.tone} ground={colors.parchmentInk} />
                 <View className="flex-1 gap-inline">
@@ -263,7 +267,7 @@ export function SplashGate({ children }: { children: ReactNode }) {
                     </Text>
                   ) : null}
                 </View>
-              </View>
+              </Pressable>
             )}
           />
           <View style={{ paddingTop: 8, paddingHorizontal: 20, paddingBottom: insets.bottom + 16 }}>

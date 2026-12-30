@@ -17,7 +17,7 @@ export default function MinisterScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
-  const ministers = useMinisters();
+  const ministers = useMinisters("", id);
   const home = useHome();
   // A new post changes which ministry names a person, so any of theirs finds them.
   const person = ministers.people?.find(

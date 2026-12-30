@@ -10,6 +10,7 @@ export type FreeListing = ListFreeItemsOutput["items"][number];
 let cache: FreeListing[] | undefined;
 let cacheFor = "";
 let failed = false;
+const dropped = new Set<string>();
 const listeners = new Set<() => void>();
 const tell = () => {
   for (const listener of listeners) listener();
@@ -17,18 +18,19 @@ const tell = () => {
 
 /** Takes an item off every screen at once, before the server answers. */
 export function dropFree(id: string): void {
-  if (!cache) return;
-  cache = cache.filter((item) => item.id !== id);
+  dropped.add(id);
+  cache = cache?.filter((item) => item.id !== id);
   tell();
 }
 
 type Near = { zip: string; items: FreeListing[] | undefined; failed: boolean };
 
 /** The community free board; with `zip`, only that area, kept apart from the shared list. */
-export function useFreeItems(zip = "") {
+export function useFreeItems(zip = "", id = "") {
   const [near, setNear] = useState<Near>({ zip: "", items: undefined, failed: false });
   const { session, loading } = useSession();
   const who = session?.user.id ?? "visitor";
+  const key = id ? `${who}:id:${id}` : zip ? `${who}:zip:${zip}` : "";
   const [, redraw] = useReducer((n: number) => n + 1, 0);
   const latest = useRef(0);
 
@@ -43,10 +45,11 @@ export function useFreeItems(zip = "") {
     if (loading) return;
     const ticket = ++latest.current;
     try {
-      const { items } = await listFreeItems(zip ? { zip } : {});
+      const { items } = await listFreeItems(id ? { id } : zip ? { zip } : {});
       if (ticket !== latest.current) return;
-      if (zip) {
-        setNear({ zip, items, failed: false });
+      for (const item of items) dropped.delete(item.id);
+      if (key) {
+        setNear({ zip: key, items, failed: false });
         return;
       }
       cache = items;
@@ -54,14 +57,14 @@ export function useFreeItems(zip = "") {
       failed = false;
     } catch {
       if (ticket !== latest.current) return;
-      if (zip) {
-        setNear({ zip, items: undefined, failed: true });
+      if (key) {
+        setNear({ zip: key, items: undefined, failed: true });
         return;
       }
       failed = true;
     }
     tell();
-  }, [loading, who, zip]);
+  }, [loading, who, zip, id, key]);
 
   // Read again whenever the page comes back into view: an item may have been posted or taken meanwhile.
   useFocusEffect(
@@ -70,11 +73,11 @@ export function useFreeItems(zip = "") {
     }, [reload]),
   );
 
-  const mine = near.zip === zip ? near : undefined;
-  const items = zip ? mine?.items : cacheFor === who ? cache : undefined;
-  const broke = zip ? Boolean(mine?.failed) : failed;
+  const mine = near.zip === key ? near : undefined;
+  const items = key ? mine?.items : cacheFor === who ? cache : undefined;
+  const broke = key ? Boolean(mine?.failed) : failed;
   return {
-    items,
+    items: items?.filter((item) => !dropped.has(item.id)),
     status: items ? ("ready" as const) : broke ? ("failed" as const) : ("loading" as const),
     reload,
   };

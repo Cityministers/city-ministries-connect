@@ -100,3 +100,11 @@
 - [x] Home event carousel, four samples and Post button
 - [x] Personal church approval in CMS and protected event posting/editing/canceling
 - [x] Event tests and Quick view checks (phone and tablet); native-device checks not performed
+
+## Home search review follow-up
+- [x] Open a selected person or community free item independently of the home shelf limits, retaining active-only visibility and blocking.
+- [x] Verify selected detail reads and taken-item navigation in Quick view (free-item check uses a test fixture).
+
+## Splash ministry cards
+- [x] Restore visible button containers for Ways to minister and open each existing explanation, returning to the same splash list.
+- [x] Check opening, returning, and continuing at phone and tablet sizes in Quick view; native devices not checked.

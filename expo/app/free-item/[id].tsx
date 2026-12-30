@@ -19,7 +19,7 @@ export default function FreeItemScreen() {
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
   const toast = useToast();
-  const free = useFreeItems();
+  const free = useFreeItems("", id);
   const item = free.items?.find((entry) => entry.id === id);
 
   // Once it is taken, reported or its giver is blocked, there is nothing left to show here.

@@ -8,7 +8,7 @@ import { chatLimits } from "@/lib/limits";
 import { ministerName, useMinisters } from "@/lib/ministers";
 
 function ContactForm({ id }: { id: string }) {
-  const ministers = useMinisters();
+  const ministers = useMinisters("", id);
   const person = ministers.people?.find(
     (entry) => entry.id === id || entry.offers.some((offer) => offer.id === id),
   );

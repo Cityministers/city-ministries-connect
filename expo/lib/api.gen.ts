@@ -488,6 +488,7 @@ export function listEventHosts(): Promise<ListEventHostsOutput> {
 
 export interface ListFreeItemsInput {
   zip?: string;
+  id?: string;
 }
 export interface ListFreeItemsOutput {
   items: {
@@ -544,6 +545,7 @@ export function listJoinRequests(input: ListJoinRequestsInput): Promise<ListJoin
 
 export interface ListMinistersInput {
   zip?: string;
+  id?: string;
 }
 export interface ListMinistersOutput {
   people: {
