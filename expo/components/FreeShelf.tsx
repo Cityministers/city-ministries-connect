@@ -132,9 +132,9 @@ function FreeCard({ item }: { item: FreeListing }) {
 }
 
 /** The home page's Free box: pictures of what neighbors are giving away, then the button to add one. */
-export function FreeShelf() {
+export function FreeShelf({ zip = "" }: { zip?: string }) {
   const colors = useThemeColors();
-  const free = useFreeItems();
+  const free = useFreeItems(zip);
   const line = { fontFamily: fonts.body, fontSize: 17, lineHeight: 23 } as const;
   return (
     <View className="mt-inset gap-item">
@@ -150,7 +150,7 @@ export function FreeShelf() {
       >
         Free
       </Text>
-      {SHOW_SAMPLES ? (
+      {SHOW_SAMPLES && !zip ? (
         <Shelf<FreeListing | Sample>
           data={[...(free.items ?? []), ...SAMPLES]}
           keyExtractor={(item) => item.id}
@@ -178,7 +178,9 @@ export function FreeShelf() {
         </View>
       ) : free.items.length === 0 ? (
         <Text className="px-margin" style={{ ...line, color: colors.mutedForeground }}>
-          Nothing is being given away yet. Clothes, furniture, food — post the first item.
+          {zip
+            ? `Nothing is being given away near ${zip} yet. Post the first item.`
+            : "Nothing is being given away yet. Clothes, furniture, food — post the first item."}
         </Text>
       ) : (
         <Shelf

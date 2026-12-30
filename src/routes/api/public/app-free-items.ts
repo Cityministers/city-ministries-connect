@@ -4,6 +4,7 @@ import { z } from "zod/v4";
 import { exceptOwners } from "@/lib/api-schemas/app-blocks";
 import { FreeDecision, FreeListing, freeStartsAs, NewFreeItem } from "@/lib/api-schemas/app-church";
 import { placeLabel } from "@/lib/api-schemas/app-feed";
+import { AreaInput, areaZip } from "@/lib/api-schemas/app-search";
 import { apiDelete, apiError, apiGet, apiHandlers, apiPatch, apiPost } from "@/lib/api-route";
 
 export const Route = createFileRoute("/api/public/app-free-items")({
@@ -13,8 +14,9 @@ export const Route = createFileRoute("/api/public/app-free-items")({
         name: "listFreeItems",
         summary: "The community free board: the newest things members are giving away to everyone.",
         public: true,
+        input: AreaInput,
         output: z.object({ items: z.array(FreeListing) }),
-        handler: async ({ supabase, userId }) => {
+        handler: async ({ input, supabase, userId }) => {
           // Row-level security leaves out items in a Free section the caller may not see.
           let query = supabase
             .from("church_free_items")
@@ -25,6 +27,8 @@ export const Route = createFileRoute("/api/public/app-free-items")({
           const { blockedBy } = await import("@/lib/blocks.server");
           const hidden = exceptOwners(await blockedBy(supabase, userId));
           if (hidden) query = query.not("owner_id", "in", hidden);
+          const zip = areaZip(input.zip);
+          if (zip) query = query.ilike("zip", `${zip}%`);
           const { data, error } = await query
             .order("created_at", { ascending: false })
             .order("id", { ascending: true })

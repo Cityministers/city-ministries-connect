@@ -1,5 +1,5 @@
 import { useFocusEffect } from "expo-router";
-import { useCallback, useEffect, useReducer, useRef } from "react";
+import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 
 import { listMinisters, type ListMinistersOutput } from "@/lib/api.gen";
 import { useSession } from "@/lib/supabase-auth";
@@ -15,7 +15,11 @@ const tell = () => {
   for (const listener of listeners) listener();
 };
 
-export function useMinisters() {
+type Near = { zip: string; people: Minister[] | undefined; failed: boolean };
+
+/** People offering to serve; with `zip`, only that area, kept apart from the list a person's page reads. */
+export function useMinisters(zip = "") {
+  const [near, setNear] = useState<Near>({ zip: "", people: undefined, failed: false });
   const { session, loading } = useSession();
   // Names and pictures are for signed-in members, so a list read as a visitor is never reused.
   const who = session?.user.id ?? "visitor";
@@ -33,17 +37,25 @@ export function useMinisters() {
     if (loading) return;
     const ticket = ++latest.current;
     try {
-      const { people } = await listMinisters();
+      const { people } = await listMinisters(zip ? { zip } : {});
       if (ticket !== latest.current) return;
+      if (zip) {
+        setNear({ zip, people, failed: false });
+        return;
+      }
       cache = people;
       cacheFor = who;
       failed = false;
     } catch {
       if (ticket !== latest.current) return;
+      if (zip) {
+        setNear({ zip, people: undefined, failed: true });
+        return;
+      }
       failed = true;
     }
     tell();
-  }, [loading, who]);
+  }, [loading, who, zip]);
 
   // Read again whenever the page comes back into view: someone may have posted or been blocked meanwhile.
   useFocusEffect(
@@ -52,10 +64,12 @@ export function useMinisters() {
     }, [reload]),
   );
 
-  const people = cacheFor === who ? cache : undefined;
+  const mine = near.zip === zip ? near : undefined;
+  const people = zip ? mine?.people : cacheFor === who ? cache : undefined;
+  const broke = zip ? Boolean(mine?.failed) : failed;
   return {
     people,
-    status: people ? ("ready" as const) : failed ? ("failed" as const) : ("loading" as const),
+    status: people ? ("ready" as const) : broke ? ("failed" as const) : ("loading" as const),
     reload,
   };
 }

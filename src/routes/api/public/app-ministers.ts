@@ -8,6 +8,7 @@ import {
   ministerPhotoUrl,
   ownAvatarPath,
 } from "@/lib/api-schemas/app-ministers";
+import { AreaInput, areaZip } from "@/lib/api-schemas/app-search";
 import { apiGet, apiHandlers } from "@/lib/api-route";
 
 export const Route = createFileRoute("/api/public/app-ministers")({
@@ -16,8 +17,9 @@ export const Route = createFileRoute("/api/public/app-ministers")({
       apiGet({
         name: "listMinisters",
         public: true,
+        input: AreaInput,
         output: MinisterList,
-        handler: async ({ supabase, userId, request }) => {
+        handler: async ({ input, supabase, userId, request }) => {
           let query = supabase
             .from("user_ministries")
             .select("id, owner_id, short_title, title, city, zip, icon_id")
@@ -26,6 +28,9 @@ export const Route = createFileRoute("/api/public/app-ministers")({
           const { blockedBy } = await import("@/lib/blocks.server");
           const hidden = exceptOwners(await blockedBy(supabase, userId));
           if (hidden) query = query.not("owner_id", "in", hidden);
+          // With an area, only the ministries offered there; a person's page still reads the whole list.
+          const zip = areaZip(input.zip);
+          if (zip) query = query.ilike("zip", `${zip}%`);
           const { data, error } = await query
             .order("updated_at", { ascending: false })
             .order("id", { ascending: true })

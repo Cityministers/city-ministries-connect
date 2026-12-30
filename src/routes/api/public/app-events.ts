@@ -8,6 +8,7 @@ import {
   localEventTime,
 } from "@/lib/api-schemas/app-events";
 import { exceptOwners } from "@/lib/api-schemas/app-blocks";
+import { AreaInput, areaZip } from "@/lib/api-schemas/app-search";
 
 export const Route = createFileRoute("/api/public/app-events")({
   server: {
@@ -15,8 +16,9 @@ export const Route = createFileRoute("/api/public/app-events")({
       apiGet({
         name: "listCommunityEvents",
         public: true,
+        input: AreaInput,
         output: z.object({ events: z.array(CommunityEvent) }),
-        handler: async ({ supabase, userId }) => {
+        handler: async ({ input, supabase, userId }) => {
           const { blockedBy } = await import("@/lib/blocks.server");
           const hidden = exceptOwners(await blockedBy(supabase, userId));
           let query = supabase
@@ -27,6 +29,8 @@ export const Route = createFileRoute("/api/public/app-events")({
             .eq("churches.events_approved", true)
             .gte("starts_at", new Date().toISOString());
           if (hidden) query = query.not("owner_id", "in", hidden);
+          const zip = areaZip(input.zip);
+          if (zip) query = query.ilike("zip", `${zip}%`);
           const { data, error } = await query.order("starts_at").order("id").limit(20);
           if (error) throw error;
           return {

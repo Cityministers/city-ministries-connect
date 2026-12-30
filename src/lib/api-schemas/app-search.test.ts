@@ -1,6 +1,6 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { searchClause, searchTerm, waysMatching } from "./app-search";
+import { areaZip, searchClause, searchTerm, waysMatching } from "./app-search";
 
 const columns = { names: ["name"], text: ["description"] };
 
@@ -32,5 +32,16 @@ describe("searching needs by their icon", () => {
     assert.deepEqual(waysMatching("ride", ways), ["a-local-ride"]);
     assert.deepEqual(waysMatching("piano", ways), []);
     assert.deepEqual(waysMatching("", ways), []);
+  });
+});
+
+describe("narrowing the home page to an area", () => {
+  test("a ZIP code is kept, with wildcard characters removed", () => {
+    assert.equal(areaZip(" 97201 "), "97201");
+    assert.equal(areaZip("972%_"), "972");
+  });
+  test("fewer than three characters is not an area, so nothing is narrowed", () => {
+    assert.equal(areaZip("97"), "");
+    assert.equal(areaZip(undefined), "");
   });
 });

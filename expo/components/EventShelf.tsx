@@ -43,10 +43,12 @@ export function EventPicture({
   );
 }
 
-export function EventShelf() {
+/** The home page's events; with `zip`, only real events in that area (the samples have no place). */
+export function EventShelf({ zip = "" }: { zip?: string }) {
   const colors = useThemeColors();
-  const { events, failed, waiting, retry } = useEvents();
-  const items = [...events, ...(SHOW_EVENT_SAMPLES ? sampleEvents() : [])];
+  const { events, failed, waiting, retry } = useEvents(zip);
+  const samples = SHOW_EVENT_SAMPLES && !zip;
+  const items = [...events, ...(samples ? sampleEvents() : [])];
   return (
     <View className="mt-item gap-item">
       <View className="flex-row items-center gap-item px-margin">
@@ -173,14 +175,18 @@ export function EventShelf() {
             </Text>
           </Pressable>
         </View>
-      ) : waiting && !SHOW_EVENT_SAMPLES ? (
+      ) : waiting && !samples ? (
         <View
           className="mx-margin h-[340px] rounded-control bg-muted"
           accessibilityLabel="Loading events"
         />
       ) : items.length === 0 ? (
         <View className="px-margin">
-          <Note>Upcoming church events will appear here.</Note>
+          <Note>
+            {zip
+              ? `No upcoming events near ${zip} yet.`
+              : "Upcoming church events will appear here."}
+          </Note>
         </View>
       ) : null}
     </View>

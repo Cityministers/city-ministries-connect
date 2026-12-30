@@ -436,6 +436,9 @@ export function listChurches(input: ListChurchesInput = {}): Promise<ListChurche
   return api.get<ListChurchesOutput>(`/api/public/app-churches` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface ListCommunityEventsInput {
+  zip?: string;
+}
 export interface ListCommunityEventsOutput {
   events: {
     id: string;
@@ -453,8 +456,8 @@ export interface ListCommunityEventsOutput {
     canEdit: boolean;
   }[];
 }
-export function listCommunityEvents(): Promise<ListCommunityEventsOutput> {
-  return api.get<ListCommunityEventsOutput>(`/api/public/app-events`);
+export function listCommunityEvents(input: ListCommunityEventsInput = {}): Promise<ListCommunityEventsOutput> {
+  return api.get<ListCommunityEventsOutput>(`/api/public/app-events` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
 export interface ListConversationsOutput {
@@ -483,6 +486,9 @@ export function listEventHosts(): Promise<ListEventHostsOutput> {
   return api.get<ListEventHostsOutput>(`/api/public/app-event-hosts`);
 }
 
+export interface ListFreeItemsInput {
+  zip?: string;
+}
 export interface ListFreeItemsOutput {
   items: {
     id: string;
@@ -499,8 +505,8 @@ export interface ListFreeItemsOutput {
   }[];
 }
 /** The community free board: the newest things members are giving away to everyone. */
-export function listFreeItems(): Promise<ListFreeItemsOutput> {
-  return api.get<ListFreeItemsOutput>(`/api/public/app-free-items`);
+export function listFreeItems(input: ListFreeItemsInput = {}): Promise<ListFreeItemsOutput> {
+  return api.get<ListFreeItemsOutput>(`/api/public/app-free-items` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
 export interface ListFriendsOutput {
@@ -536,6 +542,9 @@ export function listJoinRequests(input: ListJoinRequestsInput): Promise<ListJoin
   return api.get<ListJoinRequestsOutput>(`/api/public/app-church-requests` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface ListMinistersInput {
+  zip?: string;
+}
 export interface ListMinistersOutput {
   people: {
     id: string;
@@ -549,8 +558,8 @@ export interface ListMinistersOutput {
     }[];
   }[];
 }
-export function listMinisters(): Promise<ListMinistersOutput> {
-  return api.get<ListMinistersOutput>(`/api/public/app-ministers`);
+export function listMinisters(input: ListMinistersInput = {}): Promise<ListMinistersOutput> {
+  return api.get<ListMinistersOutput>(`/api/public/app-ministers` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
 export interface ListMinistriesOutput {

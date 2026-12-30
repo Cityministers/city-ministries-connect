@@ -10,6 +10,15 @@ export const SearchInput = z.object({
   by: SearchBy.optional(),
 });
 
+/** Optional on the home page's lists: only what is in the caller's area. */
+export const AreaInput = z.object({ zip: z.string().max(12).optional() });
+
+/** A typed postal code as plain letters and digits, or "" when it is too short to name an area. */
+export function areaZip(zip: string | undefined): string {
+  const term = (zip ?? "").replace(/[^0-9a-z -]/gi, "").replace(/\s+/g, " ").trim();
+  return term.length >= 3 ? term : "";
+}
+
 /** The typed words with wildcard and quoting characters removed, so they are matched as plain text. */
 export function searchTerm(q: string | undefined): string {
   return (q ?? "").replace(/["\\%_*]/g, " ").replace(/\s+/g, " ").trim();

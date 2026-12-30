@@ -13,16 +13,17 @@ import { useSession } from "@/lib/supabase-auth";
 import { useThemeColors } from "@/lib/theme";
 
 const WIDE = 164;
-const FACE = 88;
+// The picture fills the card from side to side: 164 less the card's 12 on each side.
+const FACE = 140;
 const ICON = 34;
 /** Icons that fit on one line under a name; any more are counted. */
 const SHOWN = 3;
 
-/** A person's profile picture in a circle, or a plain person tile when there is none to show. */
+/** A person's profile picture as a square, or a plain person tile when there is none to show. */
 export function MinisterFace({ url, size }: { url: string | null; size: number }) {
   const colors = useThemeColors();
   const { session } = useSession();
-  const ring = { width: size, height: size, borderRadius: size / 2 } as const;
+  const ring = { width: size, height: size, borderRadius: Math.round(size * 0.1) } as const;
   return url && session ? (
     <Image
       source={{ uri: url, headers: { Authorization: `Bearer ${session.access_token}` } }}
@@ -61,7 +62,7 @@ function MinisterCard({ person }: { person: Minister }) {
       accessibilityLabel={`${name}${person.place ? `, ${person.place}` : ""}. Offers ${person.offers
         .map((offer) => offer.title)
         .join(", ")}`}
-      className="min-h-[216px] items-center gap-stack rounded-card bg-card px-item py-inset active:bg-secondary"
+      className="min-h-[264px] items-center gap-stack rounded-card bg-card p-item active:bg-secondary"
     >
       <MinisterFace url={person.photoUrl} size={FACE} />
       <View className="items-center self-stretch">
@@ -114,11 +115,11 @@ function MinisterCard({ person }: { person: Minister }) {
 }
 
 /** The home page's row of people offering their service: picture, name, then icons for what they offer. */
-export function MinisterShelf() {
+export function MinisterShelf({ zip = "" }: { zip?: string }) {
   const colors = useThemeColors();
-  const ministers = useMinisters();
+  const ministers = useMinisters(zip);
   // With nobody offering anything yet the row is left out; the buttons above it start the first one.
-  if (ministers.people?.length === 0) return null;
+  if (ministers.people?.length === 0 && !zip) return null;
   return (
     <View className="mt-group gap-item">
       <Text
@@ -133,7 +134,19 @@ export function MinisterShelf() {
       >
         People offering to serve
       </Text>
-      {ministers.people ? (
+      {ministers.people?.length === 0 ? (
+        <Text
+          className="px-margin"
+          style={{
+            fontFamily: fonts.body,
+            fontSize: 17,
+            lineHeight: 23,
+            color: colors.mutedForeground,
+          }}
+        >
+          Nobody is offering to serve near {zip} yet.
+        </Text>
+      ) : ministers.people ? (
         <Shelf
           data={ministers.people}
           keyExtractor={(person) => person.id}
@@ -160,12 +173,12 @@ export function MinisterShelf() {
           {[0, 1, 2].map((i) => (
             <View
               key={i}
-              className="min-h-[216px] items-center gap-stack rounded-card bg-card px-item py-inset"
+              className="min-h-[264px] items-center gap-stack rounded-card bg-card p-item"
               style={{ width: WIDE }}
             >
               <View
                 className="bg-muted"
-                style={{ width: FACE, height: FACE, borderRadius: FACE / 2 }}
+                style={{ width: FACE, height: FACE, borderRadius: Math.round(FACE * 0.1) }}
               />
               <View className="h-[16px] w-2/3 rounded-control bg-muted" />
               <View className="h-[12px] w-1/2 rounded-control bg-muted" />

@@ -1,15 +1,28 @@
 import { router } from "expo-router";
 import { SymbolView } from "expo-symbols";
-import { Platform, Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
+import { useEffect, useState } from "react";
+import {
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  Text,
+  useWindowDimensions,
+  View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useTabBarClearance } from "@/components/floating-tab-bar";
 import { EventShelf } from "@/components/EventShelf";
 import { FreeShelf } from "@/components/FreeShelf";
+import { TextLink } from "@/components/Form";
+import { KindBadge } from "@/components/KindBadge";
 import { KindIcon } from "@/components/KindIcon";
 import { MinisterShelf } from "@/components/MinisterShelf";
+import { SearchField } from "@/components/SearchField";
 import { Button } from "@/components/ui/Button";
 import { useDonate } from "@/lib/donate";
+import { useChurchSearch, zipIn } from "@/lib/home-search";
 import { fonts, kinds, type Kind } from "@/lib/kinds";
 import { readable } from "@/lib/layout";
 import { useMe } from "@/lib/me";
@@ -23,6 +36,10 @@ const posting: { kind: "ministry" | "need" | "prayer"; feed: Kind; label: string
   { kind: "prayer", feed: "prayers", label: "Post a Prayer" },
 ];
 
+/** Churches listed under the home page's search before it asks for a few more letters. */
+const CHURCHES_SHOWN = 5;
+const line = { fontFamily: fonts.body, fontSize: 17, lineHeight: 23 } as const;
+
 export default function HomeScreen() {
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
@@ -31,6 +48,22 @@ export default function HomeScreen() {
   const { signedIn, loading: meLoading } = useMe();
   const notices = useNotices();
   const donate = useDonate();
+  const [text, setText] = useState("");
+  // The page follows the typing a moment behind, so each keystroke is not its own request.
+  const [q, setQ] = useState("");
+  useEffect(() => {
+    const next = text.trim();
+    if (next.length < 2) {
+      setQ("");
+      return;
+    }
+    const timer = setTimeout(() => setQ(next), 350);
+    return () => clearTimeout(timer);
+  }, [text]);
+  // A ZIP code narrows everything below to that area; anything typed also looks for churches.
+  const zip = zipIn(q);
+  const search = useChurchSearch(q);
+  const more = (search.churches?.length ?? 0) - CHURCHES_SHOWN;
 
   const header = (
     <View>
@@ -85,9 +118,118 @@ export default function HomeScreen() {
         </Pressable>
       </View>
 
-      <EventShelf />
+      <View className="gap-item px-margin pt-stack">
+        <SearchField
+          value={text}
+          onChange={setText}
+          placeholder="Church name or ZIP code"
+          label="Search by church name or ZIP code"
+        />
+        {zip ? (
+          <Text
+            accessibilityLiveRegion="polite"
+            style={{
+              fontFamily: fonts.bodyBold,
+              fontSize: 17,
+              lineHeight: 22,
+              color: colors.primary,
+            }}
+          >
+            Showing what's near {zip}
+          </Text>
+        ) : null}
+      </View>
 
-      <FreeShelf />
+      {q ? (
+        <View className="pt-item">
+          <Text
+            className="px-margin pb-stack"
+            accessibilityRole="header"
+            style={{
+              fontFamily: fonts.display,
+              fontSize: 22,
+              lineHeight: 28,
+              color: colors.foreground,
+            }}
+          >
+            Churches
+          </Text>
+          {search.failed ? (
+            <View className="items-start gap-stack px-margin">
+              <Text style={{ ...line, color: colors.foreground }}>
+                We couldn't search churches. Check your connection and try again.
+              </Text>
+              <TextLink label="Try again" onPress={search.retry} />
+            </View>
+          ) : !search.churches ? (
+            <View className="gap-item px-margin" accessibilityLabel="Searching churches">
+              {[0, 1].map((i) => (
+                <View key={i} className="flex-row items-center gap-item py-stack">
+                  <View className="h-[48px] w-[48px] rounded-control bg-muted" />
+                  <View className="h-[16px] w-2/3 rounded-control bg-muted" />
+                </View>
+              ))}
+            </View>
+          ) : search.churches.length === 0 ? (
+            <Text className="px-margin" style={{ ...line, color: colors.mutedForeground }}>
+              {zip ? `No church is registered near ${zip} yet.` : `No church matches “${q}”.`}
+            </Text>
+          ) : (
+            <>
+              {search.churches.slice(0, CHURCHES_SHOWN).map((church) => (
+                <Pressable
+                  key={church.id}
+                  onPress={() =>
+                    router.push({ pathname: "/church/[id]", params: { id: church.id } })
+                  }
+                  accessibilityRole="button"
+                  accessibilityLabel={`${church.name}. ${church.place}`}
+                  className="min-h-[72px] flex-row items-center gap-item px-margin py-item active:bg-secondary"
+                >
+                  <KindBadge kind="churches" iconId={church.iconId} />
+                  <View className="flex-1 gap-inline">
+                    <Text
+                      numberOfLines={2}
+                      style={{
+                        fontFamily: fonts.bodyBold,
+                        fontSize: 20,
+                        lineHeight: 26,
+                        color: colors.foreground,
+                      }}
+                    >
+                      {church.name}
+                    </Text>
+                    {church.place ? (
+                      <Text
+                        style={{
+                          ...line,
+                          fontSize: 15,
+                          lineHeight: 20,
+                          color: kinds.churches.tone,
+                        }}
+                      >
+                        {church.place}
+                      </Text>
+                    ) : null}
+                  </View>
+                </Pressable>
+              ))}
+              {more > 0 ? (
+                <Text
+                  className="px-margin pt-stack"
+                  style={{ ...line, color: colors.mutedForeground }}
+                >
+                  {more} more match. Type a little more to narrow them down.
+                </Text>
+              ) : null}
+            </>
+          )}
+        </View>
+      ) : null}
+
+      <EventShelf zip={zip} />
+
+      <FreeShelf zip={zip} />
 
       <View className="mt-group gap-item px-margin">
         <Text
@@ -129,30 +271,36 @@ export default function HomeScreen() {
         ))}
       </View>
 
-      <MinisterShelf />
+      <MinisterShelf zip={zip} />
     </View>
   );
 
   return (
-    <ScrollView
-      className="flex-1 bg-background"
-      contentContainerStyle={{
-        ...readable,
-        paddingTop: Platform.OS === "ios" ? 16 : insets.top + 16,
-        paddingBottom: Platform.OS === "web" ? clearance : 16,
-      }}
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
     >
-      {header}
-      <View className="mt-group gap-item px-margin">
-        <Button variant="tinted" className="min-h-[56px]" onPress={donate}>
-          Donate
-        </Button>
-        {signedIn || meLoading ? null : (
-          <Button className="min-h-[56px]" onPress={() => router.push("/sign-up")}>
-            Start Your Ministry
+      <ScrollView
+        className="flex-1 bg-background"
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{
+          ...readable,
+          paddingTop: Platform.OS === "ios" ? 16 : insets.top + 16,
+          paddingBottom: Platform.OS === "web" ? clearance : 16,
+        }}
+      >
+        {header}
+        <View className="mt-group gap-item px-margin">
+          <Button variant="tinted" className="min-h-[56px]" onPress={donate}>
+            Donate
           </Button>
-        )}
-      </View>
-    </ScrollView>
+          {signedIn || meLoading ? null : (
+            <Button className="min-h-[56px]" onPress={() => router.push("/sign-up")}>
+              Start Your Ministry
+            </Button>
+          )}
+        </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }

@@ -1,5 +1,5 @@
 import { useFocusEffect } from "expo-router";
-import { useCallback, useEffect, useReducer, useRef } from "react";
+import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 
 import { listFreeItems, type ListFreeItemsOutput } from "@/lib/api.gen";
 import { useSession } from "@/lib/supabase-auth";
@@ -22,7 +22,11 @@ export function dropFree(id: string): void {
   tell();
 }
 
-export function useFreeItems() {
+type Near = { zip: string; items: FreeListing[] | undefined; failed: boolean };
+
+/** The community free board; with `zip`, only that area, kept apart from the shared list. */
+export function useFreeItems(zip = "") {
+  const [near, setNear] = useState<Near>({ zip: "", items: undefined, failed: false });
   const { session, loading } = useSession();
   const who = session?.user.id ?? "visitor";
   const [, redraw] = useReducer((n: number) => n + 1, 0);
@@ -39,17 +43,25 @@ export function useFreeItems() {
     if (loading) return;
     const ticket = ++latest.current;
     try {
-      const { items } = await listFreeItems();
+      const { items } = await listFreeItems(zip ? { zip } : {});
       if (ticket !== latest.current) return;
+      if (zip) {
+        setNear({ zip, items, failed: false });
+        return;
+      }
       cache = items;
       cacheFor = who;
       failed = false;
     } catch {
       if (ticket !== latest.current) return;
+      if (zip) {
+        setNear({ zip, items: undefined, failed: true });
+        return;
+      }
       failed = true;
     }
     tell();
-  }, [loading, who]);
+  }, [loading, who, zip]);
 
   // Read again whenever the page comes back into view: an item may have been posted or taken meanwhile.
   useFocusEffect(
@@ -58,10 +70,12 @@ export function useFreeItems() {
     }, [reload]),
   );
 
-  const items = cacheFor === who ? cache : undefined;
+  const mine = near.zip === zip ? near : undefined;
+  const items = zip ? mine?.items : cacheFor === who ? cache : undefined;
+  const broke = zip ? Boolean(mine?.failed) : failed;
   return {
     items,
-    status: items ? ("ready" as const) : failed ? ("failed" as const) : ("loading" as const),
+    status: items ? ("ready" as const) : broke ? ("failed" as const) : ("loading" as const),
     reload,
   };
 }

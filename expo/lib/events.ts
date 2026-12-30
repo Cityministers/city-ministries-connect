@@ -68,7 +68,8 @@ export function eventWhen(event: EventItem) {
     timeZoneName: "short",
   }).format(new Date(event.startsAt));
 }
-export function useEvents() {
+/** Upcoming events; with `zip`, only those in that area. */
+export function useEvents(zip = "") {
   const { session, loading } = useSession();
   const [events, setEvents] = useState<EventItem[]>([]);
   const [failed, setFailed] = useState(false);
@@ -80,7 +81,7 @@ export function useEvents() {
       if (loading) return;
       setWaiting(true);
       setEvents([]);
-      void listCommunityEvents()
+      void listCommunityEvents(zip ? { zip } : {})
         .then((r) => {
           if (live) {
             setEvents(r.events);
@@ -96,7 +97,7 @@ export function useEvents() {
       return () => {
         live = false;
       };
-    }, [session?.user.id, loading]),
+    }, [session?.user.id, loading, zip, ticket]),
   );
   return { events, failed, waiting, retry: () => setTicket((n) => n + 1) };
 }

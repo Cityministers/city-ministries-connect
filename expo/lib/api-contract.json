@@ -1760,7 +1760,16 @@
       "path": "/api/public/app-events",
       "file": "src/routes/api/public/app-events.ts",
       "public": true,
-      "input": null,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "zip": {
+            "type": "string",
+            "maxLength": 12
+          }
+        }
+      },
       "output": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
@@ -1950,7 +1959,16 @@
       "file": "src/routes/api/public/app-free-items.ts",
       "summary": "The community free board: the newest things members are giving away to everyone.",
       "public": true,
-      "input": null,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "zip": {
+            "type": "string",
+            "maxLength": 12
+          }
+        }
+      },
       "output": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
@@ -2191,7 +2209,16 @@
       "path": "/api/public/app-ministers",
       "file": "src/routes/api/public/app-ministers.ts",
       "public": true,
-      "input": null,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "zip": {
+            "type": "string",
+            "maxLength": 12
+          }
+        }
+      },
       "output": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
@@ -3531,7 +3558,7 @@
     "src/lib/api-schemas/app-notifications.ts": "sha256:ce47675177aea3127a8a682b250c70fd3fbd7df530ac59dd2e839ec7d7bd3bc1",
     "src/lib/api-schemas/app-people.ts": "sha256:ebe2fe7227f244f06ce3acab48e41e9f80ca3f79a7739e75797de811ee69975f",
     "src/lib/api-schemas/app-posting.ts": "sha256:b74bcf1e7d8a0f5bec5e74996341c248c9f07e374dd81fef7cbb491b1f3a7d91",
-    "src/lib/api-schemas/app-search.ts": "sha256:725f94d8ad89edcc9376ba804501509f6c658de6cb33e11974e833be3aca7ca8",
+    "src/lib/api-schemas/app-search.ts": "sha256:477ae289ac2bfccf7d0267930bb0c924781b75f7a04ce512ad9655aef4949588",
     "src/lib/app-place.server.ts": "sha256:f54516ca089ff75d771fd3a5faf94cf0a32e182dd5110a51921bc9bce987d2c0",
     "src/lib/blocks.server.ts": "sha256:526e22830644672a19c5b6646733511451610aca5d51bd8270dab9dcd1fd08d7",
     "src/lib/church-profile.server.ts": "sha256:499311f8eb0bcb10b904d7dfa836cf83b189c04e12fcc067bb27d4f4212214b4",
@@ -3556,13 +3583,13 @@
     "src/routes/api/public/app-conversation.ts": "sha256:656d990110ebef7f4dc46aab022478d6b6347d1e42bd155ab12861ace426f53c",
     "src/routes/api/public/app-event-hosts.ts": "sha256:d7eb281ead72dd8e00ca717d6b3c188f70e64ccf7ac52bcbe6cdc7f5ca31fb80",
     "src/routes/api/public/app-event.ts": "sha256:ed16c3e840258a5aa562ea3d6884644872057fe09df9c8d5ef91928c0a306cdf",
-    "src/routes/api/public/app-events.ts": "sha256:5ee61fc3db7b46b16136e226d4a83a6e465956df7aceff41807a0d14445f367a",
-    "src/routes/api/public/app-free-items.ts": "sha256:6774ea9a73690d6a6c342ea07813c6fce6b64ca548d15b7c37df31e9f385a1ea",
+    "src/routes/api/public/app-events.ts": "sha256:9e77909d91c2810aa58b6a7128c9cca5911eee54db19b69a05aded438cbf8f2d",
+    "src/routes/api/public/app-free-items.ts": "sha256:7481772fa8a889b55c161734231f2ada5637930f188d8fd352332a630c607788",
     "src/routes/api/public/app-friends.ts": "sha256:effd1180fee0191bf170b081ffb935c163d55868329d0dfc2b6546d5d232099a",
     "src/routes/api/public/app-home.ts": "sha256:020745d52e7c0857137dd2fd6d1d2b7ef2df45751281dd1734a4a0f3184c6e41",
     "src/routes/api/public/app-me.ts": "sha256:b8efc6aaeb361bbdcaebfc76df745457a501589804288fac52b70e4ae022db58",
     "src/routes/api/public/app-messages.ts": "sha256:e5f641671de79bc523ed894c362b953d88d3cd75d688b76d2d667b8fa05aa6b1",
-    "src/routes/api/public/app-ministers.ts": "sha256:f10f29561c7c5437cbbab8bf951ff0131dd2b8a2a31957a7901482e50a6b1890",
+    "src/routes/api/public/app-ministers.ts": "sha256:6fbc009193d4ea3b17f65b9c2e8d40b63924f5540f90caa2290e576560946502",
     "src/routes/api/public/app-ministries.ts": "sha256:c5d78677a7989fe0feec90006bb116e5c8ec561998e2a812cf2f484a142f08cd",
     "src/routes/api/public/app-my-posts.ts": "sha256:47280875803845f9ba8206809e0bbb8a53da6ba8f6cc76d70c4b3965ce2d9f72",
     "src/routes/api/public/app-needs.ts": "sha256:ea4765d2a81c09c9946ebc17fa6bbaddb9f33541421ff195b110fef5719c40a1",

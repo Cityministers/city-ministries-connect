@@ -8,13 +8,13 @@ import {
   Pressable,
   RefreshControl,
   Text,
-  TextInput,
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useTabBarClearance } from "@/components/floating-tab-bar";
 import { KindBadge } from "@/components/KindBadge";
+import { SearchField } from "@/components/SearchField";
 import { useFeed, type FeedState, type SearchBy } from "@/lib/feed";
 import { fonts, kinds, type Kind } from "@/lib/kinds";
 import { readable } from "@/lib/layout";
@@ -72,49 +72,12 @@ function SearchBar({ kind, search }: { kind: Kind; search: SearchControls }) {
   const current = filters.find((f) => f.value === search.by) ?? filters[0]!;
   return (
     <View className="gap-item px-margin pb-inset">
-      <View className="min-h-[52px] flex-row items-center gap-stack rounded-control bg-input pl-item">
-        <SymbolView
-          {...symbolProps("magnifyingglass")}
-          size={22}
-          tintColor={colors.mutedForeground}
-          style={{ width: 22, height: 22 }}
-        />
-        <TextInput
-          value={search.text}
-          onChangeText={search.onText}
-          placeholder={current.hint}
-          placeholderTextColor={colors.mutedForeground}
-          accessibilityLabel={`Search ${kinds[kind].title.toLowerCase()}`}
-          returnKeyType="search"
-          autoCorrect={false}
-          autoCapitalize="none"
-          className="min-h-[52px] flex-1"
-          style={{
-            fontFamily: fonts.body,
-            fontSize: 18,
-            color: colors.foreground,
-            outlineStyle: "solid",
-            outlineWidth: 0,
-          }}
-        />
-        {search.text ? (
-          <Pressable
-            onPress={() => search.onText("")}
-            accessibilityRole="button"
-            accessibilityLabel="Clear search"
-            className="min-h-[52px] min-w-[48px] items-center justify-center active:opacity-60"
-          >
-            <SymbolView
-              {...symbolProps("xmark.circle.fill")}
-              size={22}
-              tintColor={colors.mutedForeground}
-              style={{ width: 22, height: 22 }}
-            />
-          </Pressable>
-        ) : (
-          <View className="w-[12px]" />
-        )}
-      </View>
+      <SearchField
+        value={search.text}
+        onChange={search.onText}
+        placeholder={current.hint}
+        label={`Search ${kinds[kind].title.toLowerCase()}`}
+      />
       <View
         className="flex-row flex-wrap gap-stack"
         accessibilityRole="radiogroup"
