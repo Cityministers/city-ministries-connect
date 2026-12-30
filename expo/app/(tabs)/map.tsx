@@ -41,10 +41,10 @@ export default function MapScreen() {
   const pins = useMemo<Pin[]>(() => {
     const rows =
       kind === "churches"
-        ? (feed.data?.churches ?? []).map((c) => ({ id: c.id, title: c.name, lat: c.lat, lng: c.lng, wayId: null }))
-        : (feed.data?.posts ?? []).map((p) => ({ id: p.id, title: p.title, lat: p.lat, lng: p.lng, wayId: p.wayId ?? null }));
+        ? (feed.data?.churches ?? []).map((c) => ({ id: c.id, title: c.name, lat: c.lat, lng: c.lng, iconId: c.iconId ?? null }))
+        : (feed.data?.posts ?? []).map((p) => ({ id: p.id, title: p.title, lat: p.lat, lng: p.lng, iconId: p.wayId ?? null }));
     return rows.flatMap((row) =>
-      row.lat !== null && row.lng !== null ? [{ id: row.id, kind, title: row.title, lat: row.lat, lng: row.lng, wayId: row.wayId }] : [],
+      row.lat !== null && row.lng !== null ? [{ id: row.id, kind, title: row.title, lat: row.lat, lng: row.lng, iconId: row.iconId }] : [],
     );
   }, [feed.data, kind]);
 
@@ -72,7 +72,7 @@ export default function MapScreen() {
             accessibilityLabel={`Open ${picked.title}`}
             className="min-h-[60px] flex-row items-center gap-item rounded-control bg-card px-item py-stack active:bg-secondary"
           >
-            <KindBadge kind={picked.kind} wayId={picked.wayId} size={40} />
+            <KindBadge kind={picked.kind} iconId={picked.iconId} size={40} />
             <Text
               numberOfLines={2}
               className="flex-1"

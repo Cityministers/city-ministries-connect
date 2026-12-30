@@ -45,7 +45,7 @@ export default function ChurchScreen() {
       {church ? (
         <>
           <View className="flex-row items-center gap-item">
-            <KindBadge kind="churches" size={56} />
+            <KindBadge kind="churches" iconId={church.iconId} size={56} />
             <Text className="flex-1" style={{ fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 18, color: kinds.churches.tone }}>
               Church
             </Text>

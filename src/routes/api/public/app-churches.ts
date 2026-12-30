@@ -14,7 +14,7 @@ export const Route = createFileRoute("/api/public/app-churches")({
         handler: async ({ supabase }) => {
           const { data, error } = await supabase
             .from("churches")
-            .select("id, name, description, address, city, zip, lat, lng, service_times, phone, website")
+            .select("id, name, description, icon_id, address, city, zip, lat, lng, service_times, phone, website")
             .eq("status", "active")
             .order("name", { ascending: true })
             .order("id", { ascending: true })
@@ -30,6 +30,7 @@ export const Route = createFileRoute("/api/public/app-churches")({
               serviceTimes: typeof row.service_times === "string" ? row.service_times : null,
               phone: row.phone ?? null,
               website: row.website ?? null,
+              iconId: row.icon_id ?? null,
               lat: row.lat,
               lng: row.lng,
             })),

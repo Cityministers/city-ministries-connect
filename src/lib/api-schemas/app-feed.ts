@@ -24,6 +24,8 @@ export const AppChurch = z.object({
   serviceTimes: z.string().nullable(),
   phone: z.string().nullable(),
   website: z.string().nullable(),
+  /** The icon the church chose for its pin on the website. */
+  iconId: z.string().nullable().default(null),
   lat: z.number().nullable(),
   lng: z.number().nullable(),
 });

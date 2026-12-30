@@ -36,6 +36,7 @@ export interface ListChurchesOutput {
     serviceTimes: string | null;
     phone: string | null;
     website: string | null;
+    iconId: string | null;
     lat: number | null;
     lng: number | null;
   }[];

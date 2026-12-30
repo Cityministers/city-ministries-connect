@@ -104,7 +104,7 @@ export function CityMap({ pins, selectedId, onSelect }: CityMapProps) {
         return createPortal(
           <KindIcon
             kind={pin.kind}
-            wayId={pin.wayId}
+            iconId={pin.iconId}
             size={chosen ? 24 : 20}
             color={chosen ? colors.background : colors.foreground}
           />,

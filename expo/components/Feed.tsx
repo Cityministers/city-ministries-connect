@@ -9,7 +9,7 @@ import { fonts, kinds, type Kind } from "@/lib/kinds";
 import { readable } from "@/lib/layout";
 import { useThemeColors } from "@/lib/theme";
 
-type Row = { id: string; title: string; line: string; where: string; wayId: string | null };
+type Row = { id: string; title: string; line: string; where: string; iconId: string | null };
 
 function Skeleton() {
   return (
@@ -44,8 +44,8 @@ export function FeedList({ kind, feed, bare = false }: { kind: Kind; feed: FeedH
 
   const rows: Row[] =
     kind === "churches"
-      ? (feed.data?.churches ?? []).map((c) => ({ id: c.id, title: c.name, line: c.description, where: c.place, wayId: null }))
-      : (feed.data?.posts ?? []).map((p) => ({ id: p.id, title: p.title, line: p.body, where: p.place, wayId: p.wayId ?? null }));
+      ? (feed.data?.churches ?? []).map((c) => ({ id: c.id, title: c.name, line: c.description, where: c.place, iconId: c.iconId ?? null }))
+      : (feed.data?.posts ?? []).map((p) => ({ id: p.id, title: p.title, line: p.body, where: p.place, iconId: p.wayId ?? null }));
 
   const header = (
     <View className="px-margin pb-inset">
@@ -108,7 +108,7 @@ export function FeedList({ kind, feed, bare = false }: { kind: Kind; feed: FeedH
           accessibilityLabel={`${item.title}. ${item.where}`}
           className="min-h-[72px] flex-row items-center gap-item px-margin py-item active:bg-secondary"
         >
-          <KindBadge kind={kind} wayId={item.wayId} />
+          <KindBadge kind={kind} iconId={item.iconId} />
           <View className="flex-1 gap-inline">
             <Text
               numberOfLines={1}

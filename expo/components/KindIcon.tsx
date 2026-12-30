@@ -1,10 +1,12 @@
-import { Church, Heart, HeartHandshake } from "lucide-react-native";
+import { Church, Heart, HeartHandshake, Landmark } from "lucide-react-native";
+import type { ComponentType } from "react";
 import Svg, { Path } from "react-native-svg";
 
 import type { Kind } from "@/lib/kinds";
 import { wayIcons } from "@/lib/ways";
 
 type IconProps = { size: number; color: string };
+type Icon = ComponentType<IconProps & { strokeWidth?: number }>;
 
 /** Praying hands, the mark for prayers everywhere in the app. */
 function PrayingHands({ size, color }: IconProps) {
@@ -18,14 +20,53 @@ function PrayingHands({ size, color }: IconProps) {
   );
 }
 
+/** A line icon from the same paths the website draws (src/lib/church-icons.ts). */
+function lineIcon(paths: string[]): Icon {
+  return function LineIcon({ size, color, strokeWidth = 2 }) {
+    return (
+      <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+        {paths.map((d) => (
+          <Path key={d} d={d} stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
+        ))}
+      </Svg>
+    );
+  };
+}
+
+/** The icon each church chose for its pin on the website. */
+const churchIcons: Record<string, Icon> = {
+  chapel: Church,
+  cross: lineIcon(["M12 3v18", "M7 9h10"]),
+  hall: Landmark,
+  orthodox: lineIcon(["M12 2v20", "M9 5h6", "M6 10h12", "M8 17l8-3"]),
+  dome: lineIcon([
+    "M12 2v2",
+    "M12 4c-2.5 1.8-3.5 3.6-3.5 5.2C8.5 11 10 12 12 12s3.5-1 3.5-2.8C15.5 7.6 14.5 5.8 12 4z",
+    "M9 12v9",
+    "M15 12v9",
+    "M5 21V15l4-2",
+    "M19 21v-6l-4-2",
+    "M3 21h18",
+  ]),
+  cathedral: lineIcon([
+    "M12 2v4",
+    "M10 4h4",
+    "M12 6l4 4v11H8V10z",
+    "M12 14.5h.01",
+    "M5 21V11l3-2",
+    "M19 21V11l-3-2",
+    "M3 21h18",
+  ]),
+};
+
 /**
- * The one icon for a post: a ministry started from the website's list shows that ministry's own icon
- * (a custom one shows the website's clasped-hands heart),
- * a need shows a heart, a prayer shows praying hands, a church shows a church.
+ * The one icon for a post, matching the website: a ministry started from the list shows that ministry's own icon
+ * (a custom one shows the clasped-hands heart), a church shows the icon it chose, a need shows a heart and a
+ * prayer shows praying hands. `iconId` is the ministry's or the church's own icon.
  */
-export function KindIcon({ kind, wayId, size, color }: IconProps & { kind: Kind; wayId?: string | null }) {
+export function KindIcon({ kind, iconId, size, color }: IconProps & { kind: Kind; iconId?: string | null }) {
   if (kind === "prayers") return <PrayingHands size={size} color={color} />;
-  const Icon =
-    kind === "needs" ? Heart : kind === "churches" ? Church : ((wayId ? wayIcons[wayId] : undefined) ?? HeartHandshake);
+  const own = iconId ? (kind === "churches" ? churchIcons[iconId] : kind === "ministries" ? wayIcons[iconId] : undefined) : undefined;
+  const Icon: Icon = own ?? (kind === "needs" ? Heart : kind === "churches" ? Church : HeartHandshake);
   return <Icon size={size} color={color} strokeWidth={2.25} />;
 }

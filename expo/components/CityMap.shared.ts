@@ -1,6 +1,6 @@
 import type { Kind } from "@/lib/kinds";
 
-export type Pin = { id: string; kind: Kind; title: string; lat: number; lng: number; wayId?: string | null };
+export type Pin = { id: string; kind: Kind; title: string; lat: number; lng: number; iconId?: string | null };
 
 export type CityMapProps = {
   pins: Pin[];

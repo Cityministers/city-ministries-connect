@@ -29,7 +29,7 @@ export default function PostScreen() {
       {post ? (
         <>
           <View className="flex-row items-center gap-item">
-            <KindBadge kind={kind} wayId={post.wayId} size={56} />
+            <KindBadge kind={kind} iconId={post.wayId} size={56} />
             <View className="flex-1">
               <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 18, color: k.tone }}>{k.one}</Text>
               {post.place ? (

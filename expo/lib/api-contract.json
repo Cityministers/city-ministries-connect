@@ -158,6 +158,17 @@
                     }
                   ]
                 },
+                "iconId": {
+                  "default": null,
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
                 "lat": {
                   "anyOf": [
                     {
@@ -188,6 +199,7 @@
                 "serviceTimes",
                 "phone",
                 "website",
+                "iconId",
                 "lat",
                 "lng"
               ],
@@ -555,13 +567,13 @@
     "src/integrations/supabase/client.server.ts": "sha256:56ec7f9ac40ccdf96d8aba4f7fe33a586590ac63420b81e6cd5dc1e4777ee28e",
     "src/lib/api-auth.server.ts": "sha256:c12e6943f3a7e396340aff50f630e1f78ec789352ce58ed69c778f0b11e953cc",
     "src/lib/api-route.ts": "sha256:fabfcda897ac0e5479e85ec6c8ea0939a3d89058eb8966cede6b41ce746247c0",
-    "src/lib/api-schemas/app-feed.ts": "sha256:c104daae5f72b9044f4882f5e828472343a704fc9073df35b1caec4253301820",
+    "src/lib/api-schemas/app-feed.ts": "sha256:fd96cf28c99de8e6ec7310fb4499f1b168dda7bf6c52b43d7e17e1f93c452d96",
     "src/lib/api-schemas/app-home.ts": "sha256:2d7be199f1b92b2434feb312d289e0b26cd389c35e32f77ee41787fecc1560a2",
     "src/lib/emails/ActivityAlertEmail.tsx": "sha256:025aa6d8b55df6af605ec513d370f0da577c18b1b83ddd652ef4eceeb20465f8",
     "src/lib/meetup-reminders.server.ts": "sha256:4dabd4820491678065075e866618a97fa4d6a4a6534b9dc0600d5e075f3c37b6",
     "src/lib/supabase-auth-api.server.ts": "sha256:ef4eb2aba0cab401a98c3f07bc1e8b3a748971547d926c8e2f48db452efbd640",
     "src/routes/api/public/activity-alert.ts": "sha256:f970c4b3df1d7ed31d7ff4b9ba6c6deaf20ac564e8ae7d3fdf1b8d23a67e67ce",
-    "src/routes/api/public/app-churches.ts": "sha256:6577a86f2da0916daf88629c95e1cf9e5729fc56caff861c1508ecc6ed0c339b",
+    "src/routes/api/public/app-churches.ts": "sha256:6442f99c052c7b39829eca7628309463a97dd0238284cead3e7671048a812aa5",
     "src/routes/api/public/app-home.ts": "sha256:d17406dce906e9f8279246171d97e4d926422920c81bbccb7e76fe3bb5f2b078",
     "src/routes/api/public/app-ministries.ts": "sha256:a65f0170282ef6c4f32c5e4714ebf460f28d067cab446ca911fca97ee71683e4",
     "src/routes/api/public/app-needs.ts": "sha256:3a396ed4eec39a32d6b8c128ec78f6d48a245aa6e2f1ce37e55b216b47c9b4de",
