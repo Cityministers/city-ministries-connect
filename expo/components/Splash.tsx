@@ -1,6 +1,7 @@
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { router, usePathname } from "expo-router";
+import { StatusBar } from "expo-status-bar";
 import { useState, type ReactNode } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -13,6 +14,15 @@ import { useSession } from "@/lib/supabase-auth";
 import { useThemeColors } from "@/lib/theme";
 
 const fresco = require("../assets/splash-fresco.jpg");
+const washing = require("../assets/splash-washing.webp");
+// Where the hands, bowl and towel sit in the square painting: centred a little below the middle,
+// about 0.36 of its height and 0.4 of its width, with plain plaster fading out all round.
+const PAINTING = { centre: 0.52, tall: 0.36, wide: 0.4 } as const;
+
+/** The painting's side: as large as lets the whole group fit the room it has, on any screen. */
+function paintingSide(room: number, screenWidth: number): number {
+  return Math.min(room / PAINTING.tall, screenWidth / PAINTING.wide);
+}
 // The fresco's own shape (852 x 1846): its painted title is the page's title.
 const FRESCO_RATIO = 852 / 1846;
 
@@ -37,6 +47,7 @@ export function SplashGate({ children }: { children: ReactNode }) {
   // The fresco first, then the page that says what City Ministers is, then the account pages.
   const [page, setPage] = useState<"fresco" | "about">("fresco");
   const home = useHome();
+  const [room, setRoom] = useState(0);
 
   const showing = eligible && !gone && (loading || !session);
 
@@ -93,73 +104,123 @@ export function SplashGate({ children }: { children: ReactNode }) {
         </View>
       ) : null}
       {showing && page === "about" ? (
-        <View
-          style={[
-            StyleSheet.absoluteFill,
-            {
-              backgroundColor: colors.background,
-              paddingTop: insets.top + 16,
-              paddingBottom: insets.bottom + 16,
-              paddingHorizontal: 20,
-            },
-          ]}
-        >
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.parchment }]}>
+          <StatusBar style="dark" />
           <ScrollView
             style={{ flex: 1 }}
-            contentContainerStyle={{ ...readable, flexGrow: 1, justifyContent: "center", gap: 20 }}
+            contentContainerStyle={{ flexGrow: 1, overflow: "hidden" }}
           >
-            <Text
-              accessibilityRole="header"
-              style={{
-                fontFamily: fonts.display,
-                fontSize: 40,
-                lineHeight: 48,
-                color: colors.foreground,
-              }}
-            >
-              {home.data?.headline ?? HEADLINE}
-            </Text>
-            {home.data?.tagline ? (
-              <Text
-                style={{
-                  fontFamily: fonts.body,
-                  fontSize: 20,
-                  lineHeight: 30,
-                  color: colors.foreground,
-                }}
-              >
-                {home.data.tagline}
-              </Text>
-            ) : null}
-          </ScrollView>
-          <View className="w-full max-w-[440px] gap-item self-center pt-inset">
-            <Action label="Create account" onPress={() => leave("/sign-up")} />
-            <Action label="Register a church" kind="quiet" onPress={() => leave("church")} />
-            <View className="flex-row gap-item">
-              {(
-                [
-                  ["Sign in", "/sign-in"],
-                  ["Look around first", undefined],
-                ] as const
-              ).map(([label, to]) => (
-                <Pressable
-                  key={label}
-                  onPress={() => leave(to)}
-                  accessibilityRole="button"
-                  className="min-h-[48px] flex-1 items-center justify-center active:opacity-60"
+            <View style={{ zIndex: 1, paddingTop: insets.top + 24, paddingHorizontal: 20 }}>
+              <View style={readable} className="gap-item">
+                <Text
+                  accessibilityRole="header"
+                  style={{
+                    fontFamily: fonts.display,
+                    fontSize: 36,
+                    lineHeight: 43,
+                    color: colors.parchmentInk,
+                  }}
                 >
+                  {home.data?.headline ?? HEADLINE}
+                </Text>
+                {home.data?.tagline ? (
                   <Text
                     style={{
-                      fontFamily: fonts.bodyBold,
-                      fontSize: 17,
-                      lineHeight: 22,
-                      color: colors.foreground,
+                      fontFamily: fonts.body,
+                      fontSize: 18,
+                      lineHeight: 27,
+                      color: colors.parchmentInk,
                     }}
                   >
-                    {label}
+                    {home.data.tagline}
                   </Text>
-                </Pressable>
-              ))}
+                ) : null}
+              </View>
+            </View>
+            {/* The painting lives in the room between the words and the buttons, which stay on screen. Its edges fade
+                into the plaster colour, so it is sized to that room and never stretched or cut. */}
+            <View
+              style={{ flex: 1, minHeight: 160 }}
+              onLayout={(event) => setRoom(event.nativeEvent.layout.height)}
+            >
+              {room > 0 ? (
+                <Image
+                  source={washing}
+                  contentFit="contain"
+                  accessibilityLabel="Hands washing a foot over a bowl of water."
+                  style={{
+                    position: "absolute",
+                    width: paintingSide(room, width),
+                    height: paintingSide(room, width),
+                    left: (width - paintingSide(room, width)) / 2,
+                    top: room / 2 - paintingSide(room, width) * PAINTING.centre,
+                  }}
+                />
+              ) : null}
+            </View>
+          </ScrollView>
+          <View style={{ paddingTop: 8, paddingHorizontal: 20, paddingBottom: insets.bottom + 16 }}>
+            <View className="w-full max-w-[440px] gap-item self-center">
+              <Pressable
+                onPress={() => leave("/sign-up")}
+                accessibilityRole="button"
+                className="min-h-[56px] items-center justify-center rounded-control px-inset active:opacity-80"
+                style={{ backgroundColor: colors.parchmentInk }}
+              >
+                <Text
+                  style={{
+                    fontFamily: fonts.bodyBold,
+                    fontSize: 18,
+                    lineHeight: 24,
+                    color: colors.parchment,
+                  }}
+                >
+                  Create account
+                </Text>
+              </Pressable>
+              <Pressable
+                onPress={() => leave("church")}
+                accessibilityRole="button"
+                className="min-h-[56px] items-center justify-center rounded-control px-inset active:opacity-70"
+                style={{ borderWidth: 2, borderColor: colors.parchmentInk }}
+              >
+                <Text
+                  style={{
+                    fontFamily: fonts.bodyBold,
+                    fontSize: 18,
+                    lineHeight: 24,
+                    color: colors.parchmentInk,
+                  }}
+                >
+                  Register a church
+                </Text>
+              </Pressable>
+              <View className="flex-row flex-wrap justify-around">
+                {(
+                  [
+                    ["Sign in", "/sign-in"],
+                    ["Look around first", undefined],
+                  ] as const
+                ).map(([label, to]) => (
+                  <Pressable
+                    key={label}
+                    onPress={() => leave(to)}
+                    accessibilityRole="button"
+                    className="min-h-[48px] items-center px-item justify-center active:opacity-60"
+                  >
+                    <Text
+                      style={{
+                        fontFamily: fonts.bodyBold,
+                        fontSize: 17,
+                        lineHeight: 22,
+                        color: colors.parchmentInk,
+                      }}
+                    >
+                      {label}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
             </View>
           </View>
         </View>

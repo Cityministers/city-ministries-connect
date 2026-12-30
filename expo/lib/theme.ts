@@ -5,7 +5,16 @@ import { type ColorValue, DynamicColorIOS, Platform, StyleSheet } from "react-na
 export { innerRadius, radius } from "./radius";
 
 // Spacing steps in pt; the same names as the Tailwind spacing tokens.
-export const space = { inline: 4, stack: 8, item: 12, inset: 16, margin: 20, group: 32, pause: 48, hero: 96 } as const;
+export const space = {
+  inline: 4,
+  stack: 8,
+  item: 12,
+  inset: 16,
+  margin: 20,
+  group: 32,
+  pause: 48,
+  hero: 96,
+} as const;
 
 // One device pixel: the width of every separator line (`border-hairline`, `h-hairline` in classes).
 export const hairline = StyleSheet.hairlineWidth;
@@ -27,6 +36,9 @@ export const palette = {
     destructiveForeground: "#111018",
     border: "#332d46",
     input: "#252033",
+    // The second opening page is painted plaster: its ground and the ink that reads on it (style values only).
+    parchment: "#fcdcae",
+    parchmentInk: "#3a2413",
   },
   dark: {
     background: "#111018",
@@ -43,6 +55,9 @@ export const palette = {
     destructiveForeground: "#111018",
     border: "#332d46",
     input: "#252033",
+    // The second opening page is painted plaster: its ground and the ink that reads on it (style values only).
+    parchment: "#fcdcae",
+    parchmentInk: "#3a2413",
   },
 } as const;
 
