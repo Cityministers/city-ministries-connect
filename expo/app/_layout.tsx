@@ -51,7 +51,9 @@ function findHomeRoute(routeFiles: string[]): string | undefined {
   const group = groups[0];
   // Expo Router splits an array group such as "(home,search)" into routes named per member.
   if (group?.includes(",")) return undefined;
-  return routeFiles.some((file) => file.startsWith(`./${group}/_layout.`)) ? group : `${group}/index`;
+  return routeFiles.some((file) => file.startsWith(`./${group}/_layout.`))
+    ? group
+    : `${group}/index`;
 }
 
 export const unstable_settings = {
@@ -109,15 +111,84 @@ export default function RootLayout() {
                       <Stack.Screen name="(tabs)" />
                       <Stack.Screen
                         name="post/[kind]/[id]"
-                        options={{ headerShown: true, title: "", headerBackTitle: "Back", headerShadowVisible: false }}
+                        options={{
+                          headerShown: true,
+                          title: "",
+                          headerBackTitle: "Back",
+                          headerShadowVisible: false,
+                        }}
                       />
                       <Stack.Screen
                         name="way/[id]"
-                        options={{ headerShown: true, title: "", headerBackTitle: "Back", headerShadowVisible: false }}
+                        options={{
+                          headerShown: true,
+                          title: "",
+                          headerBackTitle: "Back",
+                          headerShadowVisible: false,
+                        }}
                       />
                       <Stack.Screen
                         name="church/[id]"
-                        options={{ headerShown: true, title: "", headerBackTitle: "Back", headerShadowVisible: false }}
+                        options={{
+                          headerShown: true,
+                          title: "",
+                          headerBackTitle: "Back",
+                          headerShadowVisible: false,
+                        }}
+                      />
+                      <Stack.Screen
+                        name="sign-in"
+                        options={{
+                          headerShown: true,
+                          title: "",
+                          headerBackTitle: "Back",
+                          headerShadowVisible: false,
+                        }}
+                      />
+                      <Stack.Screen
+                        name="sign-up"
+                        options={{
+                          headerShown: true,
+                          title: "",
+                          headerBackTitle: "Back",
+                          headerShadowVisible: false,
+                        }}
+                      />
+                      <Stack.Screen
+                        name="forgot-password"
+                        options={{
+                          headerShown: true,
+                          title: "",
+                          headerBackTitle: "Back",
+                          headerShadowVisible: false,
+                        }}
+                      />
+                      <Stack.Screen
+                        name="welcome"
+                        options={{
+                          headerShown: true,
+                          title: "",
+                          headerBackTitle: "Back",
+                          headerShadowVisible: false,
+                        }}
+                      />
+                      <Stack.Screen
+                        name="you"
+                        options={{
+                          headerShown: true,
+                          title: "",
+                          headerBackTitle: "Back",
+                          headerShadowVisible: false,
+                        }}
+                      />
+                      <Stack.Screen
+                        name="new/[kind]"
+                        options={{
+                          headerShown: true,
+                          title: "",
+                          headerBackTitle: "Back",
+                          headerShadowVisible: false,
+                        }}
                       />
                     </Stack>
                   </LovableApiGate>

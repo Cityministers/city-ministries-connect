@@ -1,0 +1,109 @@
+import { z } from "zod/v4";
+
+/** The limits the website's own posting forms use, shared so the phone app can never post what the site would refuse. */
+export const LIMITS = {
+  title: { min: 2, max: 24 },
+  prayerTitle: { min: 2, max: 60 },
+  description: { min: 10, max: 400 },
+  prayer: { min: 5, max: 1000 },
+  city: 80,
+  zip: 20,
+  name: { min: 2, max: 60 },
+} as const;
+
+const City = z.string().trim().max(LIMITS.city).default("");
+const Zip = z
+  .string()
+  .trim()
+  .max(LIMITS.zip)
+  .refine((value) => !value || /^[\p{L}\p{N}][\p{L}\p{N} -]*$/u.test(value), "Enter a valid postal code.")
+  .default("");
+const Title = z.string().trim().min(LIMITS.title.min).max(LIMITS.title.max);
+const Description = z.string().trim().min(LIMITS.description.min).max(LIMITS.description.max);
+
+export const NewMinistry = z.object({
+  title: Title,
+  description: Description,
+  city: City,
+  zip: Zip,
+  /** One of the 30 ways to minister; left out for "something else". */
+  wayId: z.string().trim().max(80).optional(),
+  verseRef: z.string().trim().max(60).optional(),
+  verseText: z.string().trim().max(600).optional(),
+});
+
+export const NewNeed = z.object({ title: Title, description: Description, city: City, zip: Zip });
+
+export const NewPrayer = z.object({
+  title: z.string().trim().min(LIMITS.prayerTitle.min).max(LIMITS.prayerTitle.max),
+  body: z.string().trim().min(LIMITS.prayer.min).max(LIMITS.prayer.max),
+  city: City,
+  zip: Zip,
+  anonymous: z.boolean().default(false),
+  /** A prayer sent to a church's prayer wall; it waits for that church's moderators. */
+  churchId: z.uuid().optional(),
+});
+
+export const Created = z.object({
+  id: z.string(),
+  /** True when the post waits for a church's moderators before anyone else sees it. */
+  pending: z.boolean(),
+});
+
+/** A city of two letters or a postal code of three is enough to place a post. */
+export function hasPlace(city: string, zip: string): boolean {
+  return city.trim().length >= 2 || zip.trim().length >= 3;
+}
+
+/** A prayer sent to a church waits for its moderators; one for the map goes up at once. */
+export function prayerStatus(churchId: string | null | undefined): "pending" | "active" {
+  return churchId ? "pending" : "active";
+}
+
+/** An anonymous prayer never carries its author's name. */
+export function prayerAuthor(anonymous: boolean, name: string | null | undefined): string | null {
+  return anonymous ? null : (name ?? null);
+}
+
+export const MyPost = z.object({
+  id: z.string(),
+  kind: z.enum(["ministry", "need", "prayer"]),
+  title: z.string(),
+  body: z.string(),
+  city: z.string(),
+  zip: z.string(),
+  /** active, pending (waiting for a church), met (a need that was met) or hidden. */
+  status: z.string(),
+  wayId: z.string().nullable(),
+  verseRef: z.string().nullable(),
+  verseText: z.string().nullable(),
+});
+
+export const EditMyPost = z.object({
+  kind: z.enum(["ministry", "need"]),
+  id: z.uuid(),
+  title: Title,
+  description: Description,
+  city: City,
+  zip: Zip,
+});
+
+export const MyPostRef = z.object({ kind: z.enum(["ministry", "need", "prayer"]), id: z.uuid() });
+
+export const Me = z.object({
+  id: z.string(),
+  email: z.string(),
+  /** Posting a need requires a confirmed email, as on the website. */
+  emailConfirmed: z.boolean(),
+  name: z.string(),
+  city: z.string(),
+  zip: z.string(),
+  /** False until the member has given their name and place once. */
+  onboarded: z.boolean(),
+});
+
+export const EditMe = z.object({
+  name: z.string().trim().min(LIMITS.name.min).max(LIMITS.name.max),
+  city: City,
+  zip: Zip,
+});

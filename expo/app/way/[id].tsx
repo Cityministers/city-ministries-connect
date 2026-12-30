@@ -1,8 +1,9 @@
-import { useLocalSearchParams } from "expo-router";
-import { ShieldAlert } from "lucide-react-native";
+import { router, useLocalSearchParams } from "expo-router";
 import { ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { CautionNote } from "@/components/CautionNote";
+import { Action } from "@/components/Form";
 import { WayBadge } from "@/components/WayBadge";
 import { findWay, useHome } from "@/lib/home";
 import { fonts } from "@/lib/kinds";
@@ -22,48 +23,54 @@ export default function WayScreen() {
     <ScrollView
       className="flex-1 bg-background"
       contentInsetAdjustmentBehavior="automatic"
-      contentContainerStyle={{ ...readable, padding: 20, paddingBottom: insets.bottom + 32, gap: 16 }}
+      contentContainerStyle={{
+        ...readable,
+        padding: 20,
+        paddingBottom: insets.bottom + 32,
+        gap: 16,
+      }}
     >
       {way ? (
         <>
           <WayBadge id={way.id} tone={way.tone} size={72} />
-          <Text style={{ fontFamily: fonts.display, fontSize: 28, lineHeight: 34, color: colors.foreground }}>
+          <Text
+            style={{
+              fontFamily: fonts.display,
+              fontSize: 28,
+              lineHeight: 34,
+              color: colors.foreground,
+            }}
+          >
             {way.label}
           </Text>
           {way.tagline ? (
-            <Text style={{ fontFamily: fonts.body, fontSize: 17, lineHeight: 24, color: wayTone(way.tone) }}>
+            <Text
+              style={{
+                fontFamily: fonts.body,
+                fontSize: 17,
+                lineHeight: 24,
+                color: wayTone(way.tone),
+              }}
+            >
               {way.tagline}
             </Text>
           ) : null}
-          {(way.caution ?? []).length > 0 ? (
-            <View
-              accessibilityRole="alert"
-              className="gap-inline rounded-control p-inset"
-              style={{ borderWidth: 1, borderColor: wayTone("amber"), backgroundColor: colors.card }}
-            >
-              <View className="flex-row items-center gap-inline">
-                <ShieldAlert size={22} color={wayTone("amber")} strokeWidth={2} />
-                <Text
-                  className="flex-1"
-                  style={{ fontFamily: fonts.bodyBold, fontSize: 18, lineHeight: 24, color: colors.foreground }}
-                >
-                  Please use caution
-                </Text>
-              </View>
-              {(way.caution ?? []).map((paragraph) => (
-                <Text
-                  key={paragraph.slice(0, 32)}
-                  style={{ fontFamily: fonts.body, fontSize: 17, lineHeight: 26, color: colors.foreground }}
-                >
-                  {paragraph}
-                </Text>
-              ))}
-            </View>
-          ) : null}
+          <CautionNote paragraphs={way.caution ?? []} />
+          <Action
+            label="Offer this ministry"
+            onPress={() =>
+              router.push({ pathname: "/new/[kind]", params: { kind: "ministry", way: way.id } })
+            }
+          />
           {way.reflection.map((paragraph) => (
             <Text
               key={paragraph.slice(0, 32)}
-              style={{ fontFamily: fonts.body, fontSize: 17, lineHeight: 26, color: colors.foreground }}
+              style={{
+                fontFamily: fonts.body,
+                fontSize: 17,
+                lineHeight: 26,
+                color: colors.foreground,
+              }}
             >
               {paragraph}
             </Text>
@@ -72,10 +79,24 @@ export default function WayScreen() {
             <View className="mt-inset gap-inset">
               {way.scriptures.map((s) => (
                 <View key={s.reference} className="gap-inline">
-                  <Text style={{ fontFamily: fonts.bodyItalic, fontSize: 17, lineHeight: 26, color: colors.foreground }}>
+                  <Text
+                    style={{
+                      fontFamily: fonts.bodyItalic,
+                      fontSize: 17,
+                      lineHeight: 26,
+                      color: colors.foreground,
+                    }}
+                  >
                     {`“${s.text}”`}
                   </Text>
-                  <Text style={{ fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 18, color: colors.primary }}>
+                  <Text
+                    style={{
+                      fontFamily: fonts.bodyBold,
+                      fontSize: 13,
+                      lineHeight: 18,
+                      color: colors.primary,
+                    }}
+                  >
                     {s.reference}
                   </Text>
                 </View>
@@ -84,7 +105,9 @@ export default function WayScreen() {
           ) : null}
         </>
       ) : home.status === "failed" ? (
-        <Text style={{ fontFamily: fonts.body, fontSize: 17, lineHeight: 22, color: colors.foreground }}>
+        <Text
+          style={{ fontFamily: fonts.body, fontSize: 17, lineHeight: 22, color: colors.foreground }}
+        >
           We couldn't load this page. Check your connection and go back to try again.
         </Text>
       ) : (

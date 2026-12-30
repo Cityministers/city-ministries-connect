@@ -3,6 +3,253 @@
   "unknownEnumValue": "__unknown__",
   "operations": [
     {
+      "name": "createMinistry",
+      "method": "POST",
+      "path": "/api/public/app-ministries",
+      "file": "src/routes/api/public/app-ministries.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 24
+          },
+          "description": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 400
+          },
+          "city": {
+            "default": "",
+            "type": "string",
+            "maxLength": 80
+          },
+          "zip": {
+            "default": "",
+            "type": "string",
+            "maxLength": 20
+          },
+          "wayId": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "verseRef": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "verseText": {
+            "type": "string",
+            "maxLength": 600
+          }
+        },
+        "required": [
+          "title",
+          "description"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "pending": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "pending"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "createNeed",
+      "method": "POST",
+      "path": "/api/public/app-needs",
+      "file": "src/routes/api/public/app-needs.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 24
+          },
+          "description": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 400
+          },
+          "city": {
+            "default": "",
+            "type": "string",
+            "maxLength": 80
+          },
+          "zip": {
+            "default": "",
+            "type": "string",
+            "maxLength": 20
+          }
+        },
+        "required": [
+          "title",
+          "description"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "pending": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "pending"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "createPrayer",
+      "method": "POST",
+      "path": "/api/public/app-prayers",
+      "file": "src/routes/api/public/app-prayers.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 60
+          },
+          "body": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 1000
+          },
+          "city": {
+            "default": "",
+            "type": "string",
+            "maxLength": 80
+          },
+          "zip": {
+            "default": "",
+            "type": "string",
+            "maxLength": 20
+          },
+          "anonymous": {
+            "default": false,
+            "type": "boolean"
+          },
+          "churchId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "title",
+          "body"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "pending": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "pending"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "deleteMyAccount",
+      "method": "DELETE",
+      "path": "/api/public/app-me",
+      "file": "src/routes/api/public/app-me.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "deleteMyPost",
+      "method": "DELETE",
+      "path": "/api/public/app-my-posts",
+      "file": "src/routes/api/public/app-my-posts.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "ministry",
+              "need",
+              "prayer"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "kind",
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "getHome",
       "method": "GET",
       "path": "/api/public/app-home",
@@ -80,12 +327,77 @@
               ],
               "additionalProperties": false
             }
+          },
+          "termsUrl": {
+            "default": "",
+            "type": "string"
+          },
+          "privacyUrl": {
+            "default": "",
+            "type": "string"
+          },
+          "siteUrl": {
+            "default": "",
+            "type": "string"
+          },
+          "resetPasswordUrl": {
+            "default": "",
+            "type": "string"
           }
         },
         "required": [
           "headline",
           "tagline",
-          "ways"
+          "ways",
+          "termsUrl",
+          "privacyUrl",
+          "siteUrl",
+          "resetPasswordUrl"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getMe",
+      "method": "GET",
+      "path": "/api/public/app-me",
+      "file": "src/routes/api/public/app-me.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "emailConfirmed": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "zip": {
+            "type": "string"
+          },
+          "onboarded": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "emailConfirmed",
+          "name",
+          "city",
+          "zip",
+          "onboarded"
         ],
         "additionalProperties": false
       }
@@ -333,6 +645,101 @@
                 "verseRef",
                 "verseText",
                 "wayId"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "posts"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "listMyPosts",
+      "method": "GET",
+      "path": "/api/public/app-my-posts",
+      "file": "src/routes/api/public/app-my-posts.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "posts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "ministry",
+                    "need",
+                    "prayer"
+                  ]
+                },
+                "title": {
+                  "type": "string"
+                },
+                "body": {
+                  "type": "string"
+                },
+                "city": {
+                  "type": "string"
+                },
+                "zip": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "wayId": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "verseRef": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "verseText": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "title",
+                "body",
+                "city",
+                "zip",
+                "status",
+                "wayId",
+                "verseRef",
+                "verseText"
               ],
               "additionalProperties": false
             }
@@ -605,6 +1012,114 @@
         ],
         "additionalProperties": false
       }
+    },
+    {
+      "name": "updateMe",
+      "method": "PUT",
+      "path": "/api/public/app-me",
+      "file": "src/routes/api/public/app-me.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 60
+          },
+          "city": {
+            "default": "",
+            "type": "string",
+            "maxLength": 80
+          },
+          "zip": {
+            "default": "",
+            "type": "string",
+            "maxLength": 20
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "updateMyPost",
+      "method": "PUT",
+      "path": "/api/public/app-my-posts",
+      "file": "src/routes/api/public/app-my-posts.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "ministry",
+              "need"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 24
+          },
+          "description": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 400
+          },
+          "city": {
+            "default": "",
+            "type": "string",
+            "maxLength": 80
+          },
+          "zip": {
+            "default": "",
+            "type": "string",
+            "maxLength": 20
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "title",
+          "description"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false
+      }
     }
   ],
   "sources": {
@@ -622,20 +1137,26 @@
     "src/assets/poster-sam.jpg": "sha256:869e5bf31372a4cc8c1352523b8713eb7daebe619e5ffe037b374a8900b05e7b",
     "src/data/ministries.ts": "sha256:e8dede59f23b2a8c17462dc2af034180e30cf3703548dff5e4ad1ead257e5311",
     "src/integrations/supabase/client.server.ts": "sha256:56ec7f9ac40ccdf96d8aba4f7fe33a586590ac63420b81e6cd5dc1e4777ee28e",
+    "src/lib/account.server.ts": "sha256:7ef556456ee48025a101cbeb06a20b78412dae8ca3adb04eb13836d77182e84b",
     "src/lib/api-auth.server.ts": "sha256:c12e6943f3a7e396340aff50f630e1f78ec789352ce58ed69c778f0b11e953cc",
     "src/lib/api-route.ts": "sha256:fabfcda897ac0e5479e85ec6c8ea0939a3d89058eb8966cede6b41ce746247c0",
     "src/lib/api-schemas/app-feed.ts": "sha256:fd96cf28c99de8e6ec7310fb4499f1b168dda7bf6c52b43d7e17e1f93c452d96",
-    "src/lib/api-schemas/app-home.ts": "sha256:2d7be199f1b92b2434feb312d289e0b26cd389c35e32f77ee41787fecc1560a2",
+    "src/lib/api-schemas/app-home.ts": "sha256:cee696433f912bdd7974a8e2853d87987aa6d53ac965475501680d3ec7fc6916",
+    "src/lib/api-schemas/app-posting.ts": "sha256:dd88edbd0cd36852da77cd7201f3e0f9982c3803981cba8d7ea8477bf4224c22",
     "src/lib/api-schemas/app-search.ts": "sha256:3ddd496281fc84528fbbe6d2233920f5e3a1e829fd99b954f0adaa8433aa8b7a",
+    "src/lib/app-place.server.ts": "sha256:f54516ca089ff75d771fd3a5faf94cf0a32e182dd5110a51921bc9bce987d2c0",
     "src/lib/emails/ActivityAlertEmail.tsx": "sha256:025aa6d8b55df6af605ec513d370f0da577c18b1b83ddd652ef4eceeb20465f8",
     "src/lib/meetup-reminders.server.ts": "sha256:4dabd4820491678065075e866618a97fa4d6a4a6534b9dc0600d5e075f3c37b6",
+    "src/lib/social.server.ts": "sha256:7d50b19b9245e26094490a93051da78094de7e794473272c0854a34a6a491603",
     "src/lib/supabase-auth-api.server.ts": "sha256:ef4eb2aba0cab401a98c3f07bc1e8b3a748971547d926c8e2f48db452efbd640",
     "src/routes/api/public/activity-alert.ts": "sha256:f970c4b3df1d7ed31d7ff4b9ba6c6deaf20ac564e8ae7d3fdf1b8d23a67e67ce",
     "src/routes/api/public/app-churches.ts": "sha256:de604a17e1acbecc491e070bdf38de229d93cd04a6556c5dbfee9b7d6bd159dd",
-    "src/routes/api/public/app-home.ts": "sha256:d17406dce906e9f8279246171d97e4d926422920c81bbccb7e76fe3bb5f2b078",
-    "src/routes/api/public/app-ministries.ts": "sha256:a65f0170282ef6c4f32c5e4714ebf460f28d067cab446ca911fca97ee71683e4",
-    "src/routes/api/public/app-needs.ts": "sha256:99c6e536042b39e3be913caffc5794589739356765aed90f7b1c41a4fefb910c",
-    "src/routes/api/public/app-prayers.ts": "sha256:ba6ff0e0483d8e66727bd1e4479c02ec511845b9f2f1b1efdc61a011cdd2b3d6",
+    "src/routes/api/public/app-home.ts": "sha256:2916e5eeb953d8e027f1cc33a5f9091cc684031ae427217fd24af509c7829bbb",
+    "src/routes/api/public/app-me.ts": "sha256:b8efc6aaeb361bbdcaebfc76df745457a501589804288fac52b70e4ae022db58",
+    "src/routes/api/public/app-ministries.ts": "sha256:c300c4d004235905cecc0b140d37717f7e97e6a2d856ca321552ab6188a64723",
+    "src/routes/api/public/app-my-posts.ts": "sha256:47280875803845f9ba8206809e0bbb8a53da6ba8f6cc76d70c4b3965ce2d9f72",
+    "src/routes/api/public/app-needs.ts": "sha256:ae0bfa4b524a1e1076f8a403220121a1f50e2eb03f7a55201f39a4ea9186266b",
+    "src/routes/api/public/app-prayers.ts": "sha256:ee74aa06d4c9c7f7859fe808b218e68ad2ba18dcf9ca48c620bb5dffba1f688a",
     "src/routes/api/public/meetup-reminders.ts": "sha256:15dede22959b3413d50ff56059b48ae5c069bd569e12bcc56034d8f36fd89040",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b",
     "src/start.ts": "sha256:f3f07f1f6afe27708dd41bb992e3c7c470892d44a75c32eebe57abb6327ff28f"

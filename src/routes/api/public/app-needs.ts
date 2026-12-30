@@ -3,7 +3,8 @@ import { z } from "zod/v4";
 
 import { AppPost, placeLabel } from "@/lib/api-schemas/app-feed";
 import { SearchInput, searchClause, searchTerm } from "@/lib/api-schemas/app-search";
-import { apiGet, apiHandlers } from "@/lib/api-route";
+import { Created, hasPlace, NewNeed } from "@/lib/api-schemas/app-posting";
+import { apiError, apiGet, apiHandlers, apiPost } from "@/lib/api-route";
 
 export const Route = createFileRoute("/api/public/app-needs")({
   server: {
@@ -47,6 +48,50 @@ export const Route = createFileRoute("/api/public/app-needs")({
               verseText: null,
             })),
           };
+        },
+      }),
+      apiPost({
+        name: "createNeed",
+        input: NewNeed,
+        output: Created,
+        handler: async ({ input, supabase, userId, getUser }) => {
+          if (!hasPlace(input.city, input.zip)) throw apiError(400, "Enter a city or postal code.");
+          // The website's rule: only a confirmed email may post a need.
+          const user = await getUser();
+          if (!user?.emailVerified) throw apiError(403, "Confirm your email before posting a need.");
+          const { memberCountry, pinFor } = await import("@/lib/app-place.server");
+          const country = await memberCountry(supabase, userId);
+          const pin = await pinFor(input.city, input.zip, country);
+          const { data: row, error } = await supabase
+            .from("user_needs")
+            .insert({
+              owner_id: userId,
+              short_title: input.title,
+              title: input.title,
+              description: input.description,
+              city: input.city,
+              zip: input.zip,
+              country_code: country,
+              lat: pin?.lat ?? null,
+              lng: pin?.lng ?? null,
+            })
+            .select("id")
+            .single();
+          if (error) throw error;
+
+          // Let neighbors in the same city or postal code know, as the website does.
+          const { neighborsOf, notifyUser } = await import("@/lib/social.server");
+          for (const uid of await neighborsOf(input.city, input.zip)) {
+            await notifyUser({
+              userId: uid,
+              actorId: userId,
+              kind: "need",
+              title: `New need nearby: ${input.title}`,
+              body: `${input.city || input.zip} — ${input.description.slice(0, 120)}`,
+              link: "/needs",
+            });
+          }
+          return { id: row.id, pending: false };
         },
       }),
     ),

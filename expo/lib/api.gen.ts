@@ -6,6 +6,100 @@ export { ApiError } from "./lovable-api";
 
 setTokenProvider(getAccessToken);
 
+// An enum value in a response that this build was not generated with reaches screens as this literal.
+export const UNKNOWN_ENUM_VALUE = "__unknown__";
+
+interface EnumShape {
+  enum?: unknown[];
+  props?: Record<string, EnumShape>;
+  items?: EnumShape;
+  anyOf?: Record<string, EnumShape>;
+}
+
+function _knownEnums(value: unknown, shape: EnumShape): unknown {
+  if (shape.enum) return shape.enum.includes(value) ? value : UNKNOWN_ENUM_VALUE;
+  if (shape.anyOf) {
+    const branch = shape.anyOf[value === null ? "null" : Array.isArray(value) ? "array" : typeof value];
+    return branch ? _knownEnums(value, branch) : value;
+  }
+  if (Array.isArray(value)) {
+    const items = shape.items;
+    return items ? value.map((item) => _knownEnums(item, items)) : value;
+  }
+  if (value !== null && typeof value === "object" && shape.props) {
+    const record = value as Record<string, unknown>;
+    for (const [key, prop] of Object.entries(shape.props)) {
+      if (Object.prototype.hasOwnProperty.call(record, key)) record[key] = _knownEnums(record[key], prop);
+    }
+  }
+  return value;
+}
+
+export interface CreateMinistryInput {
+  title: string;
+  description: string;
+  city?: string;
+  zip?: string;
+  wayId?: string;
+  verseRef?: string;
+  verseText?: string;
+}
+export interface CreateMinistryOutput {
+  id: string;
+  pending: boolean;
+}
+export function createMinistry(input: CreateMinistryInput): Promise<CreateMinistryOutput> {
+  return api.post<CreateMinistryOutput>(`/api/public/app-ministries`, input);
+}
+
+export interface CreateNeedInput {
+  title: string;
+  description: string;
+  city?: string;
+  zip?: string;
+}
+export interface CreateNeedOutput {
+  id: string;
+  pending: boolean;
+}
+export function createNeed(input: CreateNeedInput): Promise<CreateNeedOutput> {
+  return api.post<CreateNeedOutput>(`/api/public/app-needs`, input);
+}
+
+export interface CreatePrayerInput {
+  title: string;
+  body: string;
+  city?: string;
+  zip?: string;
+  anonymous?: boolean;
+  churchId?: string;
+}
+export interface CreatePrayerOutput {
+  id: string;
+  pending: boolean;
+}
+export function createPrayer(input: CreatePrayerInput): Promise<CreatePrayerOutput> {
+  return api.post<CreatePrayerOutput>(`/api/public/app-prayers`, input);
+}
+
+export interface DeleteMyAccountOutput {
+  ok: boolean;
+}
+export function deleteMyAccount(): Promise<DeleteMyAccountOutput> {
+  return api.delete<DeleteMyAccountOutput>(`/api/public/app-me`);
+}
+
+export interface DeleteMyPostInput {
+  kind: "ministry" | "need" | "prayer";
+  id: string;
+}
+export interface DeleteMyPostOutput {
+  ok: boolean;
+}
+export function deleteMyPost(input: DeleteMyPostInput): Promise<DeleteMyPostOutput> {
+  return api.delete<DeleteMyPostOutput>(`/api/public/app-my-posts` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface GetHomeOutput {
   headline: string;
   tagline: string;
@@ -21,9 +115,26 @@ export interface GetHomeOutput {
     }[];
     caution: string[];
   }[];
+  termsUrl: string;
+  privacyUrl: string;
+  siteUrl: string;
+  resetPasswordUrl: string;
 }
 export function getHome(): Promise<GetHomeOutput> {
   return api.get<GetHomeOutput>(`/api/public/app-home`);
+}
+
+export interface GetMeOutput {
+  id: string;
+  email: string;
+  emailConfirmed: boolean;
+  name: string;
+  city: string;
+  zip: string;
+  onboarded: boolean;
+}
+export function getMe(): Promise<GetMeOutput> {
+  return api.get<GetMeOutput>(`/api/public/app-me`);
 }
 
 export interface ListChurchesInput {
@@ -65,6 +176,24 @@ export interface ListMinistriesOutput {
 }
 export function listMinistries(): Promise<ListMinistriesOutput> {
   return api.get<ListMinistriesOutput>(`/api/public/app-ministries`);
+}
+
+export interface ListMyPostsOutput {
+  posts: {
+    id: string;
+    kind: "ministry" | "need" | "prayer" | "__unknown__";
+    title: string;
+    body: string;
+    city: string;
+    zip: string;
+    status: string;
+    wayId: string | null;
+    verseRef: string | null;
+    verseText: string | null;
+  }[];
+}
+export function listMyPosts(): Promise<ListMyPostsOutput> {
+  return api.get<ListMyPostsOutput>(`/api/public/app-my-posts`).then((data) => _knownEnums(data, {"props":{"posts":{"items":{"props":{"kind":{"enum":["ministry","need","prayer"]}}}}}}) as ListMyPostsOutput);
 }
 
 export interface ListNeedsInput {
@@ -109,4 +238,31 @@ export interface ListPrayersOutput {
 }
 export function listPrayers(input: ListPrayersInput = {}): Promise<ListPrayersOutput> {
   return api.get<ListPrayersOutput>(`/api/public/app-prayers` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface UpdateMeInput {
+  name: string;
+  city?: string;
+  zip?: string;
+}
+export interface UpdateMeOutput {
+  ok: boolean;
+}
+export function updateMe(input: UpdateMeInput): Promise<UpdateMeOutput> {
+  return api.put<UpdateMeOutput>(`/api/public/app-me`, input);
+}
+
+export interface UpdateMyPostInput {
+  kind: "ministry" | "need";
+  id: string;
+  title: string;
+  description: string;
+  city?: string;
+  zip?: string;
+}
+export interface UpdateMyPostOutput {
+  ok: boolean;
+}
+export function updateMyPost(input: UpdateMyPostInput): Promise<UpdateMyPostOutput> {
+  return api.put<UpdateMyPostOutput>(`/api/public/app-my-posts`, input);
 }

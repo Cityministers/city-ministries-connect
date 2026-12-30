@@ -149,34 +149,8 @@ export const completeOnboarding = createServerFn({ method: "POST" })
 export const deleteMyAccount = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const uid = context.userId;
-
-    // Remove the user's content rows first (owner-scoped via RLS).
-    await context.supabase.from("user_ministries").delete().eq("owner_id", uid);
-    await context.supabase.from("user_needs").delete().eq("owner_id", uid);
-    await context.supabase.from("shape_suggestions").delete().eq("owner_id", uid);
-    await context.supabase.from("favorites").delete().eq("user_id", uid);
-    await context.supabase.from("post_reactions").delete().eq("user_id", uid);
-    await context.supabase.from("post_comments").delete().eq("user_id", uid);
-    await context.supabase.from("notifications").delete().eq("user_id", uid);
-    await context.supabase.from("messages").delete().eq("sender_id", uid);
-    await context.supabase.from("conversation_participants").delete().eq("user_id", uid);
-    await context.supabase.from("shape_profiles").delete().eq("owner_id", uid);
-    await context.supabase.from("profiles").delete().eq("id", uid);
-
-    // Best-effort cleanup of uploaded photos.
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: files } = await supabaseAdmin.storage
-      .from("ministry-avatars")
-      .list(uid, { limit: 200 });
-    if (files && files.length > 0) {
-      await supabaseAdmin.storage
-        .from("ministry-avatars")
-        .remove(files.map((f) => `${uid}/${f.name}`));
-    }
-
-    const { error } = await supabaseAdmin.auth.admin.deleteUser(uid);
-    if (error) throw new Error(error.message);
+    const { deleteAccount } = await import("./account.server");
+    await deleteAccount(context.supabase, context.userId);
     return { ok: true };
   });
 

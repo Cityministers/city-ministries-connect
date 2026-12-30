@@ -17,4 +17,10 @@ export const AppHome = z.object({
   headline: z.string(),
   tagline: z.string(),
   ways: z.array(AppWay),
+  /** The website's Terms and Privacy Policy pages, for the sign-up screen and the account page. */
+  termsUrl: z.string().default(""),
+  privacyUrl: z.string().default(""),
+  /** Where an emailed link lands: the website itself, and its page for choosing a new password. */
+  siteUrl: z.string().default(""),
+  resetPasswordUrl: z.string().default(""),
 });

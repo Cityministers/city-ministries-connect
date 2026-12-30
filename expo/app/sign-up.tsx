@@ -1,0 +1,174 @@
+import { router, useLocalSearchParams } from "expo-router";
+import * as WebBrowser from "expo-web-browser";
+import { useEffect, useState } from "react";
+import { Pressable, Text, View } from "react-native";
+import { SymbolView } from "expo-symbols";
+
+import { Action, Field, FormScreen, Heading, Note, TextLink } from "@/components/Form";
+import { GoogleButton } from "@/components/GoogleButton";
+import { lovable, NativeSignInError } from "@/integrations/lovable";
+import { createAccount } from "@/lib/account";
+import { goNext } from "@/lib/auth-flow";
+import { useHome } from "@/lib/home";
+import { fonts } from "@/lib/kinds";
+import { useMe } from "@/lib/me";
+import { symbolProps } from "@/lib/symbols";
+import { useThemeColors } from "@/lib/theme";
+
+export default function SignUpScreen() {
+  const { next } = useLocalSearchParams<{ next?: string }>();
+  const colors = useThemeColors();
+  const home = useHome();
+  const { signedIn, me } = useMe();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [agreed, setAgreed] = useState(false);
+  const [busy, setBusy] = useState<"email" | "google" | null>(null);
+  const [error, setError] = useState("");
+  const [sentTo, setSentTo] = useState("");
+
+  useEffect(() => {
+    if (!signedIn || !me) return;
+    if (me.onboarded) goNext(next);
+    else router.replace({ pathname: "/welcome", params: next ? { next } : {} });
+  }, [signedIn, me, next]);
+
+  const open = (url: string | undefined) => {
+    if (url) void WebBrowser.openBrowserAsync(url);
+  };
+
+  async function withEmail() {
+    const address = email.trim();
+    if (!/^\S+@\S+\.\S+$/.test(address)) return setError("Enter a valid email address.");
+    if (password.length < 8) return setError("Choose a password of at least 8 characters.");
+    if (!agreed)
+      return setError("Please agree to the Terms and Privacy Policy to create an account.");
+    setBusy("email");
+    setError("");
+    try {
+      const signedInNow = await createAccount(address, password, home.data?.siteUrl || undefined);
+      if (!signedInNow) setSentTo(address);
+    } catch {
+      setError(
+        "We couldn't create that account. The email may already be in use — try signing in instead.",
+      );
+    }
+    setBusy(null);
+  }
+
+  async function withGoogle() {
+    if (!agreed)
+      return setError("Please agree to the Terms and Privacy Policy to create an account.");
+    setBusy("google");
+    setError("");
+    const result = await lovable.auth.signInWithOAuth("google");
+    if (
+      result.error &&
+      !(result.error instanceof NativeSignInError && result.error.code === "cancelled")
+    ) {
+      setError("Google sign-in didn't finish. Please try again.");
+    }
+    if (!result.redirected) setBusy(null);
+  }
+
+  if (sentTo) {
+    return (
+      <FormScreen>
+        <Heading>Check your email</Heading>
+        <Note tone="plain">{`We sent a confirmation link to ${sentTo}. Open it, then come back here and sign in.`}</Note>
+        <Action
+          label="Sign in"
+          onPress={() => router.replace({ pathname: "/sign-in", params: next ? { next } : {} })}
+        />
+      </FormScreen>
+    );
+  }
+
+  return (
+    <FormScreen>
+      <View className="gap-stack">
+        <Heading>Create account</Heading>
+        <Note>
+          An account lets you post ministries, needs and prayers. Browsing never needs one.
+        </Note>
+      </View>
+      <Field
+        label="Email"
+        value={email}
+        onChangeText={setEmail}
+        autoCapitalize="none"
+        autoCorrect={false}
+        keyboardType="email-address"
+        autoComplete="email"
+        textContentType="emailAddress"
+      />
+      <Field
+        label="Password"
+        value={password}
+        onChangeText={setPassword}
+        secureTextEntry
+        autoComplete="new-password"
+        textContentType="newPassword"
+        help="At least 8 characters."
+      />
+      <View className="gap-inline">
+        <Pressable
+          onPress={() => setAgreed((value) => !value)}
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: agreed }}
+          accessibilityLabel="I agree to the Terms and the Privacy Policy"
+          className="min-h-[52px] flex-row items-center gap-item active:opacity-70"
+        >
+          <View
+            className="h-[30px] w-[30px] items-center justify-center rounded-control"
+            style={{
+              borderWidth: 2,
+              borderColor: agreed ? colors.primary : colors.mutedForeground,
+              backgroundColor: agreed ? colors.primary : "transparent",
+            }}
+          >
+            {agreed ? (
+              <SymbolView
+                {...symbolProps("checkmark")}
+                size={20}
+                tintColor={colors.primaryForeground}
+                style={{ width: 20, height: 20 }}
+              />
+            ) : null}
+          </View>
+          <Text
+            className="flex-1"
+            style={{
+              fontFamily: fonts.body,
+              fontSize: 17,
+              lineHeight: 24,
+              color: colors.foreground,
+            }}
+          >
+            I agree to the Terms and the Privacy Policy
+          </Text>
+        </Pressable>
+        <View className="flex-row gap-group">
+          <TextLink label="Read the Terms" onPress={() => open(home.data?.termsUrl)} />
+          <TextLink label="Read the Privacy Policy" onPress={() => open(home.data?.privacyUrl)} />
+        </View>
+      </View>
+      {error ? <Note tone="error">{error}</Note> : null}
+      <Action
+        label="Create account"
+        onPress={() => void withEmail()}
+        busy={busy === "email"}
+        disabled={busy === "google"}
+      />
+      <GoogleButton onPress={() => void withGoogle()} busy={busy === "google"} />
+      <View className="gap-stack">
+        <Note>Already have an account?</Note>
+        <Action
+          label="Sign in"
+          kind="quiet"
+          onPress={() => router.replace({ pathname: "/sign-in", params: next ? { next } : {} })}
+        />
+      </View>
+    </FormScreen>
+  );
+}

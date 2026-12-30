@@ -15,13 +15,18 @@ export const Route = createFileRoute("/api/public/app-home")({
         name: "getHome",
         public: true,
         output: AppHome,
-        handler: async ({ supabase }) => {
+        handler: async ({ supabase, request }) => {
+          const site = (process.env["LOVABLE_SITE_URL"] || new URL(request.url).origin).replace(/\/$/, "");
           // The owner's wording from the CMS wins over the built-in line.
           const { data } = await supabase.from("site_content").select("key, value").eq("key", "home.tagline");
           const custom = data?.[0]?.value?.trim();
           return {
             headline: HEADLINE,
             tagline: custom || TAGLINE,
+            termsUrl: `${site}/terms`,
+            privacyUrl: `${site}/privacy`,
+            siteUrl: site,
+            resetPasswordUrl: `${site}/reset-password`,
             ways: ministries.map((m) => ({
               id: m.id,
               label: m.label,

@@ -32,6 +32,15 @@ async function load(kind: Kind, search: Search | undefined): Promise<Loaded> {
   return { posts: answer.posts, churches: [] };
 }
 
+// Screens showing a kind listen here, so a new post appears in every list and on the map at once.
+const watchers = new Set<(kind: Kind) => void>();
+
+/** Call after posting, editing or deleting: every list of that kind reads again. */
+export function refreshFeed(kind: Kind): void {
+  delete cache[kind];
+  for (const watcher of watchers) watcher(kind);
+}
+
 export type FeedState = {
   status: "loading" | "ready" | "failed";
   data: Loaded | undefined;
@@ -82,6 +91,16 @@ export function useFeed(kind: Kind, search?: Search) {
   useEffect(() => {
     void run(false);
   }, [run]);
+
+  useEffect(() => {
+    const watcher = (changed: Kind) => {
+      if (changed === kind) void run(false);
+    };
+    watchers.add(watcher);
+    return () => {
+      watchers.delete(watcher);
+    };
+  }, [kind, run]);
 
   return { ...state, retry: () => void run(false), refresh: () => void run(true) };
 }

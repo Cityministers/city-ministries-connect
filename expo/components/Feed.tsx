@@ -227,8 +227,9 @@ export function FeedList({
   const header = (
     <View>
       {search ? <SearchBar kind={kind} search={search} /> : null}
-      <View className="px-margin pb-inset">
+      <View className="flex-row items-center justify-between gap-item px-margin pb-inset">
         <Text
+          className="flex-1"
           style={{
             fontFamily: fonts.display,
             fontSize: 34,
@@ -238,6 +239,29 @@ export function FeedList({
         >
           {k.title}
         </Text>
+        {kind === "needs" || kind === "prayers" ? (
+          <Pressable
+            onPress={() =>
+              router.push({
+                pathname: "/new/[kind]",
+                params: { kind: kind === "needs" ? "need" : "prayer" },
+              })
+            }
+            accessibilityRole="button"
+            className="min-h-[48px] items-center justify-center rounded-control bg-primary px-inset active:opacity-80"
+          >
+            <Text
+              style={{
+                fontFamily: fonts.bodyBold,
+                fontSize: 17,
+                lineHeight: 22,
+                color: colors.primaryForeground,
+              }}
+            >
+              {kind === "needs" ? "Post a Need" : "Post a Prayer"}
+            </Text>
+          </Pressable>
+        ) : null}
       </View>
     </View>
   );

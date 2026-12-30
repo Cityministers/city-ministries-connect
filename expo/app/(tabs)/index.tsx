@@ -4,16 +4,24 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useTabBarClearance } from "@/components/floating-tab-bar";
 import { KindBadge } from "@/components/KindBadge";
+import { KindIcon } from "@/components/KindIcon";
 import { Shelf } from "@/components/ui/Shelf";
 import { WayBadge } from "@/components/WayBadge";
 import { useFeed } from "@/lib/feed";
 import { useHome } from "@/lib/home";
-import { fonts, kinds, type Post } from "@/lib/kinds";
+import { fonts, kinds, type Kind, type Post } from "@/lib/kinds";
 import { readable } from "@/lib/layout";
+import { useMe } from "@/lib/me";
 import { useThemeColors } from "@/lib/theme";
 import type { Way } from "@/lib/ways";
 
 const HEADLINE = "Ministry happens on your street.";
+
+const posting: { kind: "ministry" | "need" | "prayer"; feed: Kind; label: string }[] = [
+  { kind: "ministry", feed: "ministries", label: "Start Ministering" },
+  { kind: "need", feed: "needs", label: "Post a Need" },
+  { kind: "prayer", feed: "prayers", label: "Post a Prayer" },
+];
 
 function WaysSkeleton() {
   return (
@@ -36,7 +44,9 @@ function MinistryCard({ post }: { post: Post }) {
   const colors = useThemeColors();
   return (
     <Pressable
-      onPress={() => router.push({ pathname: "/post/[kind]/[id]", params: { kind: "ministries", id: post.id } })}
+      onPress={() =>
+        router.push({ pathname: "/post/[kind]/[id]", params: { kind: "ministries", id: post.id } })
+      }
       accessibilityRole="button"
       accessibilityLabel={`${post.title}. ${post.place}`}
       className="min-h-[164px] justify-between gap-item rounded-card bg-card p-inset active:bg-secondary"
@@ -44,13 +54,23 @@ function MinistryCard({ post }: { post: Post }) {
       <KindBadge kind="ministries" iconId={post.wayId} size={56} />
       <View className="gap-inline">
         <Text
-          style={{ fontFamily: fonts.bodyBold, fontSize: 22, lineHeight: 28, color: colors.foreground }}
+          style={{
+            fontFamily: fonts.bodyBold,
+            fontSize: 22,
+            lineHeight: 28,
+            color: colors.foreground,
+          }}
         >
           {post.title}
         </Text>
         {post.place ? (
           <Text
-            style={{ fontFamily: fonts.body, fontSize: 17, lineHeight: 22, color: kinds.ministries.tone }}
+            style={{
+              fontFamily: fonts.body,
+              fontSize: 17,
+              lineHeight: 22,
+              color: kinds.ministries.tone,
+            }}
           >
             {post.place}
           </Text>
@@ -65,18 +85,55 @@ export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const clearance = useTabBarClearance();
   const home = useHome();
+  const { signedIn, me } = useMe();
   const ministries = useFeed("ministries");
   const newest = (ministries.data?.posts ?? []).slice(0, 8);
   const ways: Way[] = home.data?.ways ?? [];
 
   const header = (
     <View>
+      <View className="items-end px-margin pb-stack">
+        <Pressable
+          onPress={() => router.push(signedIn ? "/you" : "/sign-in")}
+          accessibilityRole="button"
+          className="min-h-[44px] items-center justify-center rounded-control bg-secondary px-inset active:opacity-80"
+        >
+          <Text
+            style={{
+              fontFamily: fonts.bodyBold,
+              fontSize: 17,
+              lineHeight: 22,
+              color: colors.foreground,
+            }}
+          >
+            {signedIn
+              ? me?.name
+                ? `${me.name.split(" ")[0]}'s account`
+                : "Your account"
+              : "Sign in or create account"}
+          </Text>
+        </Pressable>
+      </View>
       <View className="gap-item px-margin">
-        <Text style={{ fontFamily: fonts.display, fontSize: 34, lineHeight: 41, color: colors.foreground }}>
+        <Text
+          style={{
+            fontFamily: fonts.display,
+            fontSize: 34,
+            lineHeight: 41,
+            color: colors.foreground,
+          }}
+        >
           {home.data?.headline ?? HEADLINE}
         </Text>
         {home.data?.tagline ? (
-          <Text style={{ fontFamily: fonts.body, fontSize: 17, lineHeight: 24, color: colors.mutedForeground }}>
+          <Text
+            style={{
+              fontFamily: fonts.body,
+              fontSize: 17,
+              lineHeight: 24,
+              color: colors.mutedForeground,
+            }}
+          >
             {home.data.tagline}
           </Text>
         ) : null}
@@ -89,7 +146,12 @@ export default function HomeScreen() {
           className="min-h-[64px] flex-1 items-center justify-center rounded-control bg-primary px-item py-item active:opacity-80"
         >
           <Text
-            style={{ fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 22, color: colors.primaryForeground }}
+            style={{
+              fontFamily: fonts.bodyBold,
+              fontSize: 17,
+              lineHeight: 22,
+              color: colors.primaryForeground,
+            }}
           >
             View Ministry Map
           </Text>
@@ -105,18 +167,68 @@ export default function HomeScreen() {
           }}
         >
           <Text
-            style={{ fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 22, color: colors.foreground }}
+            style={{
+              fontFamily: fonts.bodyBold,
+              fontSize: 17,
+              lineHeight: 22,
+              color: colors.foreground,
+            }}
           >
             View Needs
           </Text>
         </Pressable>
       </View>
 
+      <View className="mt-group gap-item px-margin">
+        <Text
+          style={{
+            fontFamily: fonts.display,
+            fontSize: 22,
+            lineHeight: 28,
+            color: colors.foreground,
+          }}
+        >
+          Create a post
+        </Text>
+        {posting.map((item) => (
+          <Pressable
+            key={item.kind}
+            onPress={() => router.push({ pathname: "/new/[kind]", params: { kind: item.kind } })}
+            accessibilityRole="button"
+            accessibilityLabel={item.label}
+            className="min-h-[64px] flex-row items-center gap-item rounded-control px-inset py-item active:opacity-80"
+            style={{
+              backgroundColor: `${kinds[item.feed].tone}26`,
+              borderWidth: 1,
+              borderColor: `${kinds[item.feed].tone}73`,
+            }}
+          >
+            <KindIcon kind={item.feed} size={28} color={kinds[item.feed].tone} />
+            <Text
+              className="flex-1"
+              style={{
+                fontFamily: fonts.bodyBold,
+                fontSize: 20,
+                lineHeight: 26,
+                color: colors.foreground,
+              }}
+            >
+              {item.label}
+            </Text>
+          </Pressable>
+        ))}
+      </View>
+
       {newest.length > 0 ? (
         <View className="mt-group gap-item">
           <Text
             className="px-margin"
-            style={{ fontFamily: fonts.display, fontSize: 22, lineHeight: 28, color: colors.foreground }}
+            style={{
+              fontFamily: fonts.display,
+              fontSize: 22,
+              lineHeight: 28,
+              color: colors.foreground,
+            }}
           >
             Neighbors are offering
           </Text>
@@ -132,7 +244,12 @@ export default function HomeScreen() {
 
       <Text
         className="mt-group px-margin pb-stack"
-        style={{ fontFamily: fonts.display, fontSize: 22, lineHeight: 28, color: colors.foreground }}
+        style={{
+          fontFamily: fonts.display,
+          fontSize: 22,
+          lineHeight: 28,
+          color: colors.foreground,
+        }}
       >
         Ways to minister
       </Text>
@@ -142,7 +259,9 @@ export default function HomeScreen() {
   const empty =
     home.status === "failed" ? (
       <View className="items-start gap-item px-margin pt-stack">
-        <Text style={{ fontFamily: fonts.body, fontSize: 17, lineHeight: 22, color: colors.foreground }}>
+        <Text
+          style={{ fontFamily: fonts.body, fontSize: 17, lineHeight: 22, color: colors.foreground }}
+        >
           We couldn't load the ways to minister. Check your connection and try again.
         </Text>
         <Pressable
@@ -150,7 +269,11 @@ export default function HomeScreen() {
           accessibilityRole="button"
           className="min-h-[44px] items-center justify-center rounded-control bg-primary px-margin active:opacity-80"
         >
-          <Text style={{ fontFamily: fonts.bodyBold, fontSize: 17, color: colors.primaryForeground }}>Try again</Text>
+          <Text
+            style={{ fontFamily: fonts.bodyBold, fontSize: 17, color: colors.primaryForeground }}
+          >
+            Try again
+          </Text>
         </Pressable>
       </View>
     ) : (
@@ -170,7 +293,10 @@ export default function HomeScreen() {
         paddingBottom: Platform.OS === "web" ? clearance : 16,
       }}
       ItemSeparatorComponent={() => (
-        <View className="h-hairline bg-border" style={{ marginLeft: 20 + 72 + 12, marginRight: 20 }} />
+        <View
+          className="h-hairline bg-border"
+          style={{ marginLeft: 20 + 72 + 12, marginRight: 20 }}
+        />
       )}
       renderItem={({ item }) => (
         <Pressable
@@ -181,11 +307,25 @@ export default function HomeScreen() {
         >
           <WayBadge id={item.id} tone={item.tone} />
           <View className="flex-1 gap-inline">
-            <Text style={{ fontFamily: fonts.bodyBold, fontSize: 22, lineHeight: 28, color: colors.foreground }}>
+            <Text
+              style={{
+                fontFamily: fonts.bodyBold,
+                fontSize: 22,
+                lineHeight: 28,
+                color: colors.foreground,
+              }}
+            >
               {item.label}
             </Text>
             {item.tagline ? (
-              <Text style={{ fontFamily: fonts.body, fontSize: 17, lineHeight: 22, color: colors.mutedForeground }}>
+              <Text
+                style={{
+                  fontFamily: fonts.body,
+                  fontSize: 17,
+                  lineHeight: 22,
+                  color: colors.mutedForeground,
+                }}
+              >
                 {item.tagline}
               </Text>
             ) : null}
