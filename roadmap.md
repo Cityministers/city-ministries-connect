@@ -95,3 +95,8 @@
 - [ ] Share sends words and the website address; there is no public page for one person to link to
 - [ ] Not checked: these buttons, the keyboard on the conversation page and the share sheet on an iPhone; two real members befriending each other end to end
 - [ ] Website: no Amen or friend buttons
+
+## Community events (Dec 30 2026)
+- [x] Home event carousel, four samples and Post button
+- [x] Personal church approval in CMS and protected event posting/editing/canceling
+- [x] Event tests and Quick view checks (phone and tablet); native-device checks not performed

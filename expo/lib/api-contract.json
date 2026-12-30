@@ -87,6 +87,40 @@
       }
     },
     {
+      "name": "cancelCommunityEvent",
+      "method": "DELETE",
+      "path": "/api/public/app-events",
+      "file": "src/routes/api/public/app-events.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "closeFreeItem",
       "method": "DELETE",
       "path": "/api/public/app-free-items",
@@ -236,6 +270,80 @@
           "id",
           "pending",
           "located"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "createCommunityEvent",
+      "method": "POST",
+      "path": "/api/public/app-events",
+      "file": "src/routes/api/public/app-events.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "churchId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "localTime": {
+            "type": "string"
+          },
+          "timeZone": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "venue": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "city": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "zip": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20
+          }
+        },
+        "required": [
+          "churchId",
+          "title",
+          "description",
+          "localTime",
+          "timeZone",
+          "venue",
+          "city",
+          "zip"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
         ],
         "additionalProperties": false
       }
@@ -578,6 +686,86 @@
         },
         "required": [
           "ok"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "editCommunityEvent",
+      "method": "PATCH",
+      "path": "/api/public/app-events",
+      "file": "src/routes/api/public/app-events.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "churchId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "localTime": {
+            "type": "string"
+          },
+          "timeZone": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "venue": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "city": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "zip": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "churchId",
+          "title",
+          "description",
+          "localTime",
+          "timeZone",
+          "venue",
+          "city",
+          "zip",
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
         ],
         "additionalProperties": false
       }
@@ -951,6 +1139,92 @@
           "board",
           "free",
           "requests"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getCommunityEvent",
+      "method": "GET",
+      "path": "/api/public/app-event",
+      "file": "src/routes/api/public/app-event.ts",
+      "public": true,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "churchId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "host": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "startsAt": {
+            "type": "string"
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "venue": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "zip": {
+            "type": "string"
+          },
+          "canceled": {
+            "type": "boolean"
+          },
+          "mine": {
+            "type": "boolean"
+          },
+          "canEdit": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "churchId",
+          "host",
+          "title",
+          "description",
+          "startsAt",
+          "timeZone",
+          "venue",
+          "city",
+          "zip",
+          "canceled",
+          "mine",
+          "canEdit"
         ],
         "additionalProperties": false
       }
@@ -1481,6 +1755,91 @@
       }
     },
     {
+      "name": "listCommunityEvents",
+      "method": "GET",
+      "path": "/api/public/app-events",
+      "file": "src/routes/api/public/app-events.ts",
+      "public": true,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "churchId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "host": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "startsAt": {
+                  "type": "string"
+                },
+                "timeZone": {
+                  "type": "string"
+                },
+                "venue": {
+                  "type": "string"
+                },
+                "city": {
+                  "type": "string"
+                },
+                "zip": {
+                  "type": "string"
+                },
+                "canceled": {
+                  "type": "boolean"
+                },
+                "mine": {
+                  "type": "boolean"
+                },
+                "canEdit": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "churchId",
+                "host",
+                "title",
+                "description",
+                "startsAt",
+                "timeZone",
+                "venue",
+                "city",
+                "zip",
+                "canceled",
+                "mine",
+                "canEdit"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "events"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "listConversations",
       "method": "GET",
       "path": "/api/public/app-messages",
@@ -1533,6 +1892,53 @@
         },
         "required": [
           "conversations"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "listEventHosts",
+      "method": "GET",
+      "path": "/api/public/app-event-hosts",
+      "file": "src/routes/api/public/app-event-hosts.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "churches": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "city": {
+                  "type": "string"
+                },
+                "zip": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "city",
+                "zip"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "churches"
         ],
         "additionalProperties": false
       }
@@ -3118,6 +3524,7 @@
     "src/lib/api-route.ts": "sha256:fabfcda897ac0e5479e85ec6c8ea0939a3d89058eb8966cede6b41ce746247c0",
     "src/lib/api-schemas/app-blocks.ts": "sha256:a854c9901fdb22c2482a6bb751ea6c7b61cf28aec10b054ae139b3079529b063",
     "src/lib/api-schemas/app-church.ts": "sha256:9534f3d176ca68cdc46fc31875bbcf0b81a03601aa71f379abb64a980ad3c261",
+    "src/lib/api-schemas/app-events.ts": "sha256:c7b81229d3eea2c9263cbd7aa2aba6e21cbcfff76cf5f230196fd1667c335a1f",
     "src/lib/api-schemas/app-feed.ts": "sha256:fd96cf28c99de8e6ec7310fb4499f1b168dda7bf6c52b43d7e17e1f93c452d96",
     "src/lib/api-schemas/app-home.ts": "sha256:7de26cb2c3387f5095d6bd81b3bc9922076aa00f7e384457324b2caa5dae00a5",
     "src/lib/api-schemas/app-ministers.ts": "sha256:ffd256cdfa44f1aacf5f846ebda09c97d3d5478fe14ea2ff6e654cf369515ccf",
@@ -3147,6 +3554,9 @@
     "src/routes/api/public/app-church.ts": "sha256:13037e3923d954e41e8c56d215680b185fc722ddd1be87b906480777eaac007a",
     "src/routes/api/public/app-churches.ts": "sha256:a6d5238b4199fd13bec7d6840b5385d0e5f3294042c2fbe216572ed6f614334b",
     "src/routes/api/public/app-conversation.ts": "sha256:656d990110ebef7f4dc46aab022478d6b6347d1e42bd155ab12861ace426f53c",
+    "src/routes/api/public/app-event-hosts.ts": "sha256:d7eb281ead72dd8e00ca717d6b3c188f70e64ccf7ac52bcbe6cdc7f5ca31fb80",
+    "src/routes/api/public/app-event.ts": "sha256:ed16c3e840258a5aa562ea3d6884644872057fe09df9c8d5ef91928c0a306cdf",
+    "src/routes/api/public/app-events.ts": "sha256:5ee61fc3db7b46b16136e226d4a83a6e465956df7aceff41807a0d14445f367a",
     "src/routes/api/public/app-free-items.ts": "sha256:6774ea9a73690d6a6c342ea07813c6fce6b64ca548d15b7c37df31e9f385a1ea",
     "src/routes/api/public/app-friends.ts": "sha256:effd1180fee0191bf170b081ffb935c163d55868329d0dfc2b6546d5d232099a",
     "src/routes/api/public/app-home.ts": "sha256:020745d52e7c0857137dd2fd6d1d2b7ef2df45751281dd1734a4a0f3184c6e41",

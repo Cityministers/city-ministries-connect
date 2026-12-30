@@ -21,7 +21,7 @@ import {
   type CmsRoom,
 } from "@/lib/cms.functions";
 import { SITE_TEXT_FIELDS, siteTextQuery } from "@/lib/site-text";
-import type { AdminChurchDTO } from "@/lib/church-admin.functions";
+import { adminApproveChurchEvents, type AdminChurchDTO } from "@/lib/church-admin.functions";
 import { timeAgo } from "@/lib/time-ago";
 
 const card = "rounded-2xl border border-mist/30 bg-ink-soft p-4";
@@ -257,24 +257,73 @@ function RoomRow({ room }: { room: CmsRoom }) {
 // ---------------- Church edit ----------------
 export function CmsChurchEdit({ church }: { church: AdminChurchDTO }) {
   const [open, setOpen] = useState(false);
-  const [f, setF] = useState({ name: church.name, address: church.address, city: church.city, zip: church.zip, description: "" });
+  const [f, setF] = useState({
+    name: church.name,
+    address: church.address,
+    city: church.city,
+    zip: church.zip,
+    description: "",
+  });
   const update = useServerFn(cmsUpdateChurch);
   const m = useAct(() => update({ data: { id: church.id, ...f } }), [["admin", "churches"]]);
+  const approve = useServerFn(adminApproveChurchEvents);
+  const approval = useAct(
+    () => approve({ data: { churchId: church.id, approved: !church.eventsApproved } }),
+    [["admin", "churches"]],
+  );
+  const approvalControl = (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={church.eventsApproved}
+      disabled={approval.isPending}
+      onClick={() => approval.mutate(undefined)}
+      className={`${btn} min-h-[44px] ring-mist/40`}
+    >
+      Event posting approved: {church.eventsApproved ? "Yes" : "No"}
+    </button>
+  );
   if (!open)
     return (
-      <button type="button" onClick={() => setOpen(true)} className={`${btn} ring-mist/40`}>
-        <Pencil className="size-4" aria-hidden="true" />Edit church details
-      </button>
+      <div className="flex flex-wrap gap-2">
+        {approvalControl}
+        <button type="button" onClick={() => setOpen(true)} className={`${btn} ring-mist/40`}>
+          <Pencil className="size-4" aria-hidden="true" />
+          Edit church details
+        </button>
+      </div>
     );
   return (
     <div className="space-y-2 rounded-xl bg-ink p-3 ring-1 ring-mist/20">
+      {approvalControl}
       {(["name", "address", "city", "zip"] as const).map((k) => (
-        <input key={k} className={input} value={f[k]} placeholder={k} aria-label={k} onChange={(e) => setF({ ...f, [k]: e.target.value })} />
+        <input
+          key={k}
+          className={input}
+          value={f[k]}
+          placeholder={k}
+          aria-label={k}
+          onChange={(e) => setF({ ...f, [k]: e.target.value })}
+        />
       ))}
-      <textarea className={`${input} min-h-20`} value={f.description} placeholder="Description (leave blank to clear)" onChange={(e) => setF({ ...f, description: e.target.value })} />
+      <textarea
+        className={`${input} min-h-20`}
+        value={f.description}
+        placeholder="Description (leave blank to clear)"
+        onChange={(e) => setF({ ...f, description: e.target.value })}
+      />
       <div className="flex gap-2">
-        <button type="button" disabled={m.isPending} onClick={() => m.mutate(undefined, { onSuccess: () => setOpen(false) })} className={`${btn} bg-lemon text-ink ring-lemon`}>Save</button>
-        <button type="button" onClick={() => setOpen(false)} className={`${btn} ring-mist/40`}>Cancel</button>
+        <button
+          type="button"
+          disabled={m.isPending}
+          onClick={() => m.mutate(undefined, { onSuccess: () => setOpen(false) })}
+          className={`${btn} bg-lemon text-ink ring-lemon`}
+        >
+          Save
+        </button>
+        <button type="button" onClick={() => setOpen(false)} className={`${btn} ring-mist/40`}>
+          Cancel
+        </button>
       </div>
     </div>
   );

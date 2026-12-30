@@ -20,6 +20,7 @@ export type AdminChurchDTO = {
   ownerEmail: string;
   status: string;
   planStatus: string;
+  eventsApproved: boolean;
   currentPeriodEnd: string | null;
   onMap: boolean;
   located: boolean;
@@ -47,7 +48,7 @@ export const adminListChurches = createServerFn({ method: "GET" })
     const { data: rows, error } = await supabaseAdmin
       .from("churches")
       .select(
-        "id, owner_id, name, city, zip, address, lat, lng, status, plan_status, current_period_end, created_at",
+        "id, owner_id, name, city, zip, address, lat, lng, status, plan_status, current_period_end, created_at, events_approved",
       )
       .order("created_at", { ascending: false })
       .limit(300);
@@ -101,6 +102,7 @@ export const adminListChurches = createServerFn({ method: "GET" })
         ownerEmail: emailById.get(r.owner_id) ?? "",
         status: r.status ?? "inactive",
         planStatus: r.plan_status ?? "none",
+        eventsApproved: r.events_approved,
         currentPeriodEnd: r.current_period_end,
         onMap: (r.status ?? "") === "active" && r.lat != null && r.lng != null,
         located: r.lat != null && r.lng != null,
@@ -200,5 +202,24 @@ export const adminDeleteChurch = createServerFn({ method: "POST" })
     await supabaseAdmin.from("church_payments").delete().eq("church_id", data.churchId);
     const { error } = await supabaseAdmin.from("churches").delete().eq("id", data.churchId);
     if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const adminApproveChurchEvents = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) =>
+    z.object({ churchId: z.string().uuid(), approved: z.boolean() }).parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: row, error } = await supabaseAdmin
+      .from("churches")
+      .update({ events_approved: data.approved })
+      .eq("id", data.churchId)
+      .select("id")
+      .maybeSingle();
+    if (error) throw error;
+    if (!row) throw new Error("Church not found.");
     return { ok: true };
   });

@@ -57,6 +57,16 @@ export function blockMember(input: BlockMemberInput): Promise<BlockMemberOutput>
   return api.post<BlockMemberOutput>(`/api/public/app-blocks`, input);
 }
 
+export interface CancelCommunityEventInput {
+  id: string;
+}
+export interface CancelCommunityEventOutput {
+  ok: boolean;
+}
+export function cancelCommunityEvent(input: CancelCommunityEventInput): Promise<CancelCommunityEventOutput> {
+  return api.delete<CancelCommunityEventOutput>(`/api/public/app-events` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface CloseFreeItemInput {
   id: string;
 }
@@ -96,6 +106,23 @@ export interface CreateChurchOutput {
 }
 export function createChurch(input: CreateChurchInput): Promise<CreateChurchOutput> {
   return api.post<CreateChurchOutput>(`/api/public/app-churches`, input);
+}
+
+export interface CreateCommunityEventInput {
+  churchId: string;
+  title: string;
+  description: string;
+  localTime: string;
+  timeZone: string;
+  venue: string;
+  city: string;
+  zip: string;
+}
+export interface CreateCommunityEventOutput {
+  id: string;
+}
+export function createCommunityEvent(input: CreateCommunityEventInput): Promise<CreateCommunityEventOutput> {
+  return api.post<CreateCommunityEventOutput>(`/api/public/app-events`, input);
 }
 
 export interface CreateMinistryInput {
@@ -188,6 +215,24 @@ export function deleteMyPost(input: DeleteMyPostInput): Promise<DeleteMyPostOutp
   return api.delete<DeleteMyPostOutput>(`/api/public/app-my-posts` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface EditCommunityEventInput {
+  churchId: string;
+  title: string;
+  description: string;
+  localTime: string;
+  timeZone: string;
+  venue: string;
+  city: string;
+  zip: string;
+  id: string;
+}
+export interface EditCommunityEventOutput {
+  id: string;
+}
+export function editCommunityEvent(input: EditCommunityEventInput): Promise<EditCommunityEventOutput> {
+  return api.patch<EditCommunityEventOutput>(`/api/public/app-events`, input);
+}
+
 export interface GetChurchInput {
   id: string;
 }
@@ -248,6 +293,28 @@ export interface GetChurchOutput {
 }
 export function getChurch(input: GetChurchInput): Promise<GetChurchOutput> {
   return api.get<GetChurchOutput>(`/api/public/app-church` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"media":{"items":{"props":{"kind":{"enum":["image","video"]}}}},"membership":{"enum":["none","pending","member","owner"]},"board":{"props":{"posts":{"items":{"props":{"kind":{"enum":["ministry","need"]}}}}}}}}) as GetChurchOutput);
+}
+
+export interface GetCommunityEventInput {
+  id: string;
+}
+export interface GetCommunityEventOutput {
+  id: string;
+  churchId: string;
+  host: string;
+  title: string;
+  description: string;
+  startsAt: string;
+  timeZone: string;
+  venue: string;
+  city: string;
+  zip: string;
+  canceled: boolean;
+  mine: boolean;
+  canEdit: boolean;
+}
+export function getCommunityEvent(input: GetCommunityEventInput): Promise<GetCommunityEventOutput> {
+  return api.get<GetCommunityEventOutput>(`/api/public/app-event` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
 export interface GetConversationInput {
@@ -369,6 +436,27 @@ export function listChurches(input: ListChurchesInput = {}): Promise<ListChurche
   return api.get<ListChurchesOutput>(`/api/public/app-churches` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface ListCommunityEventsOutput {
+  events: {
+    id: string;
+    churchId: string;
+    host: string;
+    title: string;
+    description: string;
+    startsAt: string;
+    timeZone: string;
+    venue: string;
+    city: string;
+    zip: string;
+    canceled: boolean;
+    mine: boolean;
+    canEdit: boolean;
+  }[];
+}
+export function listCommunityEvents(): Promise<ListCommunityEventsOutput> {
+  return api.get<ListCommunityEventsOutput>(`/api/public/app-events`);
+}
+
 export interface ListConversationsOutput {
   conversations: {
     id: string;
@@ -381,6 +469,18 @@ export interface ListConversationsOutput {
 }
 export function listConversations(): Promise<ListConversationsOutput> {
   return api.get<ListConversationsOutput>(`/api/public/app-messages`);
+}
+
+export interface ListEventHostsOutput {
+  churches: {
+    id: string;
+    name: string;
+    city: string;
+    zip: string;
+  }[];
+}
+export function listEventHosts(): Promise<ListEventHostsOutput> {
+  return api.get<ListEventHostsOutput>(`/api/public/app-event-hosts`);
 }
 
 export interface ListFreeItemsOutput {

@@ -92,6 +92,13 @@
       "when": 1798627128967,
       "tag": "0012_amens_and_friends_server_only_adds",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798653730023,
+      "tag": "0013_community_events_with_church_approval",
+      "breakpoints": true
     }
   ]
 }

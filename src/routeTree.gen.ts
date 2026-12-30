@@ -58,6 +58,9 @@ import { Route as ApiPublicAppChurchRouteImport } from './routes/api/public/app-
 import { Route as ApiPublicAppChurchRequestsRouteImport } from './routes/api/public/app-church-requests'
 import { Route as ApiPublicAppChurchesRouteImport } from './routes/api/public/app-churches'
 import { Route as ApiPublicAppConversationRouteImport } from './routes/api/public/app-conversation'
+import { Route as ApiPublicAppEventRouteImport } from './routes/api/public/app-event'
+import { Route as ApiPublicAppEventHostsRouteImport } from './routes/api/public/app-event-hosts'
+import { Route as ApiPublicAppEventsRouteImport } from './routes/api/public/app-events'
 import { Route as ApiPublicAppFreeItemsRouteImport } from './routes/api/public/app-free-items'
 import { Route as ApiPublicAppFriendsRouteImport } from './routes/api/public/app-friends'
 import { Route as ApiPublicAppHomeRouteImport } from './routes/api/public/app-home'
@@ -327,6 +330,21 @@ const ApiPublicAppConversationRoute =
     path: '/api/public/app-conversation',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicAppEventRoute = ApiPublicAppEventRouteImport.update({
+  id: '/api/public/app-event',
+  path: '/api/public/app-event',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicAppEventHostsRoute = ApiPublicAppEventHostsRouteImport.update({
+  id: '/api/public/app-event-hosts',
+  path: '/api/public/app-event-hosts',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicAppEventsRoute = ApiPublicAppEventsRouteImport.update({
+  id: '/api/public/app-events',
+  path: '/api/public/app-events',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicAppFreeItemsRoute = ApiPublicAppFreeItemsRouteImport.update({
   id: '/api/public/app-free-items',
   path: '/api/public/app-free-items',
@@ -470,6 +488,9 @@ export interface FileRoutesByFullPath {
   '/api/public/app-church-requests': typeof ApiPublicAppChurchRequestsRoute
   '/api/public/app-churches': typeof ApiPublicAppChurchesRoute
   '/api/public/app-conversation': typeof ApiPublicAppConversationRoute
+  '/api/public/app-event': typeof ApiPublicAppEventRoute
+  '/api/public/app-event-hosts': typeof ApiPublicAppEventHostsRoute
+  '/api/public/app-events': typeof ApiPublicAppEventsRoute
   '/api/public/app-free-items': typeof ApiPublicAppFreeItemsRoute
   '/api/public/app-friends': typeof ApiPublicAppFriendsRoute
   '/api/public/app-home': typeof ApiPublicAppHomeRoute
@@ -538,6 +559,9 @@ export interface FileRoutesByTo {
   '/api/public/app-church-requests': typeof ApiPublicAppChurchRequestsRoute
   '/api/public/app-churches': typeof ApiPublicAppChurchesRoute
   '/api/public/app-conversation': typeof ApiPublicAppConversationRoute
+  '/api/public/app-event': typeof ApiPublicAppEventRoute
+  '/api/public/app-event-hosts': typeof ApiPublicAppEventHostsRoute
+  '/api/public/app-events': typeof ApiPublicAppEventsRoute
   '/api/public/app-free-items': typeof ApiPublicAppFreeItemsRoute
   '/api/public/app-friends': typeof ApiPublicAppFriendsRoute
   '/api/public/app-home': typeof ApiPublicAppHomeRoute
@@ -608,6 +632,9 @@ export interface FileRoutesById {
   '/api/public/app-church-requests': typeof ApiPublicAppChurchRequestsRoute
   '/api/public/app-churches': typeof ApiPublicAppChurchesRoute
   '/api/public/app-conversation': typeof ApiPublicAppConversationRoute
+  '/api/public/app-event': typeof ApiPublicAppEventRoute
+  '/api/public/app-event-hosts': typeof ApiPublicAppEventHostsRoute
+  '/api/public/app-events': typeof ApiPublicAppEventsRoute
   '/api/public/app-free-items': typeof ApiPublicAppFreeItemsRoute
   '/api/public/app-friends': typeof ApiPublicAppFriendsRoute
   '/api/public/app-home': typeof ApiPublicAppHomeRoute
@@ -678,6 +705,9 @@ export interface FileRouteTypes {
     | '/api/public/app-church-requests'
     | '/api/public/app-churches'
     | '/api/public/app-conversation'
+    | '/api/public/app-event'
+    | '/api/public/app-event-hosts'
+    | '/api/public/app-events'
     | '/api/public/app-free-items'
     | '/api/public/app-friends'
     | '/api/public/app-home'
@@ -746,6 +776,9 @@ export interface FileRouteTypes {
     | '/api/public/app-church-requests'
     | '/api/public/app-churches'
     | '/api/public/app-conversation'
+    | '/api/public/app-event'
+    | '/api/public/app-event-hosts'
+    | '/api/public/app-events'
     | '/api/public/app-free-items'
     | '/api/public/app-friends'
     | '/api/public/app-home'
@@ -815,6 +848,9 @@ export interface FileRouteTypes {
     | '/api/public/app-church-requests'
     | '/api/public/app-churches'
     | '/api/public/app-conversation'
+    | '/api/public/app-event'
+    | '/api/public/app-event-hosts'
+    | '/api/public/app-events'
     | '/api/public/app-free-items'
     | '/api/public/app-friends'
     | '/api/public/app-home'
@@ -871,6 +907,9 @@ export interface RootRouteChildren {
   ApiPublicAppChurchRequestsRoute: typeof ApiPublicAppChurchRequestsRoute
   ApiPublicAppChurchesRoute: typeof ApiPublicAppChurchesRoute
   ApiPublicAppConversationRoute: typeof ApiPublicAppConversationRoute
+  ApiPublicAppEventRoute: typeof ApiPublicAppEventRoute
+  ApiPublicAppEventHostsRoute: typeof ApiPublicAppEventHostsRoute
+  ApiPublicAppEventsRoute: typeof ApiPublicAppEventsRoute
   ApiPublicAppFreeItemsRoute: typeof ApiPublicAppFreeItemsRoute
   ApiPublicAppFriendsRoute: typeof ApiPublicAppFriendsRoute
   ApiPublicAppHomeRoute: typeof ApiPublicAppHomeRoute
@@ -1236,6 +1275,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicAppConversationRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/app-event': {
+      id: '/api/public/app-event'
+      path: '/api/public/app-event'
+      fullPath: '/api/public/app-event'
+      preLoaderRoute: typeof ApiPublicAppEventRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/app-event-hosts': {
+      id: '/api/public/app-event-hosts'
+      path: '/api/public/app-event-hosts'
+      fullPath: '/api/public/app-event-hosts'
+      preLoaderRoute: typeof ApiPublicAppEventHostsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/app-events': {
+      id: '/api/public/app-events'
+      path: '/api/public/app-events'
+      fullPath: '/api/public/app-events'
+      preLoaderRoute: typeof ApiPublicAppEventsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/app-free-items': {
       id: '/api/public/app-free-items'
       path: '/api/public/app-free-items'
@@ -1440,6 +1500,9 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicAppChurchRequestsRoute: ApiPublicAppChurchRequestsRoute,
   ApiPublicAppChurchesRoute: ApiPublicAppChurchesRoute,
   ApiPublicAppConversationRoute: ApiPublicAppConversationRoute,
+  ApiPublicAppEventRoute: ApiPublicAppEventRoute,
+  ApiPublicAppEventHostsRoute: ApiPublicAppEventHostsRoute,
+  ApiPublicAppEventsRoute: ApiPublicAppEventsRoute,
   ApiPublicAppFreeItemsRoute: ApiPublicAppFreeItemsRoute,
   ApiPublicAppFriendsRoute: ApiPublicAppFriendsRoute,
   ApiPublicAppHomeRoute: ApiPublicAppHomeRoute,

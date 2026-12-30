@@ -4,6 +4,7 @@ import { FlatList, Platform, Pressable, Text, useWindowDimensions, View } from "
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useTabBarClearance } from "@/components/floating-tab-bar";
+import { EventShelf } from "@/components/EventShelf";
 import { FreeShelf } from "@/components/FreeShelf";
 import { KindIcon } from "@/components/KindIcon";
 import { MinisterShelf } from "@/components/MinisterShelf";
@@ -104,6 +105,8 @@ export default function HomeScreen() {
           />
         </Pressable>
       </View>
+
+      <EventShelf />
 
       <FreeShelf />
 

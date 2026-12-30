@@ -330,6 +330,7 @@ export type Database = {
           created_at: string
           current_period_end: string | null
           description: string
+          events_approved: boolean
           free_public: boolean
           gallery: NonNullable<Json>
           icon_id: string
@@ -356,6 +357,7 @@ export type Database = {
           created_at?: string
           current_period_end?: string | null
           description?: string
+          events_approved?: boolean
           free_public?: boolean
           gallery?: NonNullable<Json>
           icon_id?: string
@@ -381,6 +383,7 @@ export type Database = {
           created_at?: string
           current_period_end?: string | null
           description?: string
+          events_approved?: boolean
           free_public?: boolean
           gallery?: NonNullable<Json>
           icon_id?: string
@@ -398,6 +401,70 @@ export type Database = {
           zip?: string
         }
         Relationships: []
+      }
+      community_events: {
+        Row: {
+          church_id: string
+          city: string
+          created_at: string
+          description: string
+          id: string
+          owner_id: string
+          starts_at: string
+          status: string
+          time_zone: string
+          title: string
+          updated_at: string
+          venue: string
+          zip: string
+        }
+        ComputedFields: never
+        Insert: {
+          church_id: string
+          city: string
+          created_at?: string
+          description?: string
+          id?: string
+          owner_id: string
+          starts_at: string
+          status?: string
+          time_zone?: string
+          title: string
+          updated_at?: string
+          venue: string
+          zip: string
+        }
+        Update: {
+          church_id?: string
+          city?: string
+          created_at?: string
+          description?: string
+          id?: string
+          owner_id?: string
+          starts_at?: string
+          status?: string
+          time_zone?: string
+          title?: string
+          updated_at?: string
+          venue?: string
+          zip?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_events_church_id_fkey"
+            columns: ["church_id"]
+            isOneToOne: false
+            referencedRelation: "churches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "community_events_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       conversation_participants: {
         Row: {

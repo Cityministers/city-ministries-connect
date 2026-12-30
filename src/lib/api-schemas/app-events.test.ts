@@ -1,0 +1,9 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import {eventHostAllowed,localEventTime,EventInput} from "./app-events";
+test("registration alone never allows event posting",()=>assert.equal(eventHostAllowed({owner_id:"owner",status:"active",events_approved:false},"owner"),false));
+test("only an approved active church owner can post",()=>{assert.equal(eventHostAllowed({owner_id:"owner",status:"active",events_approved:true},"owner"),true);assert.equal(eventHostAllowed({owner_id:"owner",status:"active",events_approved:true},"member"),false);assert.equal(eventHostAllowed({owner_id:"owner",status:"inactive",events_approved:true},"owner"),false);assert.equal(eventHostAllowed(null,"owner"),false);});
+test("revoking approval removes posting permission",()=>assert.equal(eventHostAllowed({owner_id:"owner",status:"active",events_approved:false},"owner"),false));
+test("church local event time is preserved in winter and summer",()=>{assert.equal(localEventTime("2027-01-15 18:00","America/Los_Angeles"),"2027-01-16T02:00:00.000Z");assert.equal(localEventTime("2027-07-15 18:00","America/Los_Angeles"),"2027-07-16T01:00:00.000Z");});
+test("nonexistent daylight saving time and bad dates are rejected",()=>{assert.equal(localEventTime("2027-03-14 02:30","America/Los_Angeles"),null);assert.equal(localEventTime("2027-02-30 18:00","UTC"),null);assert.equal(localEventTime("bad","UTC"),null);assert.equal(localEventTime("2027-01-15 18:00","bad"),null);});
+test("posting requires a host and event location",()=>assert.equal(EventInput.safeParse({churchId:"",title:"Dinner",description:"",localTime:"2027-01-15 18:00",timeZone:"UTC",venue:"",city:"",zip:""}).success,false));
