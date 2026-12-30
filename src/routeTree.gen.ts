@@ -71,6 +71,7 @@ import { Route as ApiPublicAppTeamMessagesRouteImport } from './routes/api/publi
 import { Route as ApiPublicMeetupRemindersRouteImport } from './routes/api/public/meetup-reminders'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as ApiVolunteerAvatarIdRouteImport } from './routes/api/volunteer-avatar.$id'
+import { Route as ApiPublicMinisterPhotoIdRouteImport } from './routes/api/public/minister-photo.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -389,6 +390,12 @@ const ApiVolunteerAvatarIdRoute = ApiVolunteerAvatarIdRouteImport.update({
   path: '/api/volunteer-avatar/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicMinisterPhotoIdRoute =
+  ApiPublicMinisterPhotoIdRouteImport.update({
+    id: '/api/public/minister-photo/$id',
+    path: '/api/public/minister-photo/$id',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -452,6 +459,7 @@ export interface FileRoutesByFullPath {
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/volunteer-avatar/$id': typeof ApiVolunteerAvatarIdRoute
   '/gifts/': typeof AuthenticatedGiftsIndexRoute
+  '/api/public/minister-photo/$id': typeof ApiPublicMinisterPhotoIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -515,6 +523,7 @@ export interface FileRoutesByTo {
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/volunteer-avatar/$id': typeof ApiVolunteerAvatarIdRoute
   '/gifts': typeof AuthenticatedGiftsIndexRoute
+  '/api/public/minister-photo/$id': typeof ApiPublicMinisterPhotoIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -580,6 +589,7 @@ export interface FileRoutesById {
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/volunteer-avatar/$id': typeof ApiVolunteerAvatarIdRoute
   '/_authenticated/gifts/': typeof AuthenticatedGiftsIndexRoute
+  '/api/public/minister-photo/$id': typeof ApiPublicMinisterPhotoIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -645,6 +655,7 @@ export interface FileRouteTypes {
     | '/api/public/version'
     | '/api/volunteer-avatar/$id'
     | '/gifts/'
+    | '/api/public/minister-photo/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -708,6 +719,7 @@ export interface FileRouteTypes {
     | '/api/public/version'
     | '/api/volunteer-avatar/$id'
     | '/gifts'
+    | '/api/public/minister-photo/$id'
   id:
     | '__root__'
     | '/'
@@ -772,6 +784,7 @@ export interface FileRouteTypes {
     | '/api/public/version'
     | '/api/volunteer-avatar/$id'
     | '/_authenticated/gifts/'
+    | '/api/public/minister-photo/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -822,6 +835,7 @@ export interface RootRouteChildren {
   ApiPublicMeetupRemindersRoute: typeof ApiPublicMeetupRemindersRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
   ApiVolunteerAvatarIdRoute: typeof ApiVolunteerAvatarIdRoute
+  ApiPublicMinisterPhotoIdRoute: typeof ApiPublicMinisterPhotoIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1260,6 +1274,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiVolunteerAvatarIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/minister-photo/$id': {
+      id: '/api/public/minister-photo/$id'
+      path: '/api/public/minister-photo/$id'
+      fullPath: '/api/public/minister-photo/$id'
+      preLoaderRoute: typeof ApiPublicMinisterPhotoIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -1351,6 +1372,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicMeetupRemindersRoute: ApiPublicMeetupRemindersRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
   ApiVolunteerAvatarIdRoute: ApiVolunteerAvatarIdRoute,
+  ApiPublicMinisterPhotoIdRoute: ApiPublicMinisterPhotoIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

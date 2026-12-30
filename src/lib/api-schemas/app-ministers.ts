@@ -23,6 +23,11 @@ export const MinisterList = z.object({ people: z.array(Minister) });
 
 export const MINISTER_LIMITS = { people: 20, offers: 6 } as const;
 
+/** Photo links identify a public ministry entry, not an account or its storage folder. */
+export function ministerPhotoUrl(postId: string, requestUrl: string): string {
+  return new URL(`/api/public/minister-photo/${postId}`, requestUrl).href;
+}
+
 type Row = { id: string; owner_id: string; title: string; icon_id: string | null; place: string };
 
 /**

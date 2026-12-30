@@ -1,6 +1,6 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { groupByOwner, MINISTER_LIMITS, ownAvatarPath } from "./app-ministers";
+import { groupByOwner, MINISTER_LIMITS, ministerPhotoUrl, ownAvatarPath } from "./app-ministers";
 
 const a = "11111111-1111-4111-8111-111111111111";
 const b = "22222222-2222-4222-8222-222222222222";
@@ -13,6 +13,12 @@ const row = (id: string, owner: string, icon: string | null, place = "") => ({
 });
 
 describe("people offering their service", () => {
+  test("picture links contain only the public post id, not an account or signed storage address", () => {
+    const url = ministerPhotoUrl(b, "https://app.test/api/public/app-ministers");
+    assert.equal(url, `https://app.test/api/public/minister-photo/${b}`);
+    assert.equal(url.includes(a), false);
+    assert.equal(new URL(url).search, "");
+  });
   test("each person appears once, with an icon for everything they offer", () => {
     const people = groupByOwner([
       row("m1", a, "a-local-ride", "Portland"),

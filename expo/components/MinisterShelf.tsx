@@ -9,6 +9,7 @@ import { Shelf } from "@/components/ui/Shelf";
 import { fonts } from "@/lib/kinds";
 import { ministerName, useMinisters, type Minister } from "@/lib/ministers";
 import { symbolProps } from "@/lib/symbols";
+import { useSession } from "@/lib/supabase-auth";
 import { useThemeColors } from "@/lib/theme";
 
 const WIDE = 164;
@@ -20,10 +21,12 @@ const SHOWN = 3;
 /** A person's profile picture in a circle, or a plain person tile when there is none to show. */
 export function MinisterFace({ url, size }: { url: string | null; size: number }) {
   const colors = useThemeColors();
+  const { session } = useSession();
   const ring = { width: size, height: size, borderRadius: size / 2 } as const;
-  return url ? (
+  return url && session ? (
     <Image
-      source={{ uri: url }}
+      source={{ uri: url, headers: { Authorization: `Bearer ${session.access_token}` } }}
+      cachePolicy="none"
       contentFit="cover"
       transition={150}
       accessibilityLabel=""

@@ -2,7 +2,12 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { exceptOwners } from "@/lib/api-schemas/app-blocks";
 import { placeLabel } from "@/lib/api-schemas/app-feed";
-import { groupByOwner, MinisterList, ownAvatarPath } from "@/lib/api-schemas/app-ministers";
+import {
+  groupByOwner,
+  MinisterList,
+  ministerPhotoUrl,
+  ownAvatarPath,
+} from "@/lib/api-schemas/app-ministers";
 import { apiGet, apiHandlers } from "@/lib/api-route";
 
 export const Route = createFileRoute("/api/public/app-ministers")({
@@ -12,7 +17,7 @@ export const Route = createFileRoute("/api/public/app-ministers")({
         name: "listMinisters",
         public: true,
         output: MinisterList,
-        handler: async ({ supabase, userId }) => {
+        handler: async ({ supabase, userId, request }) => {
           let query = supabase
             .from("user_ministries")
             .select("id, owner_id, short_title, title, city, zip, icon_id")
@@ -54,22 +59,14 @@ export const Route = createFileRoute("/api/public/app-ministers")({
             const path = ownAvatarPath(p.id, p.avatar_url);
             if (path) pathByOwner.set(p.id, path);
           }
-          const urlByPath = new Map<string, string>();
-          if (pathByOwner.size > 0) {
-            const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-            const { data: signed } = await supabaseAdmin.storage
-              .from("ministry-avatars")
-              .createSignedUrls([...pathByOwner.values()], 60 * 60 * 24);
-            for (const s of signed ?? []) {
-              if (s.path && s.signedUrl) urlByPath.set(s.path, s.signedUrl);
-            }
-          }
 
           return {
             people: people.map((person) => ({
               id: person.id,
               name: profileById.get(person.ownerId)?.display_name?.trim() || null,
-              photoUrl: urlByPath.get(pathByOwner.get(person.ownerId) ?? "") ?? null,
+              photoUrl: pathByOwner.has(person.ownerId)
+                ? ministerPhotoUrl(person.id, request.url)
+                : null,
               place: person.place,
               offers: person.offers,
             })),
