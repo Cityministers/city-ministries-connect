@@ -6,7 +6,13 @@ import { Pressable, Text, View } from "react-native";
 import { TextLink } from "@/components/Form";
 import { Button } from "@/components/ui/Button";
 import { Shelf } from "@/components/ui/Shelf";
-import { useFreeItems, type FreeListing } from "@/lib/free";
+import {
+  SAMPLE_FREE_ITEMS,
+  SHOW_FREE_SAMPLES,
+  useFreeItems,
+  type FreeListing,
+  type SampleFreeItem,
+} from "@/lib/free";
 import { fonts } from "@/lib/kinds";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
@@ -14,59 +20,45 @@ import { useThemeColors } from "@/lib/theme";
 const WIDE = 200;
 const TALL = 150;
 
-/**
- * Sample pictures for trying out the home page's Free row. They live only in the app, never in
- * the database, and open nothing. Set SHOW_SAMPLES to false (or delete this block and
- * assets/free-samples) once real items fill the row.
- */
-const SHOW_SAMPLES = true;
-const SAMPLES = [
-  { id: "sample-coat", label: "winter coat", source: require("../assets/free-samples/coat.jpg") },
-  {
-    id: "sample-chair",
-    label: "wooden chair",
-    source: require("../assets/free-samples/chair.jpg"),
-  },
-  { id: "sample-food", label: "box of food", source: require("../assets/free-samples/food.jpg") },
-  { id: "sample-bike", label: "child's bike", source: require("../assets/free-samples/bike.jpg") },
-  {
-    id: "sample-books",
-    label: "books and games",
-    source: require("../assets/free-samples/books.jpg"),
-  },
-  { id: "sample-lamp", label: "table lamp", source: require("../assets/free-samples/lamp.jpg") },
-] as const;
-type Sample = (typeof SAMPLES)[number];
-
-function SampleCard({ sample }: { sample: Sample }) {
+function SampleCard({ sample }: { sample: SampleFreeItem }) {
   const colors = useThemeColors();
   return (
-    <Image
-      source={sample.source}
-      contentFit="cover"
-      transition={150}
-      accessibilityLabel={`Sample picture: ${sample.label}`}
-      style={{ width: "100%", height: TALL, borderRadius: 14, backgroundColor: colors.muted }}
-    />
+    <Pressable
+      onPress={() => router.push({ pathname: "/free-item/[id]", params: { id: sample.id } })}
+      accessibilityRole="button"
+      accessibilityLabel={`Sample free item: ${sample.title}`}
+      className="min-h-[44px] active:opacity-80"
+    >
+      <Image
+        source={sample.source}
+        contentFit="cover"
+        transition={150}
+        accessibilityLabel=""
+        style={{ width: "100%", height: TALL, borderRadius: 14, backgroundColor: colors.muted }}
+      />
+    </Pressable>
   );
 }
 
 /** A free item's picture, or a plain gift tile when it has none; the size is fixed so nothing jumps. */
 export function FreePhoto({
-  url,
+  url = null,
+  source,
   label,
   height,
   rounded = 14,
 }: {
-  url: string | null;
+  url?: string | null;
+  source?: number;
   label: string;
   height: number;
   rounded?: number;
 }) {
   const colors = useThemeColors();
-  return url ? (
+  const imageSource = source ?? (url ? { uri: url } : null);
+  return imageSource ? (
     <Image
-      source={{ uri: url }}
+      source={imageSource}
       contentFit="cover"
       transition={150}
       accessibilityLabel={label}
@@ -150,9 +142,9 @@ export function FreeShelf({ zip = "" }: { zip?: string }) {
       >
         Free
       </Text>
-      {SHOW_SAMPLES && !zip ? (
-        <Shelf<FreeListing | Sample>
-          data={[...(free.items ?? []), ...SAMPLES]}
+      {SHOW_FREE_SAMPLES && !zip ? (
+        <Shelf<FreeListing | SampleFreeItem>
+          data={[...(free.items ?? []), ...SAMPLE_FREE_ITEMS]}
           keyExtractor={(item) => item.id}
           itemWidth={WIDE}
           accessibilityLabel="Free items"

@@ -8,7 +8,7 @@ import { FreePhoto } from "@/components/FreeShelf";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
 import { closeFreeItem } from "@/lib/api.gen";
-import { dropFree, useFreeItems } from "@/lib/free";
+import { dropFree, sampleFreeItem, useFreeItems } from "@/lib/free";
 import { fonts } from "@/lib/kinds";
 import { readable } from "@/lib/layout";
 import { useThemeColors } from "@/lib/theme";
@@ -19,13 +19,14 @@ export default function FreeItemScreen() {
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
   const toast = useToast();
+  const sample = sampleFreeItem(id);
   const free = useFreeItems("", id);
   const item = free.items?.find((entry) => entry.id === id);
 
   // Once it is taken, reported or its giver is blocked, there is nothing left to show here.
   const shown = useRef(false);
   if (item) shown.current = true;
-  const gone = free.status === "ready" && !item;
+  const gone = !sample && free.status === "ready" && !item;
   useEffect(() => {
     if (gone && shown.current && router.canGoBack()) router.back();
   }, [gone]);
@@ -54,7 +55,54 @@ export default function FreeItemScreen() {
         gap: 16,
       }}
     >
-      {item ? (
+      {sample ? (
+        <>
+          <FreePhoto
+            source={sample.source}
+            label={`Photo of ${sample.title}`}
+            height={260}
+          />
+          <Text
+            accessibilityRole="header"
+            style={{
+              fontFamily: fonts.display,
+              fontSize: 30,
+              lineHeight: 37,
+              color: colors.foreground,
+            }}
+          >
+            {sample.title}
+          </Text>
+          <Text style={{ ...line, color: colors.mutedForeground }}>
+            Sample free item — fictional details for testing.
+          </Text>
+          <Text style={{ ...line, fontSize: 18, lineHeight: 26, color: colors.foreground }}>
+            {sample.description}
+          </Text>
+          <View className="gap-inline">
+            <Text style={{ ...line, color: colors.mutedForeground }}>
+              {`Offered by ${sample.giver} · ${sample.place}`}
+            </Text>
+            <Text style={{ ...line, color: colors.mutedForeground }}>
+              Free — nobody should ask you for money.
+            </Text>
+          </View>
+          <View className="flex-row flex-wrap gap-x-group">
+            <TextLink
+              label="Report this item"
+              onPress={() =>
+                toast.show({ message: "This is a sample item. Reporting works on real items." })
+              }
+            />
+            <TextLink
+              label="Block this member"
+              onPress={() =>
+                toast.show({ message: "This is a sample item. Blocking works on real items." })
+              }
+            />
+          </View>
+        </>
+      ) : item ? (
         <>
           <FreePhoto
             url={item.photoUrl}
