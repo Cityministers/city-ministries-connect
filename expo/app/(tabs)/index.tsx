@@ -3,9 +3,9 @@ import { FlatList, Platform, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useTabBarClearance } from "@/components/floating-tab-bar";
-import { TextLink } from "@/components/Form";
 import { KindBadge } from "@/components/KindBadge";
 import { KindIcon } from "@/components/KindIcon";
+import { Button } from "@/components/ui/Button";
 import { Shelf } from "@/components/ui/Shelf";
 import { WayBadge } from "@/components/WayBadge";
 import { useFeed } from "@/lib/feed";
@@ -275,7 +275,9 @@ export default function HomeScreen() {
       ListFooterComponent={
         signedIn || meLoading ? undefined : (
           <View className="mt-group px-margin">
-            <TextLink label="Sign in or create account" onPress={() => router.push("/sign-in")} />
+            <Button className="min-h-[56px]" onPress={() => router.push("/sign-up")}>
+              Start Your Ministry
+            </Button>
           </View>
         )
       }
