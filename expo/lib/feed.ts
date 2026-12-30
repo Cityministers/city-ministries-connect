@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import {
   listChurches,
   listMinistries,
   listNeeds,
   listPrayers,
+  type ListChurchesInput,
   type ListChurchesOutput,
 } from "@/lib/api.gen";
 import type { Kind, Post } from "@/lib/kinds";
@@ -15,16 +16,38 @@ type Loaded = { posts: Post[]; churches: Church[] };
 // The last answer per kind, so a detail screen opens at once and a tab is never blank on return.
 const cache: Partial<Record<Kind, Loaded>> = {};
 
-async function load(kind: Kind): Promise<Loaded> {
-  if (kind === "churches") return { posts: [], churches: (await listChurches()).churches };
+/** What a search looks in: everything, or only the postal code, the city, the name or the church. */
+export type SearchBy = NonNullable<ListChurchesInput["by"]>;
+export type Search = { q: string; by: SearchBy };
+
+async function load(kind: Kind, search: Search | undefined): Promise<Loaded> {
+  const input = search ?? {};
+  if (kind === "churches") return { posts: [], churches: (await listChurches(input)).churches };
   const answer =
-    kind === "ministries" ? await listMinistries() : kind === "needs" ? await listNeeds() : await listPrayers();
+    kind === "ministries"
+      ? await listMinistries()
+      : kind === "needs"
+        ? await listNeeds(input)
+        : await listPrayers(input);
   return { posts: answer.posts, churches: [] };
 }
 
-export type FeedState = { status: "loading" | "ready" | "failed"; data: Loaded | undefined; refreshing: boolean };
+export type FeedState = {
+  status: "loading" | "ready" | "failed";
+  data: Loaded | undefined;
+  refreshing: boolean;
+};
 
-export function useFeed(kind: Kind) {
+function count(data: Loaded | undefined): number {
+  return data ? data.posts.length + data.churches.length : 0;
+}
+
+/** One kind of thing, newest first. With `search`, only what matches it; the search runs on the server. */
+export function useFeed(kind: Kind, search?: Search) {
+  const q = search?.q ?? "";
+  const by = search?.by ?? "any";
+  // Only the newest request may fill the list: an older, slower answer must not replace a newer search.
+  const latest = useRef(0);
   const [state, setState] = useState<FeedState>(() => ({
     status: cache[kind] ? "ready" : "loading",
     data: cache[kind],
@@ -33,16 +56,27 @@ export function useFeed(kind: Kind) {
 
   const run = useCallback(
     async (pulled: boolean) => {
-      setState((s) => ({ ...s, status: s.data ? "ready" : "loading", refreshing: pulled }));
+      const ticket = ++latest.current;
+      setState((s) => {
+        // Clearing a search shows the whole list at once; a new search keeps the rows on screen until its answer.
+        const data = q ? s.data : (cache[kind] ?? s.data);
+        return { status: count(data) > 0 ? "ready" : "loading", data, refreshing: pulled };
+      });
       try {
-        const data = await load(kind);
-        cache[kind] = data;
+        const data = await load(kind, q ? { q, by } : undefined);
+        if (ticket !== latest.current) return;
+        if (!q) cache[kind] = data;
         setState({ status: "ready", data, refreshing: false });
       } catch {
-        setState((s) => ({ status: s.data ? "ready" : "failed", data: s.data, refreshing: false }));
+        if (ticket !== latest.current) return;
+        setState((s) => ({
+          status: count(s.data) > 0 ? "ready" : "failed",
+          data: s.data,
+          refreshing: false,
+        }));
       }
     },
-    [kind],
+    [kind, q, by],
   );
 
   useEffect(() => {

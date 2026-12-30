@@ -26,6 +26,10 @@ export function getHome(): Promise<GetHomeOutput> {
   return api.get<GetHomeOutput>(`/api/public/app-home`);
 }
 
+export interface ListChurchesInput {
+  q?: string;
+  by?: "any" | "zip" | "city" | "name" | "church";
+}
 export interface ListChurchesOutput {
   churches: {
     id: string;
@@ -41,8 +45,8 @@ export interface ListChurchesOutput {
     lng: number | null;
   }[];
 }
-export function listChurches(): Promise<ListChurchesOutput> {
-  return api.get<ListChurchesOutput>(`/api/public/app-churches`);
+export function listChurches(input: ListChurchesInput = {}): Promise<ListChurchesOutput> {
+  return api.get<ListChurchesOutput>(`/api/public/app-churches` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
 export interface ListMinistriesOutput {
@@ -63,6 +67,10 @@ export function listMinistries(): Promise<ListMinistriesOutput> {
   return api.get<ListMinistriesOutput>(`/api/public/app-ministries`);
 }
 
+export interface ListNeedsInput {
+  q?: string;
+  by?: "any" | "zip" | "city" | "name" | "church";
+}
 export interface ListNeedsOutput {
   posts: {
     id: string;
@@ -77,10 +85,14 @@ export interface ListNeedsOutput {
     wayId: string | null;
   }[];
 }
-export function listNeeds(): Promise<ListNeedsOutput> {
-  return api.get<ListNeedsOutput>(`/api/public/app-needs`);
+export function listNeeds(input: ListNeedsInput = {}): Promise<ListNeedsOutput> {
+  return api.get<ListNeedsOutput>(`/api/public/app-needs` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface ListPrayersInput {
+  q?: string;
+  by?: "any" | "zip" | "city" | "name" | "church";
+}
 export interface ListPrayersOutput {
   posts: {
     id: string;
@@ -95,6 +107,6 @@ export interface ListPrayersOutput {
     wayId: string | null;
   }[];
 }
-export function listPrayers(): Promise<ListPrayersOutput> {
-  return api.get<ListPrayersOutput>(`/api/public/app-prayers`);
+export function listPrayers(input: ListPrayersInput = {}): Promise<ListPrayersOutput> {
+  return api.get<ListPrayersOutput>(`/api/public/app-prayers` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }

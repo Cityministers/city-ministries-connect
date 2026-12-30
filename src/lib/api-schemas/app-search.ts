@@ -1,0 +1,33 @@
+import { z } from "zod/v4";
+
+/** What a search on one of the phone app's lists looks in. */
+export const SearchBy = z.enum(["any", "zip", "city", "name", "church"]);
+export type SearchBy = z.infer<typeof SearchBy>;
+
+/** Optional on every list: no search text means the whole list, as before. */
+export const SearchInput = z.object({
+  q: z.string().max(80).optional(),
+  by: SearchBy.optional(),
+});
+
+/** The typed words with wildcard and quoting characters removed, so they are matched as plain text. */
+export function searchTerm(q: string | undefined): string {
+  return (q ?? "").replace(/["\\%_*]/g, " ").replace(/\s+/g, " ").trim();
+}
+
+/**
+ * The filter for one list. A postal code matches from its start (972 finds 97201), everything else anywhere.
+ * `names` are the title columns, `text` the longer wording searched only by "any".
+ */
+export function searchClause(
+  term: string,
+  by: SearchBy,
+  columns: { names: string[]; text: string[] },
+): string {
+  const contains = (column: string) => `${column}.ilike."%${term}%"`;
+  const zip = `zip.ilike."${term}%"`;
+  if (by === "zip") return zip;
+  if (by === "city") return contains("city");
+  if (by === "name") return columns.names.map(contains).join(",");
+  return [...columns.names, ...columns.text, "city"].map(contains).concat(zip).join(",");
+}
