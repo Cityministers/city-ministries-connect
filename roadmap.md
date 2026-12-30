@@ -24,6 +24,7 @@
 - [ ] Spiritual Rant: product/UX/safety/technical plan discussion (planning only, no build)
 
 ## iPhone app (approved plan Dec 29 2026)
+- [x] Match all 30 ministry icons to the website and enlarge ministry rows and text for older readers.
 - [x] Website: free map in place of Google Maps on all three maps, no zoom buttons
 - [x] Website: hide Spiritual Rant (menu, homepage, page redirects home)
 - [x] Website: privacy policy page linked from footer and sign-up

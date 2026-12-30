@@ -20,7 +20,7 @@ function WaysSkeleton() {
     <View className="gap-item px-margin" accessibilityLabel="Loading">
       {[0, 1, 2, 3].map((i) => (
         <View key={i} className="flex-row items-center gap-item py-stack">
-          <View className="h-[56px] w-[56px] rounded-control bg-muted" />
+          <View className="h-[72px] w-[72px] rounded-control bg-muted" />
           <View className="flex-1 gap-stack">
             <View className="h-[16px] w-1/2 rounded-control bg-muted" />
             <View className="h-[12px] w-5/6 rounded-control bg-muted" />
@@ -39,20 +39,18 @@ function MinistryCard({ post }: { post: Post }) {
       onPress={() => router.push({ pathname: "/post/[kind]/[id]", params: { kind: "ministries", id: post.id } })}
       accessibilityRole="button"
       accessibilityLabel={`${post.title}. ${post.place}`}
-      className="min-h-[132px] justify-between gap-item rounded-card bg-card p-inset active:bg-secondary"
+      className="min-h-[164px] justify-between gap-item rounded-card bg-card p-inset active:bg-secondary"
     >
-      <KindBadge kind="ministries" size={36} />
+      <KindBadge kind="ministries" size={48} />
       <View className="gap-inline">
         <Text
-          numberOfLines={2}
-          style={{ fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 22, color: colors.foreground }}
+          style={{ fontFamily: fonts.bodyBold, fontSize: 22, lineHeight: 28, color: colors.foreground }}
         >
           {post.title}
         </Text>
         {post.place ? (
           <Text
-            numberOfLines={1}
-            style={{ fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: kinds.ministries.tone }}
+            style={{ fontFamily: fonts.body, fontSize: 17, lineHeight: 22, color: kinds.ministries.tone }}
           >
             {post.place}
           </Text>
@@ -88,11 +86,10 @@ export default function HomeScreen() {
         <Pressable
           onPress={() => router.navigate("/map")}
           accessibilityRole="button"
-          className="min-h-[52px] flex-1 items-center justify-center rounded-control bg-primary px-item active:opacity-80"
+          className="min-h-[64px] flex-1 items-center justify-center rounded-control bg-primary px-item py-item active:opacity-80"
         >
           <Text
-            numberOfLines={1}
-            style={{ fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 20, color: colors.primaryForeground }}
+            style={{ fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 22, color: colors.primaryForeground }}
           >
             View Ministry Map
           </Text>
@@ -100,7 +97,7 @@ export default function HomeScreen() {
         <Pressable
           onPress={() => router.navigate("/needs")}
           accessibilityRole="button"
-          className="min-h-[52px] flex-1 items-center justify-center rounded-control px-item active:opacity-80"
+          className="min-h-[64px] flex-1 items-center justify-center rounded-control px-item py-item active:opacity-80"
           style={{
             backgroundColor: `${kinds.ministries.tone}26`,
             borderWidth: 1,
@@ -108,8 +105,7 @@ export default function HomeScreen() {
           }}
         >
           <Text
-            numberOfLines={1}
-            style={{ fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 20, color: colors.foreground }}
+            style={{ fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 22, color: colors.foreground }}
           >
             View Needs
           </Text>
@@ -127,7 +123,7 @@ export default function HomeScreen() {
           <Shelf
             data={newest}
             keyExtractor={(post) => post.id}
-            itemWidth={236}
+            itemWidth={280}
             accessibilityLabel="Newest ministries"
             renderItem={(post) => <MinistryCard post={post} />}
           />
@@ -174,22 +170,22 @@ export default function HomeScreen() {
         paddingBottom: Platform.OS === "web" ? clearance : 16,
       }}
       ItemSeparatorComponent={() => (
-        <View className="h-hairline bg-border" style={{ marginLeft: 20 + 56 + 12, marginRight: 20 }} />
+        <View className="h-hairline bg-border" style={{ marginLeft: 20 + 72 + 12, marginRight: 20 }} />
       )}
       renderItem={({ item }) => (
         <Pressable
           onPress={() => router.push({ pathname: "/way/[id]", params: { id: item.id } })}
           accessibilityRole="button"
           accessibilityLabel={`${item.label}. ${item.tagline}`}
-          className="min-h-[76px] flex-row items-center gap-item px-margin py-item active:bg-secondary"
+          className="min-h-[96px] flex-row items-center gap-item px-margin py-item active:bg-secondary"
         >
           <WayBadge id={item.id} tone={item.tone} />
           <View className="flex-1 gap-inline">
-            <Text style={{ fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 22, color: colors.foreground }}>
+            <Text style={{ fontFamily: fonts.bodyBold, fontSize: 22, lineHeight: 28, color: colors.foreground }}>
               {item.label}
             </Text>
             {item.tagline ? (
-              <Text style={{ fontFamily: fonts.body, fontSize: 15, lineHeight: 20, color: colors.mutedForeground }}>
+              <Text style={{ fontFamily: fonts.body, fontSize: 17, lineHeight: 22, color: colors.mutedForeground }}>
                 {item.tagline}
               </Text>
             ) : null}

@@ -1,11 +1,11 @@
-import { SymbolView } from "expo-symbols";
 import { View } from "react-native";
 
-import { wayGlyph, wayTone } from "@/lib/ways";
+import { wayIcon, wayTone } from "@/lib/ways";
 
 /** A way to minister as the website draws it: a square of stained glass with its glyph in the same tone. */
-export function WayBadge({ id, tone, size = 56 }: { id: string; tone: string; size?: number }) {
+export function WayBadge({ id, tone, size = 72 }: { id: string; tone: string; size?: number }) {
   const color = wayTone(tone);
+  const Icon = wayIcon(id);
   return (
     <View
       style={{
@@ -19,7 +19,7 @@ export function WayBadge({ id, tone, size = 56 }: { id: string; tone: string; si
         justifyContent: "center",
       }}
     >
-      <SymbolView name={wayGlyph(id) as never} size={Math.round(size * 0.5)} tintColor={color} />
+      <Icon size={Math.round(size * 0.5)} color={color} strokeWidth={2} />
     </View>
   );
 }
