@@ -65,7 +65,7 @@ type SearchControls = {
   onBy: (by: SearchBy) => void;
 };
 
-/** The search field and what it looks in, above the screen's title. */
+/** The search field and what it looks in, under the screen's title and post button. */
 function SearchBar({ kind, search }: { kind: Kind; search: SearchControls }) {
   const colors = useThemeColors();
   const filters = filtersFor(kind);
@@ -154,7 +154,7 @@ function SearchBar({ kind, search }: { kind: Kind; search: SearchControls }) {
   );
 }
 
-/** One tab: a kind of thing, newest first, straight on the ground, with a search above its title. */
+/** One tab: a kind of thing, newest first, straight on the ground, with a search under its title. */
 export function Feed({ kind }: { kind: Kind }) {
   const [text, setText] = useState("");
   const [by, setBy] = useState<SearchBy>("any");
@@ -187,7 +187,7 @@ export function Feed({ kind }: { kind: Kind }) {
 
 /**
  * The rows of one kind. `bare` drops the screen title and top room, for a list that sits under something else.
- * `search` puts the search field above the title; `searched` is the text the rows on screen answer.
+ * `search` puts the search field under the title; `searched` is the text the rows on screen answer.
  */
 export function FeedList({
   kind,
@@ -226,7 +226,6 @@ export function FeedList({
 
   const header = (
     <View>
-      {search ? <SearchBar kind={kind} search={search} /> : null}
       <View className="flex-row items-center justify-between gap-item px-margin pb-inset">
         <Text
           className="flex-1"
@@ -269,6 +268,7 @@ export function FeedList({
           </Pressable>
         ) : null}
       </View>
+      {search ? <SearchBar kind={kind} search={search} /> : null}
     </View>
   );
 
