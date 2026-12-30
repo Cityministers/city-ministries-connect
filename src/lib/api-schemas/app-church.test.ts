@@ -1,6 +1,6 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { mediaPaths, membershipOf, NewFreeItem, ownPhoto, photoType, sectionVisible } from "./app-church";
+import { freeStartsAs, mediaPaths, membershipOf, NewFreeItem, ownPhoto, photoType, sectionVisible } from "./app-church";
 
 describe("who sees a church's Ministry Board and Free section", () => {
   test("a public section is seen by everyone, signed in or not", () => {
@@ -66,5 +66,17 @@ describe("photos on free items", () => {
   test("any member can offer an item without a church", () => {
     assert.equal(NewFreeItem.safeParse({ title: "Winter coats" }).success, true);
     assert.equal(NewFreeItem.safeParse({ title: "W" }).success, false);
+  });
+});
+
+describe("giving something away on a church's Free board", () => {
+  test("an item on the community board is listed at once", () => {
+    assert.equal(freeStartsAs(null, "giver-1"), "active");
+  });
+  test("an item offered on a church's board waits for that church's approval", () => {
+    assert.equal(freeStartsAs("church-owner", "giver-1"), "pending");
+  });
+  test("the church's own item needs nobody's approval", () => {
+    assert.equal(freeStartsAs("church-owner", "church-owner"), "active");
   });
 });

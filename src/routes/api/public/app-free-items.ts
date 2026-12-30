@@ -2,16 +2,16 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
 import { exceptOwners } from "@/lib/api-schemas/app-blocks";
-import { FreeListing, NewFreeItem } from "@/lib/api-schemas/app-church";
+import { FreeDecision, FreeListing, freeStartsAs, NewFreeItem } from "@/lib/api-schemas/app-church";
 import { placeLabel } from "@/lib/api-schemas/app-feed";
-import { apiDelete, apiError, apiGet, apiHandlers, apiPost } from "@/lib/api-route";
+import { apiDelete, apiError, apiGet, apiHandlers, apiPatch, apiPost } from "@/lib/api-route";
 
 export const Route = createFileRoute("/api/public/app-free-items")({
   server: {
     handlers: apiHandlers(
       apiGet({
         name: "listFreeItems",
-        summary: "The newest things being given away: members' own items and those in churches' open Free sections.",
+        summary: "The community free board: the newest things members are giving away to everyone.",
         public: true,
         output: z.object({ items: z.array(FreeListing) }),
         handler: async ({ supabase, userId }) => {
@@ -19,6 +19,8 @@ export const Route = createFileRoute("/api/public/app-free-items")({
           let query = supabase
             .from("church_free_items")
             .select("id, owner_id, church_id, title, description, photo_path, city, zip")
+            // A church's own board is on its page, not here.
+            .is("church_id", null)
             .eq("status", "active");
           const { blockedBy } = await import("@/lib/blocks.server");
           const hidden = exceptOwners(await blockedBy(supabase, userId));
@@ -63,20 +65,32 @@ export const Route = createFileRoute("/api/public/app-free-items")({
       }),
       apiPost({
         name: "offerFreeItem",
-        summary: "A member offers something at no cost: on their own, or in the Free section of a church they belong to.",
+        summary:
+          "A member offers something at no cost: on the community board at once, or on a church's board, where it waits for that church's approval.",
         input: NewFreeItem,
-        output: z.object({ id: z.uuid() }),
+        output: z.object({ id: z.uuid(), pending: z.boolean() }),
         handler: async ({ input, supabase, userId, getUser }) => {
+          // The same rule as posting a need: only a confirmed email may post.
+          const user = await getUser();
+          if (!user?.emailVerified) throw apiError(403, "Confirm your email before posting a free item.");
           let city = "";
           let zip = "";
-          if (!input.churchId) {
-            // The same rule as posting a need: only a confirmed email may post to everyone.
-            const user = await getUser();
-            if (!user?.emailVerified) throw apiError(403, "Confirm your email before posting a free item.");
+          let church: { owner_id: string; name: string } | null = null;
+          if (input.churchId) {
+            const { data } = await supabase
+              .from("churches")
+              .select("owner_id, name")
+              .eq("id", input.churchId)
+              .eq("status", "active")
+              .maybeSingle();
+            if (!data) throw apiError(404, "This church is no longer listed.");
+            church = data;
+          } else {
             const { data: me } = await supabase.from("profiles").select("city, zip").eq("id", userId).maybeSingle();
             city = (me?.city ?? "").slice(0, 80);
             zip = (me?.zip ?? "").slice(0, 20);
           }
+          const status = freeStartsAs(church?.owner_id ?? null, userId);
           const { storeFreePhoto, removeFreePhoto } = await import("@/lib/free-items.server");
           let photoPath: string | null = null;
           if (input.photo) {
@@ -93,20 +107,94 @@ export const Route = createFileRoute("/api/public/app-free-items")({
               photo_path: photoPath,
               city,
               zip,
+              status,
             })
             .select("id")
             .single();
           if (error && photoPath) await removeFreePhoto(photoPath);
-          // The database lets only the church and its accepted members add to a church's Free section.
+          // The database keeps a members-only board closed to everyone else.
           if (error?.code === "42501") throw apiError(403, "Only members of this church can offer something here.");
           if (error?.code === "23503") throw apiError(404, "This church is no longer listed.");
           if (error) throw error;
-          return { id: data.id };
+          if (church && status === "pending") {
+            const { notifyUser } = await import("@/lib/social.server");
+            await notifyUser({
+              userId: church.owner_id,
+              actorId: userId,
+              kind: "church_post",
+              title: "Someone wants to give something away",
+              body: `"${input.title}" is waiting for your approval on ${church.name}'s Free board.`,
+              link: `/church/${input.churchId}`,
+            });
+          }
+          return { id: data.id, pending: status === "pending" };
+        },
+      }),
+      apiPatch({
+        name: "decideFreeItem",
+        summary: "The church approves or declines an item waiting for its Free board.",
+        input: FreeDecision,
+        output: z.object({ ok: z.boolean() }),
+        handler: async ({ input, supabase, userId }) => {
+          const { data: item } = await supabase
+            .from("church_free_items")
+            .select("id, owner_id, church_id, title, photo_path")
+            .eq("id", input.id)
+            .eq("status", "pending")
+            .maybeSingle();
+          if (!item?.church_id) throw apiError(404, "This item is no longer waiting.");
+          const { data: church } = await supabase
+            .from("churches")
+            .select("owner_id, name")
+            .eq("id", item.church_id)
+            .maybeSingle();
+          if (!church || church.owner_id !== userId) throw apiError(403, "Only the church can decide this.");
+
+          // Members can only ever set an item to taken, so the approval itself is privileged: it runs after
+          // the church check above and touches this one item only while it is still waiting.
+          const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+          const changed =
+            input.decision === "approve"
+              ? await supabaseAdmin
+                  .from("church_free_items")
+                  .update({ status: "active", updated_at: new Date().toISOString() })
+                  .eq("id", item.id)
+                  .eq("church_id", item.church_id)
+                  .eq("status", "pending")
+                  .select("id")
+              : await supabase.from("church_free_items").delete().eq("id", item.id).eq("status", "pending").select("id");
+          if (changed.error) throw changed.error;
+          if (changed.data.length === 0) throw apiError(404, "This item is no longer waiting.");
+
+          if (input.decision === "decline") {
+            const { ownPhoto } = await import("@/lib/api-schemas/app-church");
+            const path = ownPhoto(item.photo_path, item.owner_id);
+            if (path) {
+              const { removeFreePhoto } = await import("@/lib/free-items.server");
+              await removeFreePhoto(path);
+            }
+          }
+          const { notifyUser } = await import("@/lib/social.server");
+          await notifyUser({
+            userId: item.owner_id,
+            actorId: userId,
+            kind: "church_post",
+            title:
+              input.decision === "approve"
+                ? `${church.name} approved your free item`
+                : `${church.name} did not list your free item`,
+            body:
+              input.decision === "approve"
+                ? `"${item.title}" is now on the church's Free board.`
+                : `"${item.title}" was not added to the church's Free board. You can still post it on the community board.`,
+            link: `/church/${item.church_id}`,
+          });
+          return { ok: true };
         },
       }),
       apiDelete({
         name: "closeFreeItem",
-        summary: "Takes an item off the Free section: its giver marks it as taken, or the church removes it.",
+        summary: "Takes an item off a board: its giver marks it as taken or withdraws it while it waits, or the church removes it.",
         input: z.object({ id: z.uuid() }),
         output: z.object({ ok: z.boolean() }),
         handler: async ({ input, supabase }) => {
@@ -115,7 +203,7 @@ export const Route = createFileRoute("/api/public/app-free-items")({
             .from("church_free_items")
             .update({ status: "taken", updated_at: new Date().toISOString() })
             .eq("id", input.id)
-            .eq("status", "active")
+            .in("status", ["active", "pending"])
             .select("id");
           if (error) throw error;
           if (data.length === 0) throw apiError(404, "This item is no longer listed.");

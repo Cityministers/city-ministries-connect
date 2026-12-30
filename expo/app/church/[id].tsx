@@ -10,6 +10,7 @@ import { KindBadge } from "@/components/KindBadge";
 import { useToast } from "@/components/ui/Toast";
 import {
   closeFreeItem,
+  decideFreeItem,
   leaveChurch,
   requestToJoinChurch,
   updateChurchSections,
@@ -248,10 +249,15 @@ function FreeRow({
   item,
   owner,
   onClose,
+  onDecide,
+  waiting = false,
 }: {
   item: FreeItem;
   owner: boolean;
   onClose: (item: FreeItem) => void;
+  /** Given for an item that waits for the church's approval, when the caller is the church. */
+  onDecide?: (item: FreeItem, decision: "approve" | "decline") => void;
+  waiting?: boolean;
 }) {
   const colors = useThemeColors();
   return (
@@ -286,8 +292,22 @@ function FreeRow({
       >
         {item.mine ? "Offered by you" : item.giver ? `Offered by ${item.giver}` : "Offered here"}
       </Text>
+      {waiting && !onDecide ? (
+        <Text
+          style={{ fontFamily: fonts.body, fontSize: 15, lineHeight: 20, color: colors.primary }}
+        >
+          Waiting for the church's approval
+        </Text>
+      ) : null}
       <View className="flex-row flex-wrap gap-x-group">
-        {item.mine ? (
+        {waiting && onDecide ? (
+          <>
+            <TextLink label="Approve" onPress={() => onDecide(item, "approve")} />
+            <TextLink label="Decline" onPress={() => onDecide(item, "decline")} />
+          </>
+        ) : waiting ? (
+          <TextLink label="Withdraw" onPress={() => onClose(item)} />
+        ) : item.mine ? (
           <TextLink label="Mark as taken" onPress={() => onClose(item)} />
         ) : (
           <>
@@ -356,11 +376,39 @@ export default function ChurchScreen() {
   function close(item: FreeItem) {
     const without = (p: ChurchProfile) => ({
       ...p,
-      free: { ...p.free, items: p.free.items.filter((i) => i.id !== item.id) },
+      free: {
+        ...p.free,
+        items: p.free.items.filter((i) => i.id !== item.id),
+        waiting: p.free.waiting.filter((i) => i.id !== item.id),
+      },
     });
+    const waited = free.waiting.some((i) => i.id === item.id);
     patchChurch(church.id, uid, without);
     closeFreeItem({ id: item.id })
-      .then(() => toast.show({ message: item.mine ? "Marked as taken" : "Item removed" }))
+      .then(() =>
+        toast.show({
+          message: waited ? "Item withdrawn" : item.mine ? "Marked as taken" : "Item removed",
+        }),
+      )
+      .catch(() => {
+        toast.show({ message: "That didn't go through. Try again." });
+        void reload();
+      });
+  }
+
+  function decide(item: FreeItem, decision: "approve" | "decline") {
+    patchChurch(church.id, uid, (p) => ({
+      ...p,
+      free: {
+        ...p.free,
+        items: decision === "approve" ? [item, ...p.free.items] : p.free.items,
+        waiting: p.free.waiting.filter((i) => i.id !== item.id),
+      },
+    }));
+    decideFreeItem({ id: item.id, decision })
+      .then(() =>
+        toast.show({ message: decision === "approve" ? "Item approved" : "Item declined" }),
+      )
       .catch(() => {
         toast.show({ message: "That didn't go through. Try again." });
         void reload();
@@ -550,12 +598,40 @@ export default function ChurchScreen() {
                 Things given away at no cost, like clothes, furniture or food, will appear here.
               </Note>
             ) : null}
+            {free.waiting.length > 0 ? (
+              <View className="gap-item">
+                <Text
+                  accessibilityRole="header"
+                  style={{
+                    fontFamily: fonts.bodyBold,
+                    fontSize: 18,
+                    lineHeight: 24,
+                    color: colors.foreground,
+                  }}
+                >
+                  Waiting for approval
+                </Text>
+                {free.waiting.map((item) => (
+                  <FreeRow
+                    key={item.id}
+                    item={item}
+                    owner={owner}
+                    onClose={close}
+                    onDecide={free.canApprove ? decide : undefined}
+                    waiting
+                  />
+                ))}
+              </View>
+            ) : null}
             {free.canAdd ? (
               <Action
                 label="Offer something free"
                 kind="quiet"
                 onPress={() => router.push(`/free/${church.id}`)}
               />
+            ) : null}
+            {free.canAdd && !free.canApprove ? (
+              <Note>The church approves each item before it appears here.</Note>
             ) : null}
           </View>
         );

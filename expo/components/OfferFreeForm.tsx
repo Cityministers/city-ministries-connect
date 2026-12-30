@@ -51,21 +51,23 @@ export function OfferFreeForm({ churchId }: { churchId?: string }) {
     setBusy(true);
     setError("");
     try {
-      await offerFreeItem({
+      const made = await offerFreeItem({
         ...(churchId ? { churchId } : {}),
         title: title.trim(),
         description: description.trim(),
         ...(photo ? { photo: photo.base64 } : {}),
       });
-      toast.show({ message: "Your item is listed" });
+      toast.show({
+        message: made.pending ? "Sent to the church for approval" : "Your item is listed",
+      });
       router.back();
     } catch (failure) {
       const status = failure instanceof ApiError ? failure.status : 0;
       setError(
         status === 403
-          ? churchId
-            ? "Only members of this church can offer something here."
-            : "Confirm your email before posting a free item. Open the link we emailed you, then try again."
+          ? failure instanceof ApiError && /confirm/i.test(JSON.stringify(failure.body ?? ""))
+            ? "Confirm your email before posting a free item. Open the link we emailed you, then try again."
+            : "Only members of this church can offer something here."
           : status === 404
             ? "This church is no longer listed."
             : status === 400 || status === 413
@@ -80,6 +82,9 @@ export function OfferFreeForm({ churchId }: { churchId?: string }) {
     <FormScreen>
       <Heading>{churchId ? "Offer something free" : "Post a free item"}</Heading>
       <Note>For things you are giving away at no cost. Never ask for money here.</Note>
+      {churchId ? (
+        <Note>The church looks at each item before it appears on its Free board.</Note>
+      ) : null}
 
       <View className="gap-stack">
         <Text

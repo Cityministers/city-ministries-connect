@@ -79,3 +79,6 @@
 - [ ] Not checked: choosing a photo on an iPhone (needs a new build of the app; Quick view only so far)
 - [ ] App: take a photo with the camera for a free item (library only for now); choose one of your churches when posting from home
 - [ ] Website: free items do not appear anywhere on the website yet
+- [x] Community free board (home) shows only members' own items; a church's Free board lists an item only after the church approves it (giver can withdraw; church approves or declines; both get a notice)
+- [ ] Church moderators cannot approve free items yet (the church's owner only)
+- [ ] Not checked: free item approval on an iPhone

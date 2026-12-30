@@ -86,6 +86,17 @@ export const Route = createFileRoute("/api/public/app-church")({
             needQuery = needQuery.not("owner_id", "in", hidden);
             freeQuery = freeQuery.not("owner_id", "in", hidden);
           }
+          // Row-level security hands the church every waiting item and a giver only their own.
+          const { data: offered } = userId
+            ? await supabase
+                .from("church_free_items")
+                .select("id, owner_id, title, description, photo_path")
+                .eq("church_id", row.id)
+                .eq("status", "pending")
+                .order("created_at", { ascending: true })
+                .order("id", { ascending: true })
+                .limit(100)
+            : { data: [] };
           const [ministries, needs, free, waiting] = await Promise.all([
             ministryIds.length ? ministryQuery : Promise.resolve({ data: [], error: null }),
             needIds.length ? needQuery : Promise.resolve({ data: [], error: null }),
@@ -105,7 +116,11 @@ export const Route = createFileRoute("/api/public/app-church")({
           if (free.error) throw free.error;
 
           const ownerIds = [
-            ...new Set([...(ministries.data ?? []), ...(needs.data ?? []), ...(free.data ?? [])].map((p) => p.owner_id)),
+            ...new Set(
+              [...(ministries.data ?? []), ...(needs.data ?? []), ...(free.data ?? []), ...(offered ?? [])].map(
+                (p) => p.owner_id,
+              ),
+            ),
           ];
           const { data: profiles } = ownerIds.length
             ? await supabase.from("profiles").select("id, display_name").in("id", ownerIds)
@@ -113,7 +128,7 @@ export const Route = createFileRoute("/api/public/app-church")({
           const nameById = new Map((profiles ?? []).map((p) => [p.id, p.display_name]));
 
           const { signFreePhotos } = await import("@/lib/free-items.server");
-          const photoById = await signFreePhotos(free.data ?? []);
+          const photoById = await signFreePhotos([...(free.data ?? []), ...(offered ?? [])]);
           const media = mediaPaths(row.avatar_url, row.gallery);
           const { signChurchMedia } = await import("@/lib/church-profile.server");
           const urlByPath = await signChurchMedia(media.map((m) => m.path));
@@ -161,7 +176,16 @@ export const Route = createFileRoute("/api/public/app-church")({
             free: {
               open: row.free_public,
               visible: freeVisible,
-              canAdd: membership === "owner" || membership === "member",
+              canAdd: freeVisible,
+              canApprove: membership === "owner",
+              waiting: (offered ?? []).map((item) => ({
+                id: item.id,
+                title: item.title,
+                description: item.description,
+                giver: nameById.get(item.owner_id) ?? null,
+                mine: item.owner_id === userId,
+                photoUrl: photoById.get(item.id) ?? null,
+              })),
               items: (free.data ?? []).map((item) => ({
                 id: item.id,
                 title: item.title,

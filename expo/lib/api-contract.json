@@ -53,7 +53,7 @@
       "method": "DELETE",
       "path": "/api/public/app-free-items",
       "file": "src/routes/api/public/app-free-items.ts",
-      "summary": "Takes an item off the Free section: its giver marks it as taken, or the church removes it.",
+      "summary": "Takes an item off a board: its giver marks it as taken or withdraws it while it waits, or the church removes it.",
       "public": false,
       "input": {
         "$schema": "http://json-schema.org/draft-07/schema#",
@@ -339,6 +339,49 @@
         "required": [
           "id",
           "pending"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "decideFreeItem",
+      "method": "PATCH",
+      "path": "/api/public/app-free-items",
+      "file": "src/routes/api/public/app-free-items.ts",
+      "summary": "The church approves or declines an item waiting for its Free board.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "approve",
+              "decline"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "decision"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
         ],
         "additionalProperties": false
       }
@@ -747,13 +790,69 @@
                   ],
                   "additionalProperties": false
                 }
+              },
+              "canApprove": {
+                "type": "boolean"
+              },
+              "waiting": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "giver": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "mine": {
+                      "type": "boolean"
+                    },
+                    "photoUrl": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "title",
+                    "description",
+                    "giver",
+                    "mine",
+                    "photoUrl"
+                  ],
+                  "additionalProperties": false
+                }
               }
             },
             "required": [
               "open",
               "visible",
               "canAdd",
-              "items"
+              "items",
+              "canApprove",
+              "waiting"
             ],
             "additionalProperties": false
           },
@@ -1176,7 +1275,7 @@
       "method": "GET",
       "path": "/api/public/app-free-items",
       "file": "src/routes/api/public/app-free-items.ts",
-      "summary": "The newest things being given away: members' own items and those in churches' open Free sections.",
+      "summary": "The community free board: the newest things members are giving away to everyone.",
       "public": true,
       "input": null,
       "output": {
@@ -1886,7 +1985,7 @@
       "method": "POST",
       "path": "/api/public/app-free-items",
       "file": "src/routes/api/public/app-free-items.ts",
-      "summary": "A member offers something at no cost: on their own, or in the Free section of a church they belong to.",
+      "summary": "A member offers something at no cost: on the community board at once, or on a church's board, where it waits for that church's approval.",
       "public": false,
       "input": {
         "$schema": "http://json-schema.org/draft-07/schema#",
@@ -1924,10 +2023,14 @@
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "pending": {
+            "type": "boolean"
           }
         },
         "required": [
-          "id"
+          "id",
+          "pending"
         ],
         "additionalProperties": false
       }
@@ -2282,7 +2385,7 @@
     "src/lib/api-auth.server.ts": "sha256:c12e6943f3a7e396340aff50f630e1f78ec789352ce58ed69c778f0b11e953cc",
     "src/lib/api-route.ts": "sha256:fabfcda897ac0e5479e85ec6c8ea0939a3d89058eb8966cede6b41ce746247c0",
     "src/lib/api-schemas/app-blocks.ts": "sha256:a854c9901fdb22c2482a6bb751ea6c7b61cf28aec10b054ae139b3079529b063",
-    "src/lib/api-schemas/app-church.ts": "sha256:1e1ff229617f998f5bee692123d2c462680d199d40389c79b263b4bbf5223944",
+    "src/lib/api-schemas/app-church.ts": "sha256:9534f3d176ca68cdc46fc31875bbcf0b81a03601aa71f379abb64a980ad3c261",
     "src/lib/api-schemas/app-feed.ts": "sha256:fd96cf28c99de8e6ec7310fb4499f1b168dda7bf6c52b43d7e17e1f93c452d96",
     "src/lib/api-schemas/app-home.ts": "sha256:7de26cb2c3387f5095d6bd81b3bc9922076aa00f7e384457324b2caa5dae00a5",
     "src/lib/api-schemas/app-notifications.ts": "sha256:ef36b52da51042a0f0714abf2397a385cbe1c09ebffbbb8f2c26adeee3b72ed9",
@@ -2304,9 +2407,9 @@
     "src/routes/api/public/activity-alert.ts": "sha256:f970c4b3df1d7ed31d7ff4b9ba6c6deaf20ac564e8ae7d3fdf1b8d23a67e67ce",
     "src/routes/api/public/app-blocks.ts": "sha256:477340cc924e2a8f8717231552c5ab63b8c28261f96052b3675304e9b2c97db6",
     "src/routes/api/public/app-church-requests.ts": "sha256:ff1875f54195f953193e20b28c11ac71bb679a97cdb4bccadc73282b39bd0b85",
-    "src/routes/api/public/app-church.ts": "sha256:d66438c3885fac4b795e7295582dce406f43d32797070ca5cb78421558c2fc34",
+    "src/routes/api/public/app-church.ts": "sha256:13037e3923d954e41e8c56d215680b185fc722ddd1be87b906480777eaac007a",
     "src/routes/api/public/app-churches.ts": "sha256:a6d5238b4199fd13bec7d6840b5385d0e5f3294042c2fbe216572ed6f614334b",
-    "src/routes/api/public/app-free-items.ts": "sha256:31d0b0f41a593cbfa82e3a2e7614922f4abdad2ec3370748f90577ec9e8b93f1",
+    "src/routes/api/public/app-free-items.ts": "sha256:6774ea9a73690d6a6c342ea07813c6fce6b64ca548d15b7c37df31e9f385a1ea",
     "src/routes/api/public/app-home.ts": "sha256:020745d52e7c0857137dd2fd6d1d2b7ef2df45751281dd1734a4a0f3184c6e41",
     "src/routes/api/public/app-me.ts": "sha256:b8efc6aaeb361bbdcaebfc76df745457a501589804288fac52b70e4ae022db58",
     "src/routes/api/public/app-ministries.ts": "sha256:c5d78677a7989fe0feec90006bb116e5c8ec561998e2a812cf2f484a142f08cd",

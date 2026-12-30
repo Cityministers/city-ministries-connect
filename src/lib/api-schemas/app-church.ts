@@ -49,9 +49,13 @@ export const ChurchProfile = z.object({
   membership: z.enum(["none", "pending", "member", "owner"]),
   board: Section.extend({ posts: z.array(BoardPost) }),
   free: Section.extend({
-    /** The caller may offer an item: the church itself and members it accepted. */
+    /** The caller may offer an item here; anyone but the church itself waits for its approval. */
     canAdd: z.boolean(),
     items: z.array(FreeItem),
+    /** The caller is the church, which approves or declines what is offered on its board. */
+    canApprove: z.boolean(),
+    /** Items waiting for the church's approval: all of them for the church, a giver's own otherwise. */
+    waiting: z.array(FreeItem),
   }),
   /** People waiting for the church's answer; only counted for the church itself. */
   requests: z.number(),
@@ -141,3 +145,10 @@ export function photoType(bytes: Uint8Array): "image/jpeg" | "image/png" | "imag
 export function ownPhoto(path: string | null | undefined, ownerId: string): string | null {
   return path && path.startsWith(`${ownerId}/`) && !path.includes("..") ? path : null;
 }
+
+/** An item on a church's board waits for the church's approval; the church's own and community items list at once. */
+export function freeStartsAs(churchOwnerId: string | null, giverId: string): "active" | "pending" {
+  return churchOwnerId === null || churchOwnerId === giverId ? "active" : "pending";
+}
+
+export const FreeDecision = z.object({ id: z.uuid(), decision: z.enum(["approve", "decline"]) });

@@ -64,6 +64,20 @@
       "when": 1798623184423,
       "tag": "0008_free_items_for_any_member",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798623670822,
+      "tag": "0009_church_free_items_need_approval",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798623886807,
+      "tag": "0010_church_free_items_approve_guard",
+      "breakpoints": true
     }
   ]
 }

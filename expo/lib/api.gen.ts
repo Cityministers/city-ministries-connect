@@ -52,7 +52,7 @@ export interface CloseFreeItemInput {
 export interface CloseFreeItemOutput {
   ok: boolean;
 }
-/** Takes an item off the Free section: its giver marks it as taken, or the church removes it. */
+/** Takes an item off a board: its giver marks it as taken or withdraws it while it waits, or the church removes it. */
 export function closeFreeItem(input: CloseFreeItemInput): Promise<CloseFreeItemOutput> {
   return api.delete<CloseFreeItemOutput>(`/api/public/app-free-items` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
@@ -121,6 +121,18 @@ export interface CreatePrayerOutput {
 }
 export function createPrayer(input: CreatePrayerInput): Promise<CreatePrayerOutput> {
   return api.post<CreatePrayerOutput>(`/api/public/app-prayers`, input);
+}
+
+export interface DecideFreeItemInput {
+  id: string;
+  decision: "approve" | "decline";
+}
+export interface DecideFreeItemOutput {
+  ok: boolean;
+}
+/** The church approves or declines an item waiting for its Free board. */
+export function decideFreeItem(input: DecideFreeItemInput): Promise<DecideFreeItemOutput> {
+  return api.patch<DecideFreeItemOutput>(`/api/public/app-free-items`, input);
 }
 
 export interface DecideJoinRequestInput {
@@ -192,6 +204,15 @@ export interface GetChurchOutput {
     visible: boolean;
     canAdd: boolean;
     items: {
+      id: string;
+      title: string;
+      description: string;
+      giver: string | null;
+      mine: boolean;
+      photoUrl: string | null;
+    }[];
+    canApprove: boolean;
+    waiting: {
       id: string;
       title: string;
       description: string;
@@ -309,7 +330,7 @@ export interface ListFreeItemsOutput {
     } | null;
   }[];
 }
-/** The newest things being given away: members' own items and those in churches' open Free sections. */
+/** The community free board: the newest things members are giving away to everyone. */
 export function listFreeItems(): Promise<ListFreeItemsOutput> {
   return api.get<ListFreeItemsOutput>(`/api/public/app-free-items`);
 }
@@ -439,8 +460,9 @@ export interface OfferFreeItemInput {
 }
 export interface OfferFreeItemOutput {
   id: string;
+  pending: boolean;
 }
-/** A member offers something at no cost: on their own, or in the Free section of a church they belong to. */
+/** A member offers something at no cost: on the community board at once, or on a church's board, where it waits for that church's approval. */
 export function offerFreeItem(input: OfferFreeItemInput): Promise<OfferFreeItemOutput> {
   return api.post<OfferFreeItemOutput>(`/api/public/app-free-items`, input);
 }

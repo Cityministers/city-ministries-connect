@@ -1,0 +1,1 @@
+DROP POLICY "Churches approve items waiting for their Free board" ON public.church_free_items;
