@@ -9,6 +9,7 @@ import { KindIcon } from "@/components/KindIcon";
 import { MinisterShelf } from "@/components/MinisterShelf";
 import { Button } from "@/components/ui/Button";
 import { WayBadge } from "@/components/WayBadge";
+import { useDonate } from "@/lib/donate";
 import { useHome } from "@/lib/home";
 import { fonts, kinds, type Kind } from "@/lib/kinds";
 import { readable } from "@/lib/layout";
@@ -48,6 +49,7 @@ export default function HomeScreen() {
   const home = useHome();
   const { signedIn, loading: meLoading } = useMe();
   const notices = useNotices();
+  const donate = useDonate();
   const ways: Way[] = home.data?.ways ?? [];
 
   const header = (
@@ -193,13 +195,16 @@ export default function HomeScreen() {
       ListHeaderComponent={header}
       ListEmptyComponent={empty}
       ListFooterComponent={
-        signedIn || meLoading ? undefined : (
-          <View className="mt-group px-margin">
+        <View className="mt-group gap-item px-margin">
+          <Button variant="tinted" className="min-h-[56px]" onPress={donate}>
+            Donate
+          </Button>
+          {signedIn || meLoading ? null : (
             <Button className="min-h-[56px]" onPress={() => router.push("/sign-up")}>
               Start Your Ministry
             </Button>
-          </View>
-        )
+          )}
+        </View>
       }
       contentContainerStyle={{
         ...readable,
