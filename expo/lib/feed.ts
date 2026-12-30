@@ -8,6 +8,7 @@ import {
   type ListChurchesInput,
   type ListChurchesOutput,
 } from "@/lib/api.gen";
+import { supabase } from "@/integrations/supabase/client";
 import type { Kind, Post } from "@/lib/kinds";
 
 export type Church = ListChurchesOutput["churches"][number];
@@ -40,6 +41,17 @@ export function refreshFeed(kind: Kind): void {
   delete cache[kind];
   for (const watcher of watchers) watcher(kind);
 }
+
+// Lists differ per member (a blocked member's posts are left out), so a change of member reads them all again.
+let member: string | null | undefined;
+supabase.auth.onAuthStateChange((_event, session) => {
+  const next = session?.user.id ?? null;
+  const changed = member !== undefined && member !== next;
+  member = next;
+  // Later, never inside the callback: reading the session from within it can deadlock.
+  if (changed)
+    setTimeout(() => (["ministries", "needs", "prayers"] as const).forEach(refreshFeed), 0);
+});
 
 export type FeedState = {
   status: "loading" | "ready" | "failed";

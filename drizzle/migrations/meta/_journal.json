@@ -22,6 +22,20 @@
       "when": 1798612567096,
       "tag": "0002_site_content_admin_save_columns",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798619693391,
+      "tag": "0003_member_blocks",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798619766243,
+      "tag": "0004_member_blocks_policy_speed",
+      "breakpoints": true
     }
   ]
 }

@@ -215,6 +215,8 @@ export const startConversation = createServerFn({ method: "POST" })
       if (need?.status !== "active") throw new Error("This need has already been met.");
     }
     if (owner.ownerId === context.userId) throw new Error("This is your own post.");
+    const { blockedBetween } = await import("./blocks.server");
+    if (await blockedBetween(context.userId, owner.ownerId)) throw new Error("You can't message this member.");
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
@@ -282,6 +284,25 @@ export const sendMessage = createServerFn({ method: "POST" })
       .parse(data),
   )
   .handler(async ({ data, context }) => {
+    // No message passes between two members when either has blocked the other.
+    const { data: mine } = await context.supabase
+      .from("conversation_participants")
+      .select("conversation_id")
+      .eq("conversation_id", data.conversationId)
+      .eq("user_id", context.userId)
+      .maybeSingle();
+    if (!mine) throw new Error("That conversation is no longer available.");
+    const { supabaseAdmin: admin } = await import("@/integrations/supabase/client.server");
+    const { data: others } = await admin
+      .from("conversation_participants")
+      .select("user_id")
+      .eq("conversation_id", data.conversationId)
+      .neq("user_id", context.userId);
+    const { blockedBetween } = await import("./blocks.server");
+    for (const person of others ?? []) {
+      if (await blockedBetween(context.userId, person.user_id)) throw new Error("You can't message this member.");
+    }
+
     const { error } = await context.supabase.from("messages").insert({
       conversation_id: data.conversationId,
       sender_id: context.userId,

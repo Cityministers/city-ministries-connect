@@ -14,6 +14,7 @@ import { useHome } from "@/lib/home";
 import { fonts, kinds } from "@/lib/kinds";
 import { readable } from "@/lib/layout";
 import type { Me } from "@/lib/me";
+import { clearBlocked } from "@/lib/blocks";
 import { clearMyPosts, useMyPosts, type MyPost } from "@/lib/my-posts";
 import { signOut } from "@/lib/supabase-auth";
 import { useThemeColors } from "@/lib/theme";
@@ -129,6 +130,7 @@ function Account({ me }: { me: Me }) {
     router.replace("/");
     await signOut();
     clearMyPosts();
+    clearBlocked();
   }
 
   async function removeAccount() {
@@ -140,6 +142,7 @@ function Account({ me }: { me: Me }) {
       router.replace("/");
       await signOut();
       clearMyPosts();
+      clearBlocked();
       toast.show({ message: "Your account was deleted", duration: 6000 });
     } catch {
       setError("We couldn't delete your account. Check your connection and try again.");

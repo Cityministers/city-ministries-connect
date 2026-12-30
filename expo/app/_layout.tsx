@@ -238,6 +238,24 @@ export default function RootLayout() {
                           }}
                         />
                         <Stack.Screen
+                          name="block/[kind]/[id]"
+                          options={{
+                            headerShown: true,
+                            title: "",
+                            headerBackTitle: "Back",
+                            headerShadowVisible: false,
+                          }}
+                        />
+                        <Stack.Screen
+                          name="blocked"
+                          options={{
+                            headerShown: true,
+                            title: "",
+                            headerBackTitle: "Back",
+                            headerShadowVisible: false,
+                          }}
+                        />
+                        <Stack.Screen
                           name="report/[kind]/[id]"
                           options={{
                             headerShown: true,

@@ -3,6 +3,51 @@
   "unknownEnumValue": "__unknown__",
   "operations": [
     {
+      "name": "blockMember",
+      "method": "POST",
+      "path": "/api/public/app-blocks",
+      "file": "src/routes/api/public/app-blocks.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "ministry",
+              "need",
+              "prayer"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "kind",
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "createChurch",
       "method": "POST",
       "path": "/api/public/app-churches",
@@ -499,6 +544,51 @@
           "city",
           "zip",
           "onboarded"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "listBlockedMembers",
+      "method": "GET",
+      "path": "/api/public/app-blocks",
+      "file": "src/routes/api/public/app-blocks.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "members": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "blockedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "blockedAt"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "members"
         ],
         "additionalProperties": false
       }
@@ -1299,6 +1389,40 @@
       }
     },
     {
+      "name": "unblockMember",
+      "method": "DELETE",
+      "path": "/api/public/app-blocks",
+      "file": "src/routes/api/public/app-blocks.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "updateMe",
       "method": "PUT",
       "path": "/api/public/app-me",
@@ -1426,30 +1550,33 @@
     "src/lib/account.server.ts": "sha256:7ef556456ee48025a101cbeb06a20b78412dae8ca3adb04eb13836d77182e84b",
     "src/lib/api-auth.server.ts": "sha256:c12e6943f3a7e396340aff50f630e1f78ec789352ce58ed69c778f0b11e953cc",
     "src/lib/api-route.ts": "sha256:fabfcda897ac0e5479e85ec6c8ea0939a3d89058eb8966cede6b41ce746247c0",
+    "src/lib/api-schemas/app-blocks.ts": "sha256:6c8a00e9fc82991b217c614b873db47386890392bdff4a0976f9548bfdc719d3",
     "src/lib/api-schemas/app-feed.ts": "sha256:fd96cf28c99de8e6ec7310fb4499f1b168dda7bf6c52b43d7e17e1f93c452d96",
     "src/lib/api-schemas/app-home.ts": "sha256:7de26cb2c3387f5095d6bd81b3bc9922076aa00f7e384457324b2caa5dae00a5",
     "src/lib/api-schemas/app-notifications.ts": "sha256:c0eaad4162981114ff7bbd2e79ddc406efc1320766b8bbc94e71ef3edd7632ef",
     "src/lib/api-schemas/app-posting.ts": "sha256:fca860662ff456461953b7b4651a40401e54ad9db0c3ee03c0aa168974892bd5",
     "src/lib/api-schemas/app-search.ts": "sha256:3ddd496281fc84528fbbe6d2233920f5e3a1e829fd99b954f0adaa8433aa8b7a",
     "src/lib/app-place.server.ts": "sha256:f54516ca089ff75d771fd3a5faf94cf0a32e182dd5110a51921bc9bce987d2c0",
+    "src/lib/blocks.server.ts": "sha256:526e22830644672a19c5b6646733511451610aca5d51bd8270dab9dcd1fd08d7",
     "src/lib/church-register.server.ts": "sha256:26bd58c24eaf96293e9f4e858745e56f72ee8defac825fa4725ee65c8c373a30",
     "src/lib/cms.functions.ts": "sha256:feb7ff0698bb2c7b376e6855c6ebdf40e6e93efdf26f91cdbceec8f71bea9ec1",
     "src/lib/emails/ActivityAlertEmail.tsx": "sha256:025aa6d8b55df6af605ec513d370f0da577c18b1b83ddd652ef4eceeb20465f8",
     "src/lib/meetup-reminders.server.ts": "sha256:4dabd4820491678065075e866618a97fa4d6a4a6534b9dc0600d5e075f3c37b6",
     "src/lib/report.server.ts": "sha256:9d8903c1aabf684fca80ffbf35618f36827f361fcc5771510d070f4339a6081c",
     "src/lib/site-text.ts": "sha256:cfdedcef6d907e9fe84d249f7ab6dbc3dec65588e274d668d11e81b18f1a6dd4",
-    "src/lib/social.server.ts": "sha256:7d50b19b9245e26094490a93051da78094de7e794473272c0854a34a6a491603",
+    "src/lib/social.server.ts": "sha256:31745d59ebe62fc994dc51cbd8873e4068d0165e597f0b19e417c8da52ebb6d8",
     "src/lib/supabase-auth-api.server.ts": "sha256:ef4eb2aba0cab401a98c3f07bc1e8b3a748971547d926c8e2f48db452efbd640",
     "src/router.tsx": "sha256:72b68964d3f55ba4f7dcf2a04aad9d97d7c61fabad13aec1d298f1e39ee59fcc",
     "src/routes/api/public/activity-alert.ts": "sha256:f970c4b3df1d7ed31d7ff4b9ba6c6deaf20ac564e8ae7d3fdf1b8d23a67e67ce",
+    "src/routes/api/public/app-blocks.ts": "sha256:5b189011afc9c40a30737461e8444e4e7afe9b8b2218e44c29df3a21f9d04029",
     "src/routes/api/public/app-churches.ts": "sha256:a6d5238b4199fd13bec7d6840b5385d0e5f3294042c2fbe216572ed6f614334b",
     "src/routes/api/public/app-home.ts": "sha256:020745d52e7c0857137dd2fd6d1d2b7ef2df45751281dd1734a4a0f3184c6e41",
     "src/routes/api/public/app-me.ts": "sha256:b8efc6aaeb361bbdcaebfc76df745457a501589804288fac52b70e4ae022db58",
-    "src/routes/api/public/app-ministries.ts": "sha256:c300c4d004235905cecc0b140d37717f7e97e6a2d856ca321552ab6188a64723",
+    "src/routes/api/public/app-ministries.ts": "sha256:c5d78677a7989fe0feec90006bb116e5c8ec561998e2a812cf2f484a142f08cd",
     "src/routes/api/public/app-my-posts.ts": "sha256:47280875803845f9ba8206809e0bbb8a53da6ba8f6cc76d70c4b3965ce2d9f72",
-    "src/routes/api/public/app-needs.ts": "sha256:ae0bfa4b524a1e1076f8a403220121a1f50e2eb03f7a55201f39a4ea9186266b",
+    "src/routes/api/public/app-needs.ts": "sha256:aef06edf4ed1ffbaa4ebd339d38c6052ae4bfc431ed2d0426bd9d2b42f25d294",
     "src/routes/api/public/app-notifications.ts": "sha256:41a0cc8d9a3ebf7325eb5672fdcba8a4b744ff23dc9b5c8e2f2dcf49c46a6157",
-    "src/routes/api/public/app-prayers.ts": "sha256:ee74aa06d4c9c7f7859fe808b218e68ad2ba18dcf9ca48c620bb5dffba1f688a",
+    "src/routes/api/public/app-prayers.ts": "sha256:5bc1b7a471afc8600a4fabfabbc6511e5ee0ded4ed36b2b64b92fdc022288067",
     "src/routes/api/public/app-reports.ts": "sha256:6c8cb2e90ff926c68cc8a4873f543ce90a1c8677edaee3a3b853e032c235eeb1",
     "src/routes/api/public/app-team-messages.ts": "sha256:e93ced3c29244e3aa66a213c02ca13ac9556efb5c12a28a7cc526f0eb2a32b5c",
     "src/routes/api/public/meetup-reminders.ts": "sha256:15dede22959b3413d50ff56059b48ae5c069bd569e12bcc56034d8f36fd89040",

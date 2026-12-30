@@ -136,6 +136,15 @@ export default function PostScreen() {
                 })
               }
             />
+            <TextLink
+              label="Block this member"
+              onPress={() =>
+                router.push({
+                  pathname: "/block/[kind]/[id]",
+                  params: { kind, id: post.id },
+                })
+              }
+            />
           </View>
         </>
       ) : (

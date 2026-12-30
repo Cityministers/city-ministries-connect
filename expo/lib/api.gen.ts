@@ -35,6 +35,17 @@ function _knownEnums(value: unknown, shape: EnumShape): unknown {
   return value;
 }
 
+export interface BlockMemberInput {
+  kind: "ministry" | "need" | "prayer";
+  id: string;
+}
+export interface BlockMemberOutput {
+  id: string;
+}
+export function blockMember(input: BlockMemberInput): Promise<BlockMemberOutput> {
+  return api.post<BlockMemberOutput>(`/api/public/app-blocks`, input);
+}
+
 export interface CreateChurchInput {
   name: string;
   description?: string;
@@ -160,6 +171,17 @@ export interface GetMeOutput {
 }
 export function getMe(): Promise<GetMeOutput> {
   return api.get<GetMeOutput>(`/api/public/app-me`);
+}
+
+export interface ListBlockedMembersOutput {
+  members: {
+    id: string;
+    name: string;
+    blockedAt: string;
+  }[];
+}
+export function listBlockedMembers(): Promise<ListBlockedMembersOutput> {
+  return api.get<ListBlockedMembersOutput>(`/api/public/app-blocks`);
 }
 
 export interface ListChurchesInput {
@@ -309,6 +331,16 @@ export interface SendTeamMessageOutput {
 }
 export function sendTeamMessage(input: SendTeamMessageInput): Promise<SendTeamMessageOutput> {
   return api.post<SendTeamMessageOutput>(`/api/public/app-team-messages`, input);
+}
+
+export interface UnblockMemberInput {
+  id: string;
+}
+export interface UnblockMemberOutput {
+  ok: boolean;
+}
+export function unblockMember(input: UnblockMemberInput): Promise<UnblockMemberOutput> {
+  return api.delete<UnblockMemberOutput>(`/api/public/app-blocks` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
 export interface UpdateMeInput {

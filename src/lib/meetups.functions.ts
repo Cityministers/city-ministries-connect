@@ -58,6 +58,8 @@ export const createMeetupRequest = createServerFn({ method: "POST" })
     if (!ids.includes(context.userId)) throw new Error("Conversation not found.");
     const other = ids.find((id) => id !== context.userId);
     if (!other) throw new Error("Conversation not found.");
+    const { blockedBetween } = await import("./blocks.server");
+    if (await blockedBetween(context.userId, other)) throw new Error("You can't message this member.");
 
     const { error } = await context.supabase.from("meetup_requests").insert({
       conversation_id: data.conversationId,
@@ -129,6 +131,8 @@ export const respondToMeetup = createServerFn({ method: "POST" })
     if (!row || (row.recipient_id !== context.userId && row.requester_id !== context.userId))
       throw new Error("Meetup not found.");
     const otherId = row.requester_id === context.userId ? row.recipient_id : row.requester_id;
+    const { blockedBetween } = await import("./blocks.server");
+    if (await blockedBetween(context.userId, otherId)) throw new Error("You can't message this member.");
     const { notifyUser, displayNameOf } = await import("./social.server");
     const name = await displayNameOf(context.userId);
 
@@ -251,6 +255,8 @@ export const rescheduleMeetup = createServerFn({ method: "POST" })
     if (!row || (row.recipient_id !== context.userId && row.requester_id !== context.userId))
       throw new Error("Meetup not found.");
     const otherId = row.requester_id === context.userId ? row.recipient_id : row.requester_id;
+    const { blockedBetween } = await import("./blocks.server");
+    if (await blockedBetween(context.userId, otherId)) throw new Error("You can't message this member.");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     await supabaseAdmin.from("meetup_requests").update({ status: "declined" }).eq("id", row.id);
     const { error: mErr } = await context.supabase.from("messages").insert({

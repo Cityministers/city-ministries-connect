@@ -1,7 +1,7 @@
 import { router } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import * as WebBrowser from "expo-web-browser";
-import type { SFSymbol } from "expo-symbols";
+import type { AndroidSymbol, SFSymbol } from "expo-symbols";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -13,7 +13,18 @@ import { useMe } from "@/lib/me";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
 
-function Row({ icon, label, onPress }: { icon: SFSymbol; label: string; onPress: () => void }) {
+function Row({
+  icon,
+  android,
+  label,
+  onPress,
+}: {
+  icon: SFSymbol;
+  /** The Android and Quick view symbol, when the shared table has none for `icon`. */
+  android?: AndroidSymbol;
+  label: string;
+  onPress: () => void;
+}) {
   const colors = useThemeColors();
   return (
     <Pressable
@@ -22,7 +33,7 @@ function Row({ icon, label, onPress }: { icon: SFSymbol; label: string; onPress:
       className="min-h-[60px] flex-row items-center gap-item rounded-control bg-card px-inset active:bg-secondary"
     >
       <SymbolView
-        {...symbolProps(icon)}
+        {...symbolProps(icon, { android })}
         size={26}
         tintColor={colors.primary}
         style={{ width: 26, height: 26 }}
@@ -87,6 +98,14 @@ export default function MenuScreen() {
         <Row icon="person" label="Sign in" onPress={() => router.push("/sign-in")} />
       )}
       <Row icon="bell" label="Notifications" onPress={() => router.push("/notifications")} />
+      {signedIn ? (
+        <Row
+          icon="person.crop.circle.badge.xmark"
+          android="block"
+          label="Blocked members"
+          onPress={() => router.push("/blocked")}
+        />
+      ) : null}
       <Row icon="info.circle" label="About" onPress={() => router.push("/about")} />
       <Row
         icon="envelope"

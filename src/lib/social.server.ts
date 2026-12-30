@@ -29,6 +29,9 @@ export async function notifyUser(input: {
   link?: string;
 }) {
   if (!input.userId || input.userId === input.actorId) return;
+  // A member hears nothing from someone they blocked.
+  const { hasBlocked } = await import("./blocks.server");
+  if (await hasBlocked(input.userId, input.actorId)) return;
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   await supabaseAdmin.from("notifications").insert({
     user_id: input.userId,

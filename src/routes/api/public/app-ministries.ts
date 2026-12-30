@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
+import { exceptOwners } from "@/lib/api-schemas/app-blocks";
 import { AppPost, placeLabel } from "@/lib/api-schemas/app-feed";
 import { Created, hasPlace, NewMinistry } from "@/lib/api-schemas/app-posting";
 import { apiError, apiGet, apiHandlers, apiPost } from "@/lib/api-route";
@@ -12,11 +13,16 @@ export const Route = createFileRoute("/api/public/app-ministries")({
         name: "listMinistries",
         public: true,
         output: z.object({ posts: z.array(AppPost) }),
-        handler: async ({ supabase }) => {
-          const { data, error } = await supabase
+        handler: async ({ supabase, userId }) => {
+          let query = supabase
             .from("user_ministries")
             .select("id, owner_id, short_title, title, description, city, zip, lat, lng, icon_id, motivation_ref, motivation_text")
-            .eq("status", "active")
+            .eq("status", "active");
+          // A signed-in member never sees posts from someone they blocked.
+          const { blockedBy } = await import("@/lib/blocks.server");
+          const hidden = exceptOwners(await blockedBy(supabase, userId));
+          if (hidden) query = query.not("owner_id", "in", hidden);
+          const { data, error } = await query
             .order("updated_at", { ascending: false })
             .order("id", { ascending: true })
             .limit(200);

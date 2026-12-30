@@ -36,7 +36,7 @@
 - [ ] App: Sign in with Apple — waits on the owner: needs her own Apple Developer credentials saved under Users → Sign in methods → Apple; then add the button (Apple requires it next to Google) and the Disconnect Apple step on account deletion
 - [x] App: create ministry / need / prayer posts, edit and delete own posts; search with filters on Churches, Needs, Prayers
 - [x] App: report a post (hidden at once, filed in the Review Center)
-- [ ] App: block a member; required before any store submission
+- [x] App: block a member from one of their posts (posts hidden, no messages or notices either way), Blocked members list in the menu with Unblock
 - [x] App: account page with delete account, terms agreement at sign-up, Terms and Privacy links
 - [ ] App: look up the "My motivation" passage text from the reference (members type it for now)
 - [ ] App: check sign-in and posting on the iPhone simulator; Google sign-in needs a real phone build
@@ -61,3 +61,5 @@
 - [ ] App: notices about messages, meetups, volunteering and church boards show in the bell list but open nothing, because the app has no pages for them yet
 - [ ] App: push notifications to the phone (the bell only updates while the app is open)
 - [ ] Website: the Contact page's form does not send its message anywhere; the app's Contact files into the Review Center
+- [ ] Website: no Block button or Blocked members list yet, and its own map and lists still show a blocked member's posts (blocks made in the app do stop messages, meetups and notices there)
+- [ ] Not checked: a blocked member trying to message or send a meetup on the website (needs two members)
