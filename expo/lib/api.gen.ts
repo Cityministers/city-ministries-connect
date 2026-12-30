@@ -351,6 +351,23 @@ export function listJoinRequests(input: ListJoinRequestsInput): Promise<ListJoin
   return api.get<ListJoinRequestsOutput>(`/api/public/app-church-requests` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface ListMinistersOutput {
+  people: {
+    id: string;
+    name: string | null;
+    photoUrl: string | null;
+    place: string;
+    offers: {
+      id: string;
+      title: string;
+      wayId: string | null;
+    }[];
+  }[];
+}
+export function listMinisters(): Promise<ListMinistersOutput> {
+  return api.get<ListMinistersOutput>(`/api/public/app-ministers`);
+}
+
 export interface ListMinistriesOutput {
   posts: {
     id: string;

@@ -5,14 +5,12 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useTabBarClearance } from "@/components/floating-tab-bar";
 import { FreeShelf } from "@/components/FreeShelf";
-import { KindBadge } from "@/components/KindBadge";
 import { KindIcon } from "@/components/KindIcon";
+import { MinisterShelf } from "@/components/MinisterShelf";
 import { Button } from "@/components/ui/Button";
-import { Shelf } from "@/components/ui/Shelf";
 import { WayBadge } from "@/components/WayBadge";
-import { useFeed } from "@/lib/feed";
 import { useHome } from "@/lib/home";
-import { fonts, kinds, type Kind, type Post } from "@/lib/kinds";
+import { fonts, kinds, type Kind } from "@/lib/kinds";
 import { readable } from "@/lib/layout";
 import { useMe } from "@/lib/me";
 import { useNotices } from "@/lib/notices";
@@ -42,47 +40,6 @@ function WaysSkeleton() {
   );
 }
 
-/** A neighbor's ministry as a card on the shelf. */
-function MinistryCard({ post }: { post: Post }) {
-  const colors = useThemeColors();
-  return (
-    <Pressable
-      onPress={() =>
-        router.push({ pathname: "/post/[kind]/[id]", params: { kind: "ministries", id: post.id } })
-      }
-      accessibilityRole="button"
-      accessibilityLabel={`${post.title}. ${post.place}`}
-      className="min-h-[164px] justify-between gap-item rounded-card bg-card p-inset active:bg-secondary"
-    >
-      <KindBadge kind="ministries" iconId={post.wayId} size={56} />
-      <View className="gap-inline">
-        <Text
-          style={{
-            fontFamily: fonts.bodyBold,
-            fontSize: 22,
-            lineHeight: 28,
-            color: colors.foreground,
-          }}
-        >
-          {post.title}
-        </Text>
-        {post.place ? (
-          <Text
-            style={{
-              fontFamily: fonts.body,
-              fontSize: 17,
-              lineHeight: 22,
-              color: kinds.ministries.tone,
-            }}
-          >
-            {post.place}
-          </Text>
-        ) : null}
-      </View>
-    </Pressable>
-  );
-}
-
 export default function HomeScreen() {
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
@@ -91,8 +48,6 @@ export default function HomeScreen() {
   const home = useHome();
   const { signedIn, loading: meLoading } = useMe();
   const notices = useNotices();
-  const ministries = useFeed("ministries");
-  const newest = (ministries.data?.posts ?? []).slice(0, 8);
   const ways: Way[] = home.data?.ways ?? [];
 
   const header = (
@@ -190,28 +145,7 @@ export default function HomeScreen() {
         ))}
       </View>
 
-      {newest.length > 0 ? (
-        <View className="mt-group gap-item">
-          <Text
-            className="px-margin"
-            style={{
-              fontFamily: fonts.display,
-              fontSize: 22,
-              lineHeight: 28,
-              color: colors.foreground,
-            }}
-          >
-            Neighbors are offering
-          </Text>
-          <Shelf
-            data={newest}
-            keyExtractor={(post) => post.id}
-            itemWidth={280}
-            accessibilityLabel="Newest ministries"
-            renderItem={(post) => <MinistryCard post={post} />}
-          />
-        </View>
-      ) : null}
+      <MinisterShelf />
 
       <Text
         className="mt-group px-margin pb-stack"

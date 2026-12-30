@@ -283,6 +283,15 @@ export default function RootLayout() {
                           }}
                         />
                         <Stack.Screen
+                          name="minister/[id]"
+                          options={{
+                            headerShown: true,
+                            title: "",
+                            headerBackTitle: "Back",
+                            headerShadowVisible: false,
+                          }}
+                        />
+                        <Stack.Screen
                           name="free-item/[id]"
                           options={{
                             headerShown: true,

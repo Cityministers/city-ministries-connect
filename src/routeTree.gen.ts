@@ -60,6 +60,7 @@ import { Route as ApiPublicAppChurchesRouteImport } from './routes/api/public/ap
 import { Route as ApiPublicAppFreeItemsRouteImport } from './routes/api/public/app-free-items'
 import { Route as ApiPublicAppHomeRouteImport } from './routes/api/public/app-home'
 import { Route as ApiPublicAppMeRouteImport } from './routes/api/public/app-me'
+import { Route as ApiPublicAppMinistersRouteImport } from './routes/api/public/app-ministers'
 import { Route as ApiPublicAppMinistriesRouteImport } from './routes/api/public/app-ministries'
 import { Route as ApiPublicAppMyPostsRouteImport } from './routes/api/public/app-my-posts'
 import { Route as ApiPublicAppNeedsRouteImport } from './routes/api/public/app-needs'
@@ -330,6 +331,11 @@ const ApiPublicAppMeRoute = ApiPublicAppMeRouteImport.update({
   path: '/api/public/app-me',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicAppMinistersRoute = ApiPublicAppMinistersRouteImport.update({
+  id: '/api/public/app-ministers',
+  path: '/api/public/app-ministers',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicAppMinistriesRoute = ApiPublicAppMinistriesRouteImport.update({
   id: '/api/public/app-ministries',
   path: '/api/public/app-ministries',
@@ -434,6 +440,7 @@ export interface FileRoutesByFullPath {
   '/api/public/app-free-items': typeof ApiPublicAppFreeItemsRoute
   '/api/public/app-home': typeof ApiPublicAppHomeRoute
   '/api/public/app-me': typeof ApiPublicAppMeRoute
+  '/api/public/app-ministers': typeof ApiPublicAppMinistersRoute
   '/api/public/app-ministries': typeof ApiPublicAppMinistriesRoute
   '/api/public/app-my-posts': typeof ApiPublicAppMyPostsRoute
   '/api/public/app-needs': typeof ApiPublicAppNeedsRoute
@@ -496,6 +503,7 @@ export interface FileRoutesByTo {
   '/api/public/app-free-items': typeof ApiPublicAppFreeItemsRoute
   '/api/public/app-home': typeof ApiPublicAppHomeRoute
   '/api/public/app-me': typeof ApiPublicAppMeRoute
+  '/api/public/app-ministers': typeof ApiPublicAppMinistersRoute
   '/api/public/app-ministries': typeof ApiPublicAppMinistriesRoute
   '/api/public/app-my-posts': typeof ApiPublicAppMyPostsRoute
   '/api/public/app-needs': typeof ApiPublicAppNeedsRoute
@@ -560,6 +568,7 @@ export interface FileRoutesById {
   '/api/public/app-free-items': typeof ApiPublicAppFreeItemsRoute
   '/api/public/app-home': typeof ApiPublicAppHomeRoute
   '/api/public/app-me': typeof ApiPublicAppMeRoute
+  '/api/public/app-ministers': typeof ApiPublicAppMinistersRoute
   '/api/public/app-ministries': typeof ApiPublicAppMinistriesRoute
   '/api/public/app-my-posts': typeof ApiPublicAppMyPostsRoute
   '/api/public/app-needs': typeof ApiPublicAppNeedsRoute
@@ -624,6 +633,7 @@ export interface FileRouteTypes {
     | '/api/public/app-free-items'
     | '/api/public/app-home'
     | '/api/public/app-me'
+    | '/api/public/app-ministers'
     | '/api/public/app-ministries'
     | '/api/public/app-my-posts'
     | '/api/public/app-needs'
@@ -686,6 +696,7 @@ export interface FileRouteTypes {
     | '/api/public/app-free-items'
     | '/api/public/app-home'
     | '/api/public/app-me'
+    | '/api/public/app-ministers'
     | '/api/public/app-ministries'
     | '/api/public/app-my-posts'
     | '/api/public/app-needs'
@@ -749,6 +760,7 @@ export interface FileRouteTypes {
     | '/api/public/app-free-items'
     | '/api/public/app-home'
     | '/api/public/app-me'
+    | '/api/public/app-ministers'
     | '/api/public/app-ministries'
     | '/api/public/app-my-posts'
     | '/api/public/app-needs'
@@ -799,6 +811,7 @@ export interface RootRouteChildren {
   ApiPublicAppFreeItemsRoute: typeof ApiPublicAppFreeItemsRoute
   ApiPublicAppHomeRoute: typeof ApiPublicAppHomeRoute
   ApiPublicAppMeRoute: typeof ApiPublicAppMeRoute
+  ApiPublicAppMinistersRoute: typeof ApiPublicAppMinistersRoute
   ApiPublicAppMinistriesRoute: typeof ApiPublicAppMinistriesRoute
   ApiPublicAppMyPostsRoute: typeof ApiPublicAppMyPostsRoute
   ApiPublicAppNeedsRoute: typeof ApiPublicAppNeedsRoute
@@ -1170,6 +1183,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicAppMeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/app-ministers': {
+      id: '/api/public/app-ministers'
+      path: '/api/public/app-ministers'
+      fullPath: '/api/public/app-ministers'
+      preLoaderRoute: typeof ApiPublicAppMinistersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/app-ministries': {
       id: '/api/public/app-ministries'
       path: '/api/public/app-ministries'
@@ -1320,6 +1340,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicAppFreeItemsRoute: ApiPublicAppFreeItemsRoute,
   ApiPublicAppHomeRoute: ApiPublicAppHomeRoute,
   ApiPublicAppMeRoute: ApiPublicAppMeRoute,
+  ApiPublicAppMinistersRoute: ApiPublicAppMinistersRoute,
   ApiPublicAppMinistriesRoute: ApiPublicAppMinistriesRoute,
   ApiPublicAppMyPostsRoute: ApiPublicAppMyPostsRoute,
   ApiPublicAppNeedsRoute: ApiPublicAppNeedsRoute,
