@@ -98,6 +98,7 @@ export interface CreateNeedInput {
   description: string;
   city?: string;
   zip?: string;
+  wayId?: string;
 }
 export interface CreateNeedOutput {
   id: string;

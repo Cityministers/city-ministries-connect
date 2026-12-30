@@ -7,6 +7,7 @@ import { AuthGate } from "@/components/AuthGate";
 import { CautionNote } from "@/components/CautionNote";
 import { Action, Field, FormScreen, Heading, Note, TextLink } from "@/components/Form";
 import { KindBadge } from "@/components/KindBadge";
+import { NeedIconPicker } from "@/components/NeedIconPicker";
 import { useToast } from "@/components/ui/Toast";
 import { WayBadge } from "@/components/WayBadge";
 import { ApiError, createMinistry, createNeed, createPrayer, updateMyPost } from "@/lib/api.gen";
@@ -249,6 +250,8 @@ function PostForm({
   const [zip, setZip] = useState(editing?.zip ?? me.zip);
   const [anonymous, setAnonymous] = useState(false);
   const [church, setChurch] = useState<Church | null>(null);
+  // The icon a new need is filed under; neighbors search and browse by it.
+  const [needIcon, setNeedIcon] = useState<string | null>(null);
   const [verseRef, setVerseRef] = useState("");
   const [verseText, setVerseText] = useState("");
   const [filled, setFilled] = useState(Boolean(editing) || !editId);
@@ -305,9 +308,12 @@ function PostForm({
       ? ""
       : "Enter a city or ZIP code so this lands in the right place.";
 
+  const iconError =
+    kind === "need" && !editId && !needIcon ? "Choose the icon closest to your need." : "";
+
   async function submit() {
     setTried(true);
-    if (titleError || bodyError || placeError) return;
+    if (iconError || titleError || bodyError || placeError) return;
     setBusy(true);
     setError("");
     const place = { city: city.trim(), zip: zip.trim() };
@@ -335,7 +341,12 @@ function PostForm({
           ...(verseRef.trim() ? { verseRef: verseRef.trim(), verseText: verseText.trim() } : {}),
         });
       } else if (kind === "need") {
-        await createNeed({ title: title.trim(), description: body.trim(), ...place });
+        await createNeed({
+          title: title.trim(),
+          description: body.trim(),
+          ...place,
+          ...(needIcon ? { wayId: needIcon } : {}),
+        });
       } else {
         const made = await createPrayer({
           title: title.trim(),
@@ -392,6 +403,13 @@ function PostForm({
           <TextLink label="Choose a different kind" onPress={() => setWayId(undefined)} />
           <CautionNote paragraphs={way?.caution ?? []} />
         </View>
+      ) : null}
+      {kind === "need" && !editId ? (
+        <NeedIconPicker
+          chosen={needIcon}
+          onChoose={setNeedIcon}
+          error={tried ? iconError || undefined : undefined}
+        />
       ) : null}
       {kind === "need" && !me.emailConfirmed ? (
         <Note tone="plain">

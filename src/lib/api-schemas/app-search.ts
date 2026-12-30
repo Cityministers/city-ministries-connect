@@ -31,3 +31,10 @@ export function searchClause(
   if (by === "name") return columns.names.map(contains).join(",");
   return [...columns.names, ...columns.text, "city"].map(contains).concat(zip).join(",");
 }
+
+/** The icons whose title holds the typed words, so "ride" finds every need filed under A Local Ride. */
+export function waysMatching(term: string, ways: readonly { id: string; label: string }[]): string[] {
+  const words = term.toLowerCase();
+  if (!words) return [];
+  return ways.filter((way) => way.label.toLowerCase().includes(words)).map((way) => way.id);
+}

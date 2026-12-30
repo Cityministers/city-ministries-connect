@@ -68,7 +68,7 @@ const churchIcons: Record<string, Icon> = {
 
 /**
  * The one icon for a post, matching the website: a ministry started from the list shows that ministry's own icon
- * (a custom one shows the clasped-hands heart), a church shows the icon it chose, a need shows a heart and a
+ * (a custom one shows the clasped-hands heart), a church shows the icon it chose, a need shows the icon it was filed under (a heart when it has none) and a
  * prayer shows praying hands. `iconId` is the ministry's or the church's own icon.
  */
 export function KindIcon({
@@ -81,7 +81,7 @@ export function KindIcon({
   const own = iconId
     ? kind === "churches"
       ? churchIcons[iconId]
-      : kind === "ministries"
+      : kind === "ministries" || kind === "needs"
         ? wayIcons[iconId]
         : undefined
     : undefined;

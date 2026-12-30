@@ -32,7 +32,20 @@ export const NewMinistry = z.object({
   verseText: z.string().trim().max(600).optional(),
 });
 
-export const NewNeed = z.object({ title: Title, description: Description, city: City, zip: Zip });
+export const NewNeed = z.object({
+  title: Title,
+  description: Description,
+  city: City,
+  zip: Zip,
+  /** The icon the need is filed under: one of the ways to minister. The app's form requires it. */
+  wayId: z.string().trim().max(80).optional(),
+});
+
+/** A need is filed only under an icon from the list; anything else is refused rather than stored. */
+export function needIcon(wayId: string | undefined, known: readonly string[]): string | null | undefined {
+  if (!wayId) return null;
+  return known.includes(wayId) ? wayId : undefined;
+}
 
 export const NewPrayer = z.object({
   title: z.string().trim().min(LIMITS.prayerTitle.min).max(LIMITS.prayerTitle.max),

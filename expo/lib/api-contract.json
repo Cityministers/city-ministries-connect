@@ -255,6 +255,10 @@
             "default": "",
             "type": "string",
             "maxLength": 20
+          },
+          "wayId": {
+            "type": "string",
+            "maxLength": 80
           }
         },
         "required": [
@@ -2389,8 +2393,8 @@
     "src/lib/api-schemas/app-feed.ts": "sha256:fd96cf28c99de8e6ec7310fb4499f1b168dda7bf6c52b43d7e17e1f93c452d96",
     "src/lib/api-schemas/app-home.ts": "sha256:7de26cb2c3387f5095d6bd81b3bc9922076aa00f7e384457324b2caa5dae00a5",
     "src/lib/api-schemas/app-notifications.ts": "sha256:ef36b52da51042a0f0714abf2397a385cbe1c09ebffbbb8f2c26adeee3b72ed9",
-    "src/lib/api-schemas/app-posting.ts": "sha256:8f596fc4495909b87e89b7d187c662c96254a75ac02235a15e5d492ed75ce5d8",
-    "src/lib/api-schemas/app-search.ts": "sha256:3ddd496281fc84528fbbe6d2233920f5e3a1e829fd99b954f0adaa8433aa8b7a",
+    "src/lib/api-schemas/app-posting.ts": "sha256:b74bcf1e7d8a0f5bec5e74996341c248c9f07e374dd81fef7cbb491b1f3a7d91",
+    "src/lib/api-schemas/app-search.ts": "sha256:725f94d8ad89edcc9376ba804501509f6c658de6cb33e11974e833be3aca7ca8",
     "src/lib/app-place.server.ts": "sha256:f54516ca089ff75d771fd3a5faf94cf0a32e182dd5110a51921bc9bce987d2c0",
     "src/lib/blocks.server.ts": "sha256:526e22830644672a19c5b6646733511451610aca5d51bd8270dab9dcd1fd08d7",
     "src/lib/church-profile.server.ts": "sha256:499311f8eb0bcb10b904d7dfa836cf83b189c04e12fcc067bb27d4f4212214b4",
@@ -2414,7 +2418,7 @@
     "src/routes/api/public/app-me.ts": "sha256:b8efc6aaeb361bbdcaebfc76df745457a501589804288fac52b70e4ae022db58",
     "src/routes/api/public/app-ministries.ts": "sha256:c5d78677a7989fe0feec90006bb116e5c8ec561998e2a812cf2f484a142f08cd",
     "src/routes/api/public/app-my-posts.ts": "sha256:47280875803845f9ba8206809e0bbb8a53da6ba8f6cc76d70c4b3965ce2d9f72",
-    "src/routes/api/public/app-needs.ts": "sha256:aef06edf4ed1ffbaa4ebd339d38c6052ae4bfc431ed2d0426bd9d2b42f25d294",
+    "src/routes/api/public/app-needs.ts": "sha256:ea4765d2a81c09c9946ebc17fa6bbaddb9f33541421ff195b110fef5719c40a1",
     "src/routes/api/public/app-notifications.ts": "sha256:41a0cc8d9a3ebf7325eb5672fdcba8a4b744ff23dc9b5c8e2f2dcf49c46a6157",
     "src/routes/api/public/app-prayers.ts": "sha256:5bc1b7a471afc8600a4fabfabbc6511e5ee0ded4ed36b2b64b92fdc022288067",
     "src/routes/api/public/app-reports.ts": "sha256:fc65e752b0190669a148c95c22454dcc0ed1d7d0299bc37504a1189c99d48b9f",

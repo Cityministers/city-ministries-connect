@@ -1,6 +1,6 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { hasPlace, NewMinistry, NewNeed, NewPrayer, prayerAuthor, prayerStatus } from "./app-posting";
+import { hasPlace, needIcon, NewMinistry, NewNeed, NewPrayer, prayerAuthor, prayerStatus } from "./app-posting";
 
 const place = { city: "Portland", zip: "97205" };
 
@@ -49,5 +49,18 @@ describe("church registration and reports", () => {
     assert.equal(reportTarget("prayer"), "other");
     assert.equal(reportTarget("need"), "need");
     assert.equal(reportTarget("ministry"), "ministry");
+  });
+});
+
+describe("the icon a need is filed under", () => {
+  const known = ["a-local-ride", "babysit"];
+  test("an icon from the list is kept", () => {
+    assert.equal(needIcon("babysit", known), "babysit");
+  });
+  test("an icon that is not on the list is refused", () => {
+    assert.equal(needIcon("made-up", known), undefined);
+  });
+  test("an older app that sends no icon still posts, with none", () => {
+    assert.equal(needIcon(undefined, known), null);
   });
 });

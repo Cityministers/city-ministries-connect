@@ -1,6 +1,6 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { searchClause, searchTerm } from "./app-search";
+import { searchClause, searchTerm, waysMatching } from "./app-search";
 
 const columns = { names: ["name"], text: ["description"] };
 
@@ -20,5 +20,17 @@ describe("list search", () => {
   test("typed wildcards and quotes are matched as plain text", () => {
     assert.equal(searchTerm('  100%_"St. Mary\'s",(x)\\ '), "100 St. Mary's ,(x)");
     assert.equal(searchTerm(undefined), "");
+  });
+});
+
+describe("searching needs by their icon", () => {
+  const ways = [
+    { id: "a-local-ride", label: "A Local Ride" },
+    { id: "free-clothes", label: "Free Clothes" },
+  ];
+  test("the icon's title finds the needs filed under it", () => {
+    assert.deepEqual(waysMatching("ride", ways), ["a-local-ride"]);
+    assert.deepEqual(waysMatching("piano", ways), []);
+    assert.deepEqual(waysMatching("", ways), []);
   });
 });

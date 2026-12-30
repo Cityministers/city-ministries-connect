@@ -3,8 +3,9 @@ import { z } from "zod/v4";
 
 import { exceptOwners } from "@/lib/api-schemas/app-blocks";
 import { AppPost, placeLabel } from "@/lib/api-schemas/app-feed";
-import { SearchInput, searchClause, searchTerm } from "@/lib/api-schemas/app-search";
-import { Created, hasPlace, NewNeed } from "@/lib/api-schemas/app-posting";
+import { SearchInput, searchClause, searchTerm, waysMatching } from "@/lib/api-schemas/app-search";
+import { ministries } from "@/data/ministries";
+import { Created, hasPlace, needIcon, NewNeed } from "@/lib/api-schemas/app-posting";
 import { apiError, apiGet, apiHandlers, apiPost } from "@/lib/api-route";
 
 export const Route = createFileRoute("/api/public/app-needs")({
@@ -19,12 +20,15 @@ export const Route = createFileRoute("/api/public/app-needs")({
           const term = searchTerm(input.q);
           let query = supabase
             .from("user_needs")
-            .select("id, owner_id, short_title, title, description, city, zip, lat, lng")
+            .select("id, owner_id, short_title, title, description, city, zip, lat, lng, category")
             .eq("status", "active");
           if (term) {
             // Needs are not tied to a church, so a church search looks everywhere.
             const by = input.by === "church" ? "any" : (input.by ?? "any");
-            query = query.or(searchClause(term, by, { names: ["short_title", "title"], text: ["description"] }));
+            const clause = searchClause(term, by, { names: ["short_title", "title"], text: ["description"] });
+            // A need is filed under an icon: searching that icon's title finds it too.
+            const icons = by === "any" || by === "name" ? waysMatching(term, ministries) : [];
+            query = query.or(icons.length ? `${clause},category.in.(${icons.join(",")})` : clause);
           }
           // A signed-in member never sees posts from someone they blocked.
           const { blockedBy } = await import("@/lib/blocks.server");
@@ -51,6 +55,7 @@ export const Route = createFileRoute("/api/public/app-needs")({
               lng: row.lng,
               verseRef: null,
               verseText: null,
+              wayId: row.category,
             })),
           };
         },
@@ -64,6 +69,11 @@ export const Route = createFileRoute("/api/public/app-needs")({
           // The website's rule: only a confirmed email may post a need.
           const user = await getUser();
           if (!user?.emailVerified) throw apiError(403, "Confirm your email before posting a need.");
+          const icon = needIcon(
+            input.wayId,
+            ministries.map((m) => m.id),
+          );
+          if (icon === undefined) throw apiError(400, "Choose one of the icons.");
           const { memberCountry, pinFor } = await import("@/lib/app-place.server");
           const country = await memberCountry(supabase, userId);
           const pin = await pinFor(input.city, input.zip, country);
@@ -76,6 +86,7 @@ export const Route = createFileRoute("/api/public/app-needs")({
               description: input.description,
               city: input.city,
               zip: input.zip,
+              category: icon,
               country_code: country,
               lat: pin?.lat ?? null,
               lng: pin?.lng ?? null,
