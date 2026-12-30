@@ -2486,7 +2486,7 @@
     "src/lib/api-schemas/app-church.ts": "sha256:9534f3d176ca68cdc46fc31875bbcf0b81a03601aa71f379abb64a980ad3c261",
     "src/lib/api-schemas/app-feed.ts": "sha256:fd96cf28c99de8e6ec7310fb4499f1b168dda7bf6c52b43d7e17e1f93c452d96",
     "src/lib/api-schemas/app-home.ts": "sha256:7de26cb2c3387f5095d6bd81b3bc9922076aa00f7e384457324b2caa5dae00a5",
-    "src/lib/api-schemas/app-ministers.ts": "sha256:55874d55a4f6b3753924388f07150626be86ec54f4d8d9f974bc3f0018ba9a47",
+    "src/lib/api-schemas/app-ministers.ts": "sha256:ffd256cdfa44f1aacf5f846ebda09c97d3d5478fe14ea2ff6e654cf369515ccf",
     "src/lib/api-schemas/app-notifications.ts": "sha256:ef36b52da51042a0f0714abf2397a385cbe1c09ebffbbb8f2c26adeee3b72ed9",
     "src/lib/api-schemas/app-posting.ts": "sha256:b74bcf1e7d8a0f5bec5e74996341c248c9f07e374dd81fef7cbb491b1f3a7d91",
     "src/lib/api-schemas/app-search.ts": "sha256:725f94d8ad89edcc9376ba804501509f6c658de6cb33e11974e833be3aca7ca8",
@@ -2511,7 +2511,7 @@
     "src/routes/api/public/app-free-items.ts": "sha256:6774ea9a73690d6a6c342ea07813c6fce6b64ca548d15b7c37df31e9f385a1ea",
     "src/routes/api/public/app-home.ts": "sha256:020745d52e7c0857137dd2fd6d1d2b7ef2df45751281dd1734a4a0f3184c6e41",
     "src/routes/api/public/app-me.ts": "sha256:b8efc6aaeb361bbdcaebfc76df745457a501589804288fac52b70e4ae022db58",
-    "src/routes/api/public/app-ministers.ts": "sha256:31b9d1a45f16c7df49d781d1fabd18155f97ad82c1ce79de049bd720b5914b6f",
+    "src/routes/api/public/app-ministers.ts": "sha256:f10f29561c7c5437cbbab8bf951ff0131dd2b8a2a31957a7901482e50a6b1890",
     "src/routes/api/public/app-ministries.ts": "sha256:c5d78677a7989fe0feec90006bb116e5c8ec561998e2a812cf2f484a142f08cd",
     "src/routes/api/public/app-my-posts.ts": "sha256:47280875803845f9ba8206809e0bbb8a53da6ba8f6cc76d70c4b3965ce2d9f72",
     "src/routes/api/public/app-needs.ts": "sha256:ea4765d2a81c09c9946ebc17fa6bbaddb9f33541421ff195b110fef5719c40a1",
@@ -2520,7 +2520,7 @@
     "src/routes/api/public/app-reports.ts": "sha256:fc65e752b0190669a148c95c22454dcc0ed1d7d0299bc37504a1189c99d48b9f",
     "src/routes/api/public/app-team-messages.ts": "sha256:e93ced3c29244e3aa66a213c02ca13ac9556efb5c12a28a7cc526f0eb2a32b5c",
     "src/routes/api/public/meetup-reminders.ts": "sha256:15dede22959b3413d50ff56059b48ae5c069bd569e12bcc56034d8f36fd89040",
-    "src/routes/api/public/minister-photo.$id.ts": "sha256:2034efd404081fbb2238bb356589b0acc1d9b70b9c74222a769ac681fcc243f0",
+    "src/routes/api/public/minister-photo.$id.ts": "sha256:18d3222e77e36e8003ed829edb961a8b4180135f1ffc56eeaf149a3319bf90e2",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b",
     "src/start.ts": "sha256:f3f07f1f6afe27708dd41bb992e3c7c470892d44a75c32eebe57abb6327ff28f"
   }
