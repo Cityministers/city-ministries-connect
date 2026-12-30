@@ -184,16 +184,13 @@ export default function SignUpScreen() {
       />
       <GoogleButton onPress={() => void withGoogle()} busy={busy === "google"} />
       {forChurch ? null : (
-        <View className="gap-stack">
-          <Note>Signing up a church?</Note>
-          <Action
-            label="Register a church"
-            kind="quiet"
-            onPress={() =>
-              router.replace({ pathname: "/sign-up", params: { next: "/new-church", church: "1" } })
-            }
-          />
-        </View>
+        <Action
+          label="Register a church"
+          kind="quiet"
+          onPress={() =>
+            router.replace({ pathname: "/sign-up", params: { next: "/new-church", church: "1" } })
+          }
+        />
       )}
       <View className="gap-stack">
         <Note>Already have an account?</Note>
