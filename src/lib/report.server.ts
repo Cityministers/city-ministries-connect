@@ -18,7 +18,7 @@ export async function fileReport(report: {
   details: string;
   targetType: "need" | "ministry" | "other";
   targetId: string | null;
-  hide: "need" | "ministry" | "prayer" | null;
+  hide: "need" | "ministry" | "prayer" | "free" | null;
 }): Promise<string> {
   const trackingCode = makeTrackingCode();
   const { error } = await supabaseAdmin.from("abuse_reports").insert({
@@ -35,6 +35,7 @@ export async function fileReport(report: {
   if (report.targetId && report.hide) {
     if (report.hide === "need") await supabaseAdmin.from("user_needs").update({ status: "hidden" }).eq("id", report.targetId);
     else if (report.hide === "ministry") await supabaseAdmin.from("user_ministries").update({ status: "hidden" }).eq("id", report.targetId);
+    else if (report.hide === "free") await supabaseAdmin.from("church_free_items").update({ status: "hidden" }).eq("id", report.targetId);
     else await supabaseAdmin.from("prayers").update({ status: "hidden" }).eq("id", report.targetId);
   }
   return trackingCode;

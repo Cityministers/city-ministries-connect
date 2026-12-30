@@ -37,3 +37,6 @@ export const reportReasons = [
 
 /** A note to the City Ministers team from the menu (Contact, Report a problem). */
 export const messageLimits = { message: { min: 10, max: 2000 } } as const;
+
+/** A free item in a church's Free section (FREE_LIMITS in src/lib/api-schemas/app-church.ts). */
+export const freeLimits = { title: { min: 2, max: 60 }, description: 400 } as const;

@@ -36,6 +36,27 @@
       "when": 1798619766243,
       "tag": "0004_member_blocks_policy_speed",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798621048457,
+      "tag": "0005_church_board_visibility",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798621122045,
+      "tag": "0006_church_free_items",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798621610556,
+      "tag": "0007_church_free_items_update_guard",
+      "breakpoints": true
     }
   ]
 }

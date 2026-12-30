@@ -1,8 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
-import { BlockedList, blockedName } from "@/lib/api-schemas/app-blocks";
-import { MyPostRef } from "@/lib/api-schemas/app-posting";
+import { BlockedList, BlockRef, blockedName } from "@/lib/api-schemas/app-blocks";
 import { apiDelete, apiError, apiGet, apiHandlers, apiPost } from "@/lib/api-route";
 
 export const Route = createFileRoute("/api/public/app-blocks")({
@@ -37,7 +36,7 @@ export const Route = createFileRoute("/api/public/app-blocks")({
       apiPost({
         name: "blockMember",
         // The member is named by one of their posts, so the phone never handles another member's id.
-        input: MyPostRef,
+        input: BlockRef,
         output: z.object({ id: z.uuid() }),
         handler: async ({ input, supabase, userId }) => {
           const found =
@@ -45,7 +44,9 @@ export const Route = createFileRoute("/api/public/app-blocks")({
               ? await supabase.from("user_needs").select("owner_id").eq("id", input.id).eq("status", "active").maybeSingle()
               : input.kind === "ministry"
                 ? await supabase.from("user_ministries").select("owner_id").eq("id", input.id).eq("status", "active").maybeSingle()
-                : await supabase.from("prayers").select("owner_id, anonymous").eq("id", input.id).eq("status", "active").maybeSingle();
+                : input.kind === "free"
+                  ? await supabase.from("church_free_items").select("owner_id").eq("id", input.id).eq("status", "active").maybeSingle()
+                  : await supabase.from("prayers").select("owner_id, anonymous").eq("id", input.id).eq("status", "active").maybeSingle();
           if (!found.data) throw apiError(404, "This post is no longer available.");
           const blockedId = found.data.owner_id;
           if (blockedId === userId) throw apiError(400, "This is your own post.");

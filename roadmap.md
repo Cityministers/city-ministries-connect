@@ -55,7 +55,7 @@
 - [ ] Not checked: saving page wording in the CMS as an admin after the access tightening
 - [x] App: fresco opening page, then the "Ministry happens on your street" page, then Create account
 - [x] App: separate church sign-up (account first, then the church's details) and a Register a church button on Churches
-- [ ] App: church owners edit their church, choose its icon and add photos from the app (website only for now)
+- [ ] App: church owners edit their church, choose its icon and add photos and videos from the app (website only for now)
 - [ ] Not checked: a member reporting someone else's post end to end (needs two members)
 - [x] App: menu at the top right of home (account, Notifications, About, Contact, Report a problem, Privacy, Terms), bell with a dot for new notices, smaller City Ministers title
 - [ ] App: notices about messages, meetups, volunteering and church boards show in the bell list but open nothing, because the app has no pages for them yet
@@ -63,3 +63,11 @@
 - [ ] Website: the Contact page's form does not send its message anywhere; the app's Contact files into the Review Center
 - [ ] Website: no Block button or Blocked members list yet, and its own map and lists still show a blocked member's posts (blocks made in the app do stop messages, meetups and notices there)
 - [ ] Not checked: a blocked member trying to message or send a meetup on the website (needs two members)
+
+## Church profiles in the app (Dec 30 2026)
+- [x] App church page: photos and videos above the name, Request to join (cancel, leave), Ministry Board, join requests page for the church
+- [x] App church page: Free section — things given away at no cost; the church and its accepted members add items, the giver marks them taken, the church removes them, anyone can report or block
+- [x] The church chooses, separately, whether its Ministry Board and its Free section are open to everyone or only to members (switches on its own page in the app)
+- [ ] Not checked: a church video playing on an iPhone (no church has uploaded one yet; it opens in the phone's own player)
+- [ ] App: photos on free items; ask a giver about an item from the app (members write pick-up details in the item for now)
+- [ ] Website: church page has no Free section, no switches for the two settings, and members can't see a members-only board there

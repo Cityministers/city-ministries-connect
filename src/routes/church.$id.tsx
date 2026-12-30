@@ -981,7 +981,9 @@ function ChurchPage() {
               <h2 className="font-display text-xl font-semibold">{t("Posts at this church")}</h2>
               {(data?.posts ?? []).length === 0 ? (
                 <p className="rounded-2xl bg-ink-soft p-4 text-base text-mist/90">
-                  {t("No posts here yet. When neighbors post a ministry or a need they can ask to list it at this church.")}
+                  {church.boardPublic
+                    ? t("No posts here yet. When neighbors post a ministry or a need they can ask to list it at this church.")
+                    : t("This church keeps its Ministry Board for its members. Members can see it in the City Ministers app.")}
                 </p>
               ) : (
                 <ul className="flex flex-col gap-2">

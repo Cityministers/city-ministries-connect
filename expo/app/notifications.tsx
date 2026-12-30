@@ -69,12 +69,14 @@ function NoticeRow({ notice }: { notice: Notice }) {
       </View>
     </View>
   );
-  if (notice.opens !== "needs") return body;
+  // The server names the page; a page this version doesn't have opens nothing.
+  const church = /^church\/([0-9a-f-]{36})$/.exec(notice.opens)?.[1];
+  if (notice.opens !== "needs" && !church) return body;
   return (
     <Pressable
-      onPress={() => router.navigate("/needs")}
+      onPress={() => (church ? router.push(`/church/${church}`) : router.navigate("/needs"))}
       accessibilityRole="button"
-      accessibilityLabel={`${notice.title}. Opens Needs.`}
+      accessibilityLabel={`${notice.title}. Opens ${church ? "the church's page" : "Needs"}.`}
       className="active:opacity-80"
     >
       {body}

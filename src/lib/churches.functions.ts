@@ -25,6 +25,8 @@ export type ChurchDTO = {
   status: string;
   planStatus: string;
   currentPeriodEnd: string | null;
+  /** False when the church keeps its Ministry Board for its members. */
+  boardPublic: boolean;
 };
 
 type GalleryItem = { path: string; kind: "image" | "video" };
@@ -89,10 +91,11 @@ type ChurchRow = {
   plan_status: string;
   current_period_end: string | null;
   gallery: unknown;
+  board_public: boolean;
 };
 
 const CHURCH_COLUMNS =
-  "id, owner_id, name, description, icon_id, avatar_url, address, city, zip, country_code, lat, lng, service_times, phone, website, status, plan_status, current_period_end, gallery";
+  "id, owner_id, name, description, icon_id, avatar_url, address, city, zip, country_code, lat, lng, service_times, phone, website, status, plan_status, current_period_end, gallery, board_public";
 
 async function signPaths(paths: string[]): Promise<Map<string, string>> {
   const urlByPath = new Map<string, string>();
@@ -131,6 +134,7 @@ function toChurch(row: ChurchRow, urlByPath: Map<string, string>): ChurchDTO {
     status: row.status,
     planStatus: row.plan_status,
     currentPeriodEnd: row.current_period_end,
+    boardPublic: row.board_public,
   };
 }
 
@@ -947,38 +951,11 @@ export const requestChurchMembership = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) => z.object({ churchId: z.string().uuid() }).parse(data))
   .handler(async ({ data, context }): Promise<{ ok: true; status: "pending" | "approved" }> => {
-    const { data: existing } = await context.supabase
-      .from("church_members")
-      .select("id, status")
-      .eq("church_id", data.churchId)
-      .eq("user_id", context.userId)
-      .maybeSingle();
-    if (existing) return { ok: true, status: existing.status === "approved" ? "approved" : "pending" };
-
-    const { error } = await context.supabase.from("church_members").insert({
-      church_id: data.churchId,
-      user_id: context.userId,
-      added_by: null,
-      status: "pending",
-    });
-    if (error) throw new Error(error.message);
-
-    const { data: church } = await context.supabase
-      .from("churches")
-      .select("owner_id, name")
-      .eq("id", data.churchId)
-      .maybeSingle();
-    if (church) {
-      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      await supabaseAdmin.from("notifications").insert({
-        user_id: church.owner_id,
-        kind: "church_post",
-        title: "Someone asked to join your church",
-        body: `A neighbor wants to be listed as part of ${church.name}.`,
-        link: `/church-board/${data.churchId}`,
-      });
-    }
-    return { ok: true, status: "pending" };
+    // Shared with the phone app, so both ask and tell the church the same way.
+    const { requestToJoinChurch } = await import("./church-profile.server");
+    const status = await requestToJoinChurch(context.supabase, context.userId, data.churchId);
+    if (status === "missing") throw new Error("We couldn't find that church.");
+    return { ok: true, status: status === "pending" ? "pending" : "approved" };
   });
 
 /** Where this person stands with a church: none, waiting, or in. */
@@ -1046,39 +1023,13 @@ export const decideChurchMember = createServerFn({ method: "POST" })
       .parse(data),
   )
   .handler(async ({ data, context }) => {
-    const church = await assertChurchOwner(context, data.churchId);
-    const { data: row } = await context.supabase
-      .from("church_members")
-      .select("id, user_id")
-      .eq("id", data.memberId)
-      .eq("church_id", data.churchId)
-      .maybeSingle();
-    if (!row) throw new Error("That request is no longer there.");
-
-    if (data.decision === "declined") {
-      const { error } = await context.supabase
-        .from("church_members")
-        .delete()
-        .eq("id", data.memberId)
-        .eq("church_id", data.churchId);
-      if (error) throw new Error(error.message);
-      return { ok: true };
-    }
-
-    const { error } = await context.supabase
-      .from("church_members")
-      .update({ status: "approved" })
-      .eq("id", data.memberId)
-      .eq("church_id", data.churchId);
-    if (error) throw new Error(error.message);
-
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    await supabaseAdmin.from("notifications").insert({
-      user_id: row.user_id,
-      kind: "church_post",
-      title: `${church.name} welcomed you`,
-      body: "Their scan code is now on your profile so you can share their page.",
-      link: "/profile?tab=qr",
+    const { decideJoinRequest } = await import("./church-profile.server");
+    const result = await decideJoinRequest(context.supabase, context.userId, {
+      churchId: data.churchId,
+      requestId: data.memberId,
+      approve: data.decision === "approved",
     });
+    if (result === "not-owner") throw new Error("Only the church can open this page.");
+    if (result === "gone") throw new Error("That request is no longer there.");
     return { ok: true };
   });

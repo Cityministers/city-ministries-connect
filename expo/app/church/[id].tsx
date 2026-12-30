@@ -1,11 +1,30 @@
-import { useLocalSearchParams } from "expo-router";
-import { Linking, Pressable, ScrollView, Text, View } from "react-native";
+import { router, useLocalSearchParams } from "expo-router";
+import { SymbolView } from "expo-symbols";
+import { useState } from "react";
+import { Linking, Pressable, SectionList, Switch, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { ChurchMedia } from "@/components/ChurchMedia";
+import { Action, Note, TextLink } from "@/components/Form";
 import { KindBadge } from "@/components/KindBadge";
-import { findChurch, useFeed } from "@/lib/feed";
+import { useToast } from "@/components/ui/Toast";
+import {
+  closeFreeItem,
+  leaveChurch,
+  requestToJoinChurch,
+  updateChurchSections,
+} from "@/lib/api.gen";
+import { goSignIn } from "@/lib/auth-flow";
+import {
+  patchChurch,
+  useChurch,
+  type BoardPost,
+  type ChurchProfile,
+  type FreeItem,
+} from "@/lib/church";
 import { fonts, kinds } from "@/lib/kinds";
 import { readable } from "@/lib/layout";
+import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
 
 function Fact({ label, value, onPress }: { label: string; value: string; onPress?: () => void }) {
@@ -48,113 +67,495 @@ function Fact({ label, value, onPress }: { label: string; value: string; onPress
   );
 }
 
+/** Where you stand with the church, and the one thing you can do about it. */
+function Joining({
+  profile,
+  uid,
+  onChanged,
+}: {
+  profile: ChurchProfile;
+  uid: string | undefined;
+  /** What a member may see changes with where they stand, so the page reads again. */
+  onChanged: () => void;
+}) {
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const { church, membership } = profile;
+
+  async function ask() {
+    if (!uid) return goSignIn(`/church/${church.id}`);
+    setBusy(true);
+    try {
+      const answer = await requestToJoinChurch({ churchId: church.id });
+      patchChurch(church.id, uid, (p) => ({ ...p, membership: answer.membership }));
+      if (answer.membership === "pending") toast.show({ message: "Request sent" });
+      onChanged();
+    } catch {
+      toast.show({ message: "We couldn't send your request. Try again." });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function leave() {
+    const before = membership;
+    setLeaving(false);
+    patchChurch(church.id, uid, (p) => ({ ...p, membership: "none" }));
+    try {
+      await leaveChurch({ churchId: church.id });
+      toast.show({ message: before === "pending" ? "Request cancelled" : "You left this church" });
+      onChanged();
+    } catch {
+      patchChurch(church.id, uid, (p) => ({ ...p, membership: before }));
+      toast.show({ message: "That didn't go through. Try again." });
+    }
+  }
+
+  if (membership === "owner") return <Note>You manage this church.</Note>;
+  if (membership === "pending") {
+    return (
+      <View>
+        <Note tone="plain">Request sent. {church.name} will answer soon.</Note>
+        <TextLink label="Cancel request" onPress={() => void leave()} />
+      </View>
+    );
+  }
+  if (membership === "member") {
+    return (
+      <View>
+        <Note tone="plain">You are a member of this church.</Note>
+        {leaving ? (
+          <View className="flex-row flex-wrap gap-item">
+            <TextLink label="Yes, leave" onPress={() => void leave()} />
+            <TextLink label="Stay" onPress={() => setLeaving(false)} />
+          </View>
+        ) : (
+          <TextLink label="Leave this church" onPress={() => setLeaving(true)} />
+        )}
+      </View>
+    );
+  }
+  return <Action label="Request to join" onPress={() => void ask()} busy={busy} />;
+}
+
+/** The title of a part of the page; the church itself also gets the switch that opens it to everyone. */
+function PartTitle({
+  title,
+  open,
+  owner,
+  onChange,
+}: {
+  title: string;
+  open: boolean;
+  owner: boolean;
+  onChange: (open: boolean) => void;
+}) {
+  const colors = useThemeColors();
+  return (
+    <View className="gap-stack bg-background pb-stack pt-group">
+      <Text
+        accessibilityRole="header"
+        style={{
+          fontFamily: fonts.display,
+          fontSize: 24,
+          lineHeight: 30,
+          color: colors.foreground,
+        }}
+      >
+        {title}
+      </Text>
+      {owner ? (
+        <View className="min-h-[56px] flex-row items-center gap-item rounded-control bg-secondary px-inset py-stack">
+          <View className="flex-1">
+            <Note tone="plain">Open to everyone</Note>
+            <Note>{open ? "Anyone can see this." : "Only your members can see this."}</Note>
+          </View>
+          <Switch
+            accessibilityLabel={`${title} open to everyone`}
+            value={open}
+            onValueChange={onChange}
+            trackColor={{ true: colors.primary }}
+          />
+        </View>
+      ) : open ? null : (
+        <Note>For members of this church.</Note>
+      )}
+    </View>
+  );
+}
+
+function BoardRow({ post }: { post: BoardPost }) {
+  const colors = useThemeColors();
+  // A kind this version doesn't know still shows; it just has no page to open.
+  const kind = post.kind === "ministry" ? "ministries" : post.kind === "need" ? "needs" : null;
+  const body = (
+    <View className="min-h-[72px] flex-row items-center gap-item rounded-control bg-card p-inset">
+      <KindBadge kind={kind ?? "ministries"} iconId={post.wayId} size={48} />
+      <View className="flex-1">
+        <Text
+          style={{
+            fontFamily: fonts.bodyBold,
+            fontSize: 13,
+            lineHeight: 18,
+            color: kinds[kind ?? "ministries"].tone,
+          }}
+        >
+          {kind ? kinds[kind].one : "Post"}
+        </Text>
+        <Text
+          numberOfLines={2}
+          style={{
+            fontFamily: fonts.bodyBold,
+            fontSize: 18,
+            lineHeight: 24,
+            color: colors.foreground,
+          }}
+        >
+          {post.title}
+        </Text>
+        {post.author ? (
+          <Text
+            numberOfLines={1}
+            style={{
+              fontFamily: fonts.body,
+              fontSize: 15,
+              lineHeight: 20,
+              color: colors.mutedForeground,
+            }}
+          >
+            {post.author}
+          </Text>
+        ) : null}
+      </View>
+    </View>
+  );
+  if (!kind) return body;
+  return (
+    <Pressable
+      onPress={() => router.push(`/post/${kind}/${post.id}`)}
+      accessibilityRole="button"
+      accessibilityLabel={`${kinds[kind].one}: ${post.title}`}
+      className="active:opacity-80"
+    >
+      {body}
+    </Pressable>
+  );
+}
+
+function FreeRow({
+  item,
+  owner,
+  onClose,
+}: {
+  item: FreeItem;
+  owner: boolean;
+  onClose: (item: FreeItem) => void;
+}) {
+  const colors = useThemeColors();
+  return (
+    <View className="gap-stack rounded-control bg-card p-inset">
+      <Text
+        style={{
+          fontFamily: fonts.bodyBold,
+          fontSize: 18,
+          lineHeight: 24,
+          color: colors.foreground,
+        }}
+      >
+        {item.title}
+      </Text>
+      {item.description ? (
+        <Text
+          style={{ fontFamily: fonts.body, fontSize: 17, lineHeight: 24, color: colors.foreground }}
+        >
+          {item.description}
+        </Text>
+      ) : null}
+      <Text
+        style={{
+          fontFamily: fonts.body,
+          fontSize: 15,
+          lineHeight: 20,
+          color: colors.mutedForeground,
+        }}
+      >
+        {item.mine ? "Offered by you" : item.giver ? `Offered by ${item.giver}` : "Offered here"}
+      </Text>
+      <View className="flex-row flex-wrap gap-x-group">
+        {item.mine ? (
+          <TextLink label="Mark as taken" onPress={() => onClose(item)} />
+        ) : (
+          <>
+            {owner ? <TextLink label="Remove" onPress={() => onClose(item)} /> : null}
+            <TextLink label="Report" onPress={() => router.push(`/report/free/${item.id}`)} />
+            <TextLink label="Block member" onPress={() => router.push(`/block/free/${item.id}`)} />
+          </>
+        )}
+      </View>
+    </View>
+  );
+}
+
+type Row = { part: "board"; post: BoardPost } | { part: "free"; item: FreeItem };
+
 export default function ChurchScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
-  const feed = useFeed("churches");
-  const church = findChurch(id) ?? feed.data?.churches.find((c) => c.id === id);
+  const toast = useToast();
+  const { profile, problem, reload, uid } = useChurch(id);
 
-  return (
-    <ScrollView
-      className="flex-1 bg-background"
-      contentInsetAdjustmentBehavior="automatic"
-      contentContainerStyle={{
-        ...readable,
-        padding: 20,
-        paddingBottom: insets.bottom + 32,
-        gap: 16,
-      }}
-    >
-      {church ? (
-        <>
-          <View className="flex-row items-center gap-item">
-            <KindBadge kind="churches" iconId={church.iconId} size={56} />
-            <Text
-              className="flex-1"
-              style={{
-                fontFamily: fonts.bodyBold,
-                fontSize: 13,
-                lineHeight: 18,
-                color: kinds.churches.tone,
-              }}
-            >
-              Church
-            </Text>
-          </View>
+  if (!profile) {
+    return (
+      <View className="flex-1 bg-background" style={{ padding: 20 }}>
+        <View style={readable} className="gap-item">
+          {problem === "missing" ? (
+            <Note tone="plain">This church is no longer listed.</Note>
+          ) : problem === "failed" ? (
+            <>
+              <Note tone="plain">
+                We couldn't load this church. Check your connection and try again.
+              </Note>
+              <Action label="Try again" onPress={() => void reload()} />
+            </>
+          ) : (
+            <View className="gap-item" accessibilityLabel="Loading">
+              <View className="h-[220px] rounded-card bg-muted" />
+              <View className="h-[36px] w-2/3 rounded-control bg-muted" />
+              <View className="h-[72px] rounded-control bg-muted" />
+              <View className="h-[56px] rounded-control bg-muted" />
+            </View>
+          )}
+        </View>
+      </View>
+    );
+  }
+
+  const { church, board, free, membership } = profile;
+  const owner = membership === "owner";
+
+  async function setOpen(part: "board" | "free", open: boolean) {
+    patchChurch(church.id, uid, (p) => ({ ...p, [part]: { ...p[part], open } }));
+    try {
+      await updateChurchSections(
+        part === "board"
+          ? { churchId: church.id, boardPublic: open }
+          : { churchId: church.id, freePublic: open },
+      );
+    } catch {
+      patchChurch(church.id, uid, (p) => ({ ...p, [part]: { ...p[part], open: !open } }));
+      toast.show({ message: "We couldn't save that. Try again." });
+    }
+  }
+
+  function close(item: FreeItem) {
+    const without = (p: ChurchProfile) => ({
+      ...p,
+      free: { ...p.free, items: p.free.items.filter((i) => i.id !== item.id) },
+    });
+    patchChurch(church.id, uid, without);
+    closeFreeItem({ id: item.id })
+      .then(() => toast.show({ message: item.mine ? "Marked as taken" : "Item removed" }))
+      .catch(() => {
+        toast.show({ message: "That didn't go through. Try again." });
+        void reload();
+      });
+  }
+
+  const sections: { key: "board" | "free"; data: Row[] }[] = [
+    { key: "board", data: board.posts.map((post) => ({ part: "board", post })) },
+    { key: "free", data: free.items.map((item) => ({ part: "free", item })) },
+  ];
+
+  const header = (
+    <View className="gap-item">
+      <ChurchMedia media={profile.media} name={church.name} />
+      <View className="flex-row items-center gap-item">
+        <KindBadge kind="churches" iconId={church.iconId} size={56} />
+        <Text
+          className="flex-1"
+          style={{
+            fontFamily: fonts.bodyBold,
+            fontSize: 13,
+            lineHeight: 18,
+            color: kinds.churches.tone,
+          }}
+        >
+          Church
+        </Text>
+      </View>
+      <Text
+        accessibilityRole="header"
+        style={{
+          fontFamily: fonts.display,
+          fontSize: 28,
+          lineHeight: 34,
+          color: colors.foreground,
+        }}
+      >
+        {church.name}
+      </Text>
+      {church.description ? (
+        <Text
+          style={{ fontFamily: fonts.body, fontSize: 17, lineHeight: 24, color: colors.foreground }}
+        >
+          {church.description}
+        </Text>
+      ) : null}
+      <Joining profile={profile} uid={uid} onChanged={() => void reload()} />
+      {owner ? (
+        <Pressable
+          onPress={() => router.push(`/church-requests/${church.id}`)}
+          accessibilityRole="button"
+          accessibilityLabel={
+            profile.requests > 0 ? `Join requests, ${profile.requests} waiting` : "Join requests"
+          }
+          className="min-h-[56px] flex-row items-center gap-item rounded-control bg-secondary px-inset active:opacity-80"
+        >
+          <SymbolView
+            {...symbolProps("person.badge.plus")}
+            size={24}
+            tintColor={colors.primary}
+            style={{ width: 24, height: 24 }}
+          />
           <Text
+            className="flex-1"
             style={{
-              fontFamily: fonts.display,
-              fontSize: 28,
-              lineHeight: 34,
+              fontFamily: fonts.bodyBold,
+              fontSize: 17,
+              lineHeight: 22,
               color: colors.foreground,
             }}
           >
-            {church.name}
+            Join requests
           </Text>
-          {church.description ? (
-            <Text
-              style={{
-                fontFamily: fonts.body,
-                fontSize: 17,
-                lineHeight: 24,
-                color: colors.foreground,
-              }}
-            >
-              {church.description}
-            </Text>
-          ) : null}
-          <View>
-            {church.serviceTimes ? <Fact label="Services" value={church.serviceTimes} /> : null}
-            {church.address || church.place ? (
-              <Fact
-                label="Address"
-                value={church.address ?? church.place}
-                onPress={() =>
-                  void Linking.openURL(
-                    `https://maps.apple.com/?q=${encodeURIComponent(church.address ?? `${church.name} ${church.place}`)}`,
-                  )
-                }
-              />
+          <Text
+            style={{
+              fontFamily: fonts.bodyBold,
+              fontSize: 17,
+              lineHeight: 22,
+              color: profile.requests > 0 ? colors.primary : colors.mutedForeground,
+            }}
+          >
+            {profile.requests > 0 ? `${profile.requests} waiting` : "None"}
+          </Text>
+          <SymbolView
+            {...symbolProps("chevron.right")}
+            size={18}
+            tintColor={colors.mutedForeground}
+            style={{ width: 18, height: 18 }}
+          />
+        </Pressable>
+      ) : null}
+      <View>
+        {church.serviceTimes ? <Fact label="Services" value={church.serviceTimes} /> : null}
+        {church.address || church.place ? (
+          <Fact
+            label="Address"
+            value={church.address ?? church.place}
+            onPress={() =>
+              void Linking.openURL(
+                `https://maps.apple.com/?q=${encodeURIComponent(church.address ?? `${church.name} ${church.place}`)}`,
+              )
+            }
+          />
+        ) : null}
+        {church.phone ? (
+          <Fact
+            label="Phone"
+            value={church.phone}
+            onPress={() => void Linking.openURL(`tel:${church.phone}`)}
+          />
+        ) : null}
+        {church.website ? (
+          <Fact
+            label="Website"
+            value={church.website.replace(/^https?:\/\//, "")}
+            onPress={() =>
+              void Linking.openURL(
+                /^https?:\/\//.test(church.website ?? "")
+                  ? (church.website ?? "")
+                  : `https://${church.website}`,
+              )
+            }
+          />
+        ) : null}
+      </View>
+    </View>
+  );
+
+  return (
+    <SectionList
+      className="flex-1 bg-background"
+      contentInsetAdjustmentBehavior="automatic"
+      sections={sections}
+      keyExtractor={(row) =>
+        row.part === "board" ? `${row.post.kind}-${row.post.id}` : row.item.id
+      }
+      stickySectionHeadersEnabled={false}
+      ListHeaderComponent={header}
+      ItemSeparatorComponent={() => <View className="h-[12px]" />}
+      contentContainerStyle={{ ...readable, padding: 20, paddingBottom: insets.bottom + 32 }}
+      renderSectionHeader={({ section }) =>
+        section.key === "board" ? (
+          <PartTitle
+            title="Ministry Board"
+            open={board.open}
+            owner={owner}
+            onChange={(open) => void setOpen("board", open)}
+          />
+        ) : (
+          <PartTitle
+            title="Free"
+            open={free.open}
+            owner={owner}
+            onChange={(open) => void setOpen("free", open)}
+          />
+        )
+      }
+      renderItem={({ item: row }) =>
+        row.part === "board" ? (
+          <BoardRow post={row.post} />
+        ) : (
+          <FreeRow item={row.item} owner={owner} onClose={close} />
+        )
+      }
+      renderSectionFooter={({ section }) => {
+        if (section.key === "board") {
+          if (!board.visible)
+            return (
+              <Note>
+                Members of {church.name} can see its Ministry Board. Request to join to see it.
+              </Note>
+            );
+          return board.posts.length === 0 ? (
+            <Note>Ministries and needs this church lists will appear here.</Note>
+          ) : null;
+        }
+        if (!free.visible)
+          return (
+            <Note>
+              Members of {church.name} can see what it gives away. Request to join to see it.
+            </Note>
+          );
+        return (
+          <View className="gap-item" style={{ paddingTop: free.items.length > 0 ? 12 : 0 }}>
+            {free.items.length === 0 ? (
+              <Note>
+                Things given away at no cost, like clothes, furniture or food, will appear here.
+              </Note>
             ) : null}
-            {church.phone ? (
-              <Fact
-                label="Phone"
-                value={church.phone}
-                onPress={() => void Linking.openURL(`tel:${church.phone}`)}
-              />
-            ) : null}
-            {church.website ? (
-              <Fact
-                label="Website"
-                value={church.website.replace(/^https?:\/\//, "")}
-                onPress={() =>
-                  void Linking.openURL(
-                    /^https?:\/\//.test(church.website ?? "")
-                      ? (church.website ?? "")
-                      : `https://${church.website}`,
-                  )
-                }
+            {free.canAdd ? (
+              <Action
+                label="Offer something free"
+                kind="quiet"
+                onPress={() => router.push(`/free/${church.id}`)}
               />
             ) : null}
           </View>
-        </>
-      ) : (
-        <Text
-          style={{
-            fontFamily: fonts.body,
-            fontSize: 17,
-            lineHeight: 22,
-            color: colors.mutedForeground,
-          }}
-        >
-          {feed.status === "loading"
-            ? "Loading…"
-            : feed.status === "failed"
-              ? "We couldn't load this church. Go back and try again."
-              : "This church is no longer listed."}
-        </Text>
-      )}
-    </ScrollView>
+        );
+      }}
+    />
   );
 }

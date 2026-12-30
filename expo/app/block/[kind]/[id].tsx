@@ -9,17 +9,19 @@ import { clearBlocked, refreshPosts } from "@/lib/blocks";
 import { findPost } from "@/lib/feed";
 import type { Kind } from "@/lib/kinds";
 
-const kinds: Record<string, { api: "ministry" | "need" | "prayer"; feed: Kind }> = {
+// A free item sits on a church's page, so it has no list of its own to return to.
+const kinds: Record<string, { api: "ministry" | "need" | "prayer" | "free"; feed: Kind | null }> = {
   ministries: { api: "ministry", feed: "ministries" },
   needs: { api: "need", feed: "needs" },
   prayers: { api: "prayer", feed: "prayers" },
+  free: { api: "free", feed: null },
 };
 
 function BlockForm({ kind, id }: { kind: (typeof kinds)[string]; id: string }) {
   const toast = useToast();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const author = findPost(kind.feed, id)?.author;
+  const author = kind.feed ? findPost(kind.feed, id)?.author : undefined;
   const who = author ?? "this member";
 
   async function block() {
@@ -46,7 +48,8 @@ function BlockForm({ kind, id }: { kind: (typeof kinds)[string]; id: string }) {
         },
       });
       // Ministries have no list page of their own: they live on the home page.
-      router.dismissTo(kind.feed === "ministries" ? "/" : `/${kind.feed}`);
+      if (!kind.feed) router.back();
+      else router.dismissTo(kind.feed === "ministries" ? "/" : `/${kind.feed}`);
     } catch (failure) {
       const status = failure instanceof ApiError ? failure.status : 0;
       setError(

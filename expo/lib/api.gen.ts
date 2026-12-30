@@ -36,7 +36,7 @@ function _knownEnums(value: unknown, shape: EnumShape): unknown {
 }
 
 export interface BlockMemberInput {
-  kind: "ministry" | "need" | "prayer";
+  kind: "ministry" | "need" | "prayer" | "free";
   id: string;
 }
 export interface BlockMemberOutput {
@@ -44,6 +44,17 @@ export interface BlockMemberOutput {
 }
 export function blockMember(input: BlockMemberInput): Promise<BlockMemberOutput> {
   return api.post<BlockMemberOutput>(`/api/public/app-blocks`, input);
+}
+
+export interface CloseFreeItemInput {
+  id: string;
+}
+export interface CloseFreeItemOutput {
+  ok: boolean;
+}
+/** Takes an item off the Free section: its giver marks it as taken, or the church removes it. */
+export function closeFreeItem(input: CloseFreeItemInput): Promise<CloseFreeItemOutput> {
+  return api.delete<CloseFreeItemOutput>(`/api/public/app-free-items` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
 export interface CreateChurchInput {
@@ -112,6 +123,18 @@ export function createPrayer(input: CreatePrayerInput): Promise<CreatePrayerOutp
   return api.post<CreatePrayerOutput>(`/api/public/app-prayers`, input);
 }
 
+export interface DecideJoinRequestInput {
+  churchId: string;
+  requestId: string;
+  decision: "approve" | "decline";
+}
+export interface DecideJoinRequestOutput {
+  ok: boolean;
+}
+export function decideJoinRequest(input: DecideJoinRequestInput): Promise<DecideJoinRequestOutput> {
+  return api.post<DecideJoinRequestOutput>(`/api/public/app-church-requests`, input);
+}
+
 export interface DeleteMyAccountOutput {
   ok: boolean;
 }
@@ -128,6 +151,58 @@ export interface DeleteMyPostOutput {
 }
 export function deleteMyPost(input: DeleteMyPostInput): Promise<DeleteMyPostOutput> {
   return api.delete<DeleteMyPostOutput>(`/api/public/app-my-posts` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface GetChurchInput {
+  id: string;
+}
+export interface GetChurchOutput {
+  church: {
+    id: string;
+    name: string;
+    description: string;
+    place: string;
+    address: string | null;
+    serviceTimes: string | null;
+    phone: string | null;
+    website: string | null;
+    iconId: string | null;
+    lat: number | null;
+    lng: number | null;
+  };
+  media: {
+    url: string;
+    kind: "image" | "video" | "__unknown__";
+  }[];
+  membership: "none" | "pending" | "member" | "owner" | "__unknown__";
+  board: {
+    open: boolean;
+    visible: boolean;
+    posts: {
+      kind: "ministry" | "need" | "__unknown__";
+      id: string;
+      title: string;
+      body: string;
+      author: string | null;
+      wayId: string | null;
+    }[];
+  };
+  free: {
+    open: boolean;
+    visible: boolean;
+    canAdd: boolean;
+    items: {
+      id: string;
+      title: string;
+      description: string;
+      giver: string | null;
+      mine: boolean;
+    }[];
+  };
+  requests: number;
+}
+export function getChurch(input: GetChurchInput): Promise<GetChurchOutput> {
+  return api.get<GetChurchOutput>(`/api/public/app-church` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"media":{"items":{"props":{"kind":{"enum":["image","video"]}}}},"membership":{"enum":["none","pending","member","owner"]},"board":{"props":{"posts":{"items":{"props":{"kind":{"enum":["ministry","need"]}}}}}}}}) as GetChurchOutput);
 }
 
 export interface GetHomeOutput {
@@ -173,6 +248,17 @@ export function getMe(): Promise<GetMeOutput> {
   return api.get<GetMeOutput>(`/api/public/app-me`);
 }
 
+export interface LeaveChurchInput {
+  churchId: string;
+}
+export interface LeaveChurchOutput {
+  ok: boolean;
+}
+/** Withdraws a request to join, or leaves a church the member belongs to. */
+export function leaveChurch(input: LeaveChurchInput): Promise<LeaveChurchOutput> {
+  return api.delete<LeaveChurchOutput>(`/api/public/app-church` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface ListBlockedMembersOutput {
   members: {
     id: string;
@@ -205,6 +291,21 @@ export interface ListChurchesOutput {
 }
 export function listChurches(input: ListChurchesInput = {}): Promise<ListChurchesOutput> {
   return api.get<ListChurchesOutput>(`/api/public/app-churches` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface ListJoinRequestsInput {
+  churchId: string;
+}
+export interface ListJoinRequestsOutput {
+  requests: {
+    id: string;
+    name: string;
+    askedAt: string;
+  }[];
+}
+/** The people waiting for a church's answer; only the church itself may read them. */
+export function listJoinRequests(input: ListJoinRequestsInput): Promise<ListJoinRequestsOutput> {
+  return api.get<ListJoinRequestsOutput>(`/api/public/app-church-requests` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
 export interface ListMinistriesOutput {
@@ -309,8 +410,21 @@ export function markNotificationsRead(): Promise<MarkNotificationsReadOutput> {
   return api.post<MarkNotificationsReadOutput>(`/api/public/app-notifications`);
 }
 
+export interface OfferFreeItemInput {
+  churchId: string;
+  title: string;
+  description?: string;
+}
+export interface OfferFreeItemOutput {
+  id: string;
+}
+/** The church or one of its accepted members offers something at no cost. */
+export function offerFreeItem(input: OfferFreeItemInput): Promise<OfferFreeItemOutput> {
+  return api.post<OfferFreeItemOutput>(`/api/public/app-free-items`, input);
+}
+
 export interface ReportPostInput {
-  kind: "ministry" | "need" | "prayer";
+  kind: "ministry" | "need" | "prayer" | "free";
   id: string;
   reason: "unsafe" | "harassment" | "scam" | "spam" | "other";
   details: string;
@@ -320,6 +434,16 @@ export interface ReportPostOutput {
 }
 export function reportPost(input: ReportPostInput): Promise<ReportPostOutput> {
   return api.post<ReportPostOutput>(`/api/public/app-reports`, input);
+}
+
+export interface RequestToJoinChurchInput {
+  churchId: string;
+}
+export interface RequestToJoinChurchOutput {
+  membership: "pending" | "member" | "owner" | "__unknown__";
+}
+export function requestToJoinChurch(input: RequestToJoinChurchInput): Promise<RequestToJoinChurchOutput> {
+  return api.post<RequestToJoinChurchOutput>(`/api/public/app-church`, input).then((data) => _knownEnums(data, {"props":{"membership":{"enum":["pending","member","owner"]}}}) as RequestToJoinChurchOutput);
 }
 
 export interface SendTeamMessageInput {
@@ -341,6 +465,20 @@ export interface UnblockMemberOutput {
 }
 export function unblockMember(input: UnblockMemberInput): Promise<UnblockMemberOutput> {
   return api.delete<UnblockMemberOutput>(`/api/public/app-blocks` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface UpdateChurchSectionsInput {
+  churchId: string;
+  boardPublic?: boolean;
+  freePublic?: boolean;
+}
+export interface UpdateChurchSectionsOutput {
+  boardPublic: boolean;
+  freePublic: boolean;
+}
+/** The church chooses whether its Ministry Board and Free section are open to everyone. */
+export function updateChurchSections(input: UpdateChurchSectionsInput): Promise<UpdateChurchSectionsOutput> {
+  return api.patch<UpdateChurchSectionsOutput>(`/api/public/app-church`, input);
 }
 
 export interface UpdateMeInput {

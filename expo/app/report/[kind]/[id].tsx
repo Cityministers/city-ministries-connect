@@ -11,10 +11,12 @@ import { fonts, type Kind } from "@/lib/kinds";
 import { reportLimits, reportReasons } from "@/lib/limits";
 import { useThemeColors } from "@/lib/theme";
 
-const kinds: Record<string, { api: "ministry" | "need" | "prayer"; feed: Kind }> = {
+// A free item sits on a church's page, so it has no list of its own to return to.
+const kinds: Record<string, { api: "ministry" | "need" | "prayer" | "free"; feed: Kind | null }> = {
   ministries: { api: "ministry", feed: "ministries" },
   needs: { api: "need", feed: "needs" },
   prayers: { api: "prayer", feed: "prayers" },
+  free: { api: "free", feed: null },
 };
 
 type ReasonId = (typeof reportReasons)[number]["id"];
@@ -41,13 +43,14 @@ function ReportForm({ kind, id }: { kind: (typeof kinds)[string]; id: string }) 
     setError("");
     try {
       await reportPost({ kind: kind.api, id, reason, details: details.trim() });
-      refreshFeed(kind.feed);
+      if (kind.feed) refreshFeed(kind.feed);
       toast.show({
         message: "Thank you. The post is hidden while we review it.",
         duration: 6000,
       });
       // Ministries have no list page of their own: they live on the home page.
-      router.dismissTo(kind.feed === "ministries" ? "/" : `/${kind.feed}`);
+      if (!kind.feed) router.back();
+      else router.dismissTo(kind.feed === "ministries" ? "/" : `/${kind.feed}`);
     } catch (failure) {
       const status = failure instanceof ApiError ? failure.status : 0;
       setError(

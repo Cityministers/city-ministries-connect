@@ -106,6 +106,55 @@ export type Database = {
         }
         Relationships: []
       }
+      church_free_items: {
+        Row: {
+          church_id: string
+          created_at: string
+          description: string
+          id: string
+          owner_id: string
+          status: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          church_id: string
+          created_at?: string
+          description?: string
+          id?: string
+          owner_id: string
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          church_id?: string
+          created_at?: string
+          description?: string
+          id?: string
+          owner_id?: string
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "church_free_items_church_id_fkey"
+            columns: ["church_id"]
+            isOneToOne: false
+            referencedRelation: "churches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "church_free_items_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       church_members: {
         Row: {
           added_by: string | null
@@ -266,11 +315,13 @@ export type Database = {
         Row: {
           address: string
           avatar_url: string | null
+          board_public: boolean
           city: string
           country_code: string
           created_at: string
           current_period_end: string | null
           description: string
+          free_public: boolean
           gallery: NonNullable<Json>
           icon_id: string
           id: string
@@ -290,11 +341,13 @@ export type Database = {
         Insert: {
           address?: string
           avatar_url?: string | null
+          board_public?: boolean
           city?: string
           country_code?: string
           created_at?: string
           current_period_end?: string | null
           description?: string
+          free_public?: boolean
           gallery?: NonNullable<Json>
           icon_id?: string
           id?: string
@@ -313,11 +366,13 @@ export type Database = {
         Update: {
           address?: string
           avatar_url?: string | null
+          board_public?: boolean
           city?: string
           country_code?: string
           created_at?: string
           current_period_end?: string | null
           description?: string
+          free_public?: boolean
           gallery?: NonNullable<Json>
           icon_id?: string
           id?: string
@@ -1636,6 +1691,8 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      can_see_church_board: { Args: { _church_id: string }; Returns: boolean }
+      can_see_church_free: { Args: { _church_id: string }; Returns: boolean }
       cms_user_emails: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -1657,6 +1714,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      is_church_insider: { Args: { _church_id: string }; Returns: boolean }
       is_church_moderator: {
         Args: { _church_id: string; _user_id: string }
         Returns: boolean

@@ -17,7 +17,8 @@
             "enum": [
               "ministry",
               "need",
-              "prayer"
+              "prayer",
+              "free"
             ]
           },
           "id": {
@@ -43,6 +44,41 @@
         },
         "required": [
           "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "closeFreeItem",
+      "method": "DELETE",
+      "path": "/api/public/app-free-items",
+      "file": "src/routes/api/public/app-free-items.ts",
+      "summary": "Takes an item off the Free section: its giver marks it as taken, or the church removes it.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
         ],
         "additionalProperties": false
       }
@@ -308,6 +344,54 @@
       }
     },
     {
+      "name": "decideJoinRequest",
+      "method": "POST",
+      "path": "/api/public/app-church-requests",
+      "file": "src/routes/api/public/app-church-requests.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "churchId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "approve",
+              "decline"
+            ]
+          }
+        },
+        "required": [
+          "churchId",
+          "requestId",
+          "decision"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "deleteMyAccount",
       "method": "DELETE",
       "path": "/api/public/app-me",
@@ -367,6 +451,312 @@
         },
         "required": [
           "ok"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getChurch",
+      "method": "GET",
+      "path": "/api/public/app-church",
+      "file": "src/routes/api/public/app-church.ts",
+      "public": true,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "church": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "place": {
+                "type": "string"
+              },
+              "address": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "serviceTimes": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "phone": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "website": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "iconId": {
+                "default": null,
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "lat": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "lng": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "description",
+              "place",
+              "address",
+              "serviceTimes",
+              "phone",
+              "website",
+              "iconId",
+              "lat",
+              "lng"
+            ],
+            "additionalProperties": false
+          },
+          "media": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "url": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "image",
+                    "video"
+                  ]
+                }
+              },
+              "required": [
+                "url",
+                "kind"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "membership": {
+            "type": "string",
+            "enum": [
+              "none",
+              "pending",
+              "member",
+              "owner"
+            ]
+          },
+          "board": {
+            "type": "object",
+            "properties": {
+              "open": {
+                "type": "boolean"
+              },
+              "visible": {
+                "type": "boolean"
+              },
+              "posts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "ministry",
+                        "need"
+                      ]
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "body": {
+                      "type": "string"
+                    },
+                    "author": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "wayId": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "id",
+                    "title",
+                    "body",
+                    "author",
+                    "wayId"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "open",
+              "visible",
+              "posts"
+            ],
+            "additionalProperties": false
+          },
+          "free": {
+            "type": "object",
+            "properties": {
+              "open": {
+                "type": "boolean"
+              },
+              "visible": {
+                "type": "boolean"
+              },
+              "canAdd": {
+                "type": "boolean"
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "giver": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "mine": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "title",
+                    "description",
+                    "giver",
+                    "mine"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "open",
+              "visible",
+              "canAdd",
+              "items"
+            ],
+            "additionalProperties": false
+          },
+          "requests": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "church",
+          "media",
+          "membership",
+          "board",
+          "free",
+          "requests"
         ],
         "additionalProperties": false
       }
@@ -544,6 +934,41 @@
           "city",
           "zip",
           "onboarded"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "leaveChurch",
+      "method": "DELETE",
+      "path": "/api/public/app-church",
+      "file": "src/routes/api/public/app-church.ts",
+      "summary": "Withdraws a request to join, or leaves a church the member belongs to.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "churchId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "churchId"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
         ],
         "additionalProperties": false
       }
@@ -731,6 +1156,65 @@
         },
         "required": [
           "churches"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "listJoinRequests",
+      "method": "GET",
+      "path": "/api/public/app-church-requests",
+      "file": "src/routes/api/public/app-church-requests.ts",
+      "summary": "The people waiting for a church's answer; only the church itself may read them.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "churchId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "churchId"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "requests": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "askedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "askedAt"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "requests"
         ],
         "additionalProperties": false
       }
@@ -1287,6 +1771,54 @@
       }
     },
     {
+      "name": "offerFreeItem",
+      "method": "POST",
+      "path": "/api/public/app-free-items",
+      "file": "src/routes/api/public/app-free-items.ts",
+      "summary": "The church or one of its accepted members offers something at no cost.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "churchId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 60
+          },
+          "description": {
+            "default": "",
+            "type": "string",
+            "maxLength": 400
+          }
+        },
+        "required": [
+          "churchId",
+          "title"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "reportPost",
       "method": "POST",
       "path": "/api/public/app-reports",
@@ -1301,7 +1833,8 @@
             "enum": [
               "ministry",
               "need",
-              "prayer"
+              "prayer",
+              "free"
             ]
           },
           "id": {
@@ -1342,6 +1875,45 @@
         },
         "required": [
           "trackingCode"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "requestToJoinChurch",
+      "method": "POST",
+      "path": "/api/public/app-church",
+      "file": "src/routes/api/public/app-church.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "churchId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "churchId"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "membership": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "member",
+              "owner"
+            ]
+          }
+        },
+        "required": [
+          "membership"
         ],
         "additionalProperties": false
       }
@@ -1418,6 +1990,51 @@
         },
         "required": [
           "ok"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "updateChurchSections",
+      "method": "PATCH",
+      "path": "/api/public/app-church",
+      "file": "src/routes/api/public/app-church.ts",
+      "summary": "The church chooses whether its Ministry Board and Free section are open to everyone.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "churchId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "boardPublic": {
+            "type": "boolean"
+          },
+          "freePublic": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "churchId"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "boardPublic": {
+            "type": "boolean"
+          },
+          "freePublic": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "boardPublic",
+          "freePublic"
         ],
         "additionalProperties": false
       }
@@ -1550,26 +2167,31 @@
     "src/lib/account.server.ts": "sha256:7ef556456ee48025a101cbeb06a20b78412dae8ca3adb04eb13836d77182e84b",
     "src/lib/api-auth.server.ts": "sha256:c12e6943f3a7e396340aff50f630e1f78ec789352ce58ed69c778f0b11e953cc",
     "src/lib/api-route.ts": "sha256:fabfcda897ac0e5479e85ec6c8ea0939a3d89058eb8966cede6b41ce746247c0",
-    "src/lib/api-schemas/app-blocks.ts": "sha256:6c8a00e9fc82991b217c614b873db47386890392bdff4a0976f9548bfdc719d3",
+    "src/lib/api-schemas/app-blocks.ts": "sha256:a854c9901fdb22c2482a6bb751ea6c7b61cf28aec10b054ae139b3079529b063",
+    "src/lib/api-schemas/app-church.ts": "sha256:698974348cded0b0e4b8c68d86af3af7580df9c57d5b1439566e14aa32b778c0",
     "src/lib/api-schemas/app-feed.ts": "sha256:fd96cf28c99de8e6ec7310fb4499f1b168dda7bf6c52b43d7e17e1f93c452d96",
     "src/lib/api-schemas/app-home.ts": "sha256:7de26cb2c3387f5095d6bd81b3bc9922076aa00f7e384457324b2caa5dae00a5",
-    "src/lib/api-schemas/app-notifications.ts": "sha256:c0eaad4162981114ff7bbd2e79ddc406efc1320766b8bbc94e71ef3edd7632ef",
-    "src/lib/api-schemas/app-posting.ts": "sha256:fca860662ff456461953b7b4651a40401e54ad9db0c3ee03c0aa168974892bd5",
+    "src/lib/api-schemas/app-notifications.ts": "sha256:ef36b52da51042a0f0714abf2397a385cbe1c09ebffbbb8f2c26adeee3b72ed9",
+    "src/lib/api-schemas/app-posting.ts": "sha256:8f596fc4495909b87e89b7d187c662c96254a75ac02235a15e5d492ed75ce5d8",
     "src/lib/api-schemas/app-search.ts": "sha256:3ddd496281fc84528fbbe6d2233920f5e3a1e829fd99b954f0adaa8433aa8b7a",
     "src/lib/app-place.server.ts": "sha256:f54516ca089ff75d771fd3a5faf94cf0a32e182dd5110a51921bc9bce987d2c0",
     "src/lib/blocks.server.ts": "sha256:526e22830644672a19c5b6646733511451610aca5d51bd8270dab9dcd1fd08d7",
+    "src/lib/church-profile.server.ts": "sha256:499311f8eb0bcb10b904d7dfa836cf83b189c04e12fcc067bb27d4f4212214b4",
     "src/lib/church-register.server.ts": "sha256:26bd58c24eaf96293e9f4e858745e56f72ee8defac825fa4725ee65c8c373a30",
     "src/lib/cms.functions.ts": "sha256:feb7ff0698bb2c7b376e6855c6ebdf40e6e93efdf26f91cdbceec8f71bea9ec1",
     "src/lib/emails/ActivityAlertEmail.tsx": "sha256:025aa6d8b55df6af605ec513d370f0da577c18b1b83ddd652ef4eceeb20465f8",
     "src/lib/meetup-reminders.server.ts": "sha256:4dabd4820491678065075e866618a97fa4d6a4a6534b9dc0600d5e075f3c37b6",
-    "src/lib/report.server.ts": "sha256:9d8903c1aabf684fca80ffbf35618f36827f361fcc5771510d070f4339a6081c",
+    "src/lib/report.server.ts": "sha256:bb786857813ea03c7ea8adf99d873eab7c217a14ae334ab080cae714e5a98633",
     "src/lib/site-text.ts": "sha256:cfdedcef6d907e9fe84d249f7ab6dbc3dec65588e274d668d11e81b18f1a6dd4",
     "src/lib/social.server.ts": "sha256:31745d59ebe62fc994dc51cbd8873e4068d0165e597f0b19e417c8da52ebb6d8",
     "src/lib/supabase-auth-api.server.ts": "sha256:ef4eb2aba0cab401a98c3f07bc1e8b3a748971547d926c8e2f48db452efbd640",
     "src/router.tsx": "sha256:72b68964d3f55ba4f7dcf2a04aad9d97d7c61fabad13aec1d298f1e39ee59fcc",
     "src/routes/api/public/activity-alert.ts": "sha256:f970c4b3df1d7ed31d7ff4b9ba6c6deaf20ac564e8ae7d3fdf1b8d23a67e67ce",
-    "src/routes/api/public/app-blocks.ts": "sha256:5b189011afc9c40a30737461e8444e4e7afe9b8b2218e44c29df3a21f9d04029",
+    "src/routes/api/public/app-blocks.ts": "sha256:477340cc924e2a8f8717231552c5ab63b8c28261f96052b3675304e9b2c97db6",
+    "src/routes/api/public/app-church-requests.ts": "sha256:ff1875f54195f953193e20b28c11ac71bb679a97cdb4bccadc73282b39bd0b85",
+    "src/routes/api/public/app-church.ts": "sha256:dad0a239727481dfa29a1e742ccbd1e0c83c4f190a58e8f2543b4b4fba075e7e",
     "src/routes/api/public/app-churches.ts": "sha256:a6d5238b4199fd13bec7d6840b5385d0e5f3294042c2fbe216572ed6f614334b",
+    "src/routes/api/public/app-free-items.ts": "sha256:180c29225f849ccbea6c81eb31303809359cf68cec01ff4f901f5b0a0c6c8e34",
     "src/routes/api/public/app-home.ts": "sha256:020745d52e7c0857137dd2fd6d1d2b7ef2df45751281dd1734a4a0f3184c6e41",
     "src/routes/api/public/app-me.ts": "sha256:b8efc6aaeb361bbdcaebfc76df745457a501589804288fac52b70e4ae022db58",
     "src/routes/api/public/app-ministries.ts": "sha256:c5d78677a7989fe0feec90006bb116e5c8ec561998e2a812cf2f484a142f08cd",
@@ -1577,7 +2199,7 @@
     "src/routes/api/public/app-needs.ts": "sha256:aef06edf4ed1ffbaa4ebd339d38c6052ae4bfc431ed2d0426bd9d2b42f25d294",
     "src/routes/api/public/app-notifications.ts": "sha256:41a0cc8d9a3ebf7325eb5672fdcba8a4b744ff23dc9b5c8e2f2dcf49c46a6157",
     "src/routes/api/public/app-prayers.ts": "sha256:5bc1b7a471afc8600a4fabfabbc6511e5ee0ded4ed36b2b64b92fdc022288067",
-    "src/routes/api/public/app-reports.ts": "sha256:6c8cb2e90ff926c68cc8a4873f543ce90a1c8677edaee3a3b853e032c235eeb1",
+    "src/routes/api/public/app-reports.ts": "sha256:fc65e752b0190669a148c95c22454dcc0ed1d7d0299bc37504a1189c99d48b9f",
     "src/routes/api/public/app-team-messages.ts": "sha256:e93ced3c29244e3aa66a213c02ca13ac9556efb5c12a28a7cc526f0eb2a32b5c",
     "src/routes/api/public/meetup-reminders.ts": "sha256:15dede22959b3413d50ff56059b48ae5c069bd569e12bcc56034d8f36fd89040",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b",
