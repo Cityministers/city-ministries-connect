@@ -20,6 +20,7 @@ import { isEmbeddedWeb, LovablePreviewSafeArea } from "../components/lovable-pre
 import { LovablePreviewTextSelection } from "../components/lovable-preview-text-selection";
 import { LovableSimulatorGuard } from "../components/lovable-simulator-guard";
 import { platformStackOptions } from "../components/native/stackOptions";
+import { SplashGate } from "../components/Splash";
 import { OSBridge } from "../components/os/OSBridge";
 import { ExpandHost } from "../components/ui/ExpandCard";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
@@ -102,95 +103,97 @@ export default function RootLayout() {
                 <StatusBar style="light" />
                 <ExpandHost>
                   <LovableApiGate>
-                    <Stack
-                      screenOptions={{
-                        headerShown: false,
-                        ...platformStackOptions,
-                      }}
-                    >
-                      <Stack.Screen name="(tabs)" />
-                      <Stack.Screen
-                        name="post/[kind]/[id]"
-                        options={{
-                          headerShown: true,
-                          title: "",
-                          headerBackTitle: "Back",
-                          headerShadowVisible: false,
+                    <SplashGate>
+                      <Stack
+                        screenOptions={{
+                          headerShown: false,
+                          ...platformStackOptions,
                         }}
-                      />
-                      <Stack.Screen
-                        name="way/[id]"
-                        options={{
-                          headerShown: true,
-                          title: "",
-                          headerBackTitle: "Back",
-                          headerShadowVisible: false,
-                        }}
-                      />
-                      <Stack.Screen
-                        name="church/[id]"
-                        options={{
-                          headerShown: true,
-                          title: "",
-                          headerBackTitle: "Back",
-                          headerShadowVisible: false,
-                        }}
-                      />
-                      <Stack.Screen
-                        name="sign-in"
-                        options={{
-                          headerShown: true,
-                          title: "",
-                          headerBackTitle: "Back",
-                          headerShadowVisible: false,
-                        }}
-                      />
-                      <Stack.Screen
-                        name="sign-up"
-                        options={{
-                          headerShown: true,
-                          title: "",
-                          headerBackTitle: "Back",
-                          headerShadowVisible: false,
-                        }}
-                      />
-                      <Stack.Screen
-                        name="forgot-password"
-                        options={{
-                          headerShown: true,
-                          title: "",
-                          headerBackTitle: "Back",
-                          headerShadowVisible: false,
-                        }}
-                      />
-                      <Stack.Screen
-                        name="welcome"
-                        options={{
-                          headerShown: true,
-                          title: "",
-                          headerBackTitle: "Back",
-                          headerShadowVisible: false,
-                        }}
-                      />
-                      <Stack.Screen
-                        name="you"
-                        options={{
-                          headerShown: true,
-                          title: "",
-                          headerBackTitle: "Back",
-                          headerShadowVisible: false,
-                        }}
-                      />
-                      <Stack.Screen
-                        name="new/[kind]"
-                        options={{
-                          headerShown: true,
-                          title: "",
-                          headerBackTitle: "Back",
-                          headerShadowVisible: false,
-                        }}
-                      />
-                    </Stack>
+                      >
+                        <Stack.Screen name="(tabs)" />
+                        <Stack.Screen
+                          name="post/[kind]/[id]"
+                          options={{
+                            headerShown: true,
+                            title: "",
+                            headerBackTitle: "Back",
+                            headerShadowVisible: false,
+                          }}
+                        />
+                        <Stack.Screen
+                          name="way/[id]"
+                          options={{
+                            headerShown: true,
+                            title: "",
+                            headerBackTitle: "Back",
+                            headerShadowVisible: false,
+                          }}
+                        />
+                        <Stack.Screen
+                          name="church/[id]"
+                          options={{
+                            headerShown: true,
+                            title: "",
+                            headerBackTitle: "Back",
+                            headerShadowVisible: false,
+                          }}
+                        />
+                        <Stack.Screen
+                          name="sign-in"
+                          options={{
+                            headerShown: true,
+                            title: "",
+                            headerBackTitle: "Back",
+                            headerShadowVisible: false,
+                          }}
+                        />
+                        <Stack.Screen
+                          name="sign-up"
+                          options={{
+                            headerShown: true,
+                            title: "",
+                            headerBackTitle: "Back",
+                            headerShadowVisible: false,
+                          }}
+                        />
+                        <Stack.Screen
+                          name="forgot-password"
+                          options={{
+                            headerShown: true,
+                            title: "",
+                            headerBackTitle: "Back",
+                            headerShadowVisible: false,
+                          }}
+                        />
+                        <Stack.Screen
+                          name="welcome"
+                          options={{
+                            headerShown: true,
+                            title: "",
+                            headerBackTitle: "Back",
+                            headerShadowVisible: false,
+                          }}
+                        />
+                        <Stack.Screen
+                          name="you"
+                          options={{
+                            headerShown: true,
+                            title: "",
+                            headerBackTitle: "Back",
+                            headerShadowVisible: false,
+                          }}
+                        />
+                        <Stack.Screen
+                          name="new/[kind]"
+                          options={{
+                            headerShown: true,
+                            title: "",
+                            headerBackTitle: "Back",
+                            headerShadowVisible: false,
+                          }}
+                        />
+                      </Stack>
+                    </SplashGate>
                   </LovableApiGate>
                 </ExpandHost>
                 <ToastHost />

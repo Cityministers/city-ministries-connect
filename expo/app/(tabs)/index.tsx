@@ -3,6 +3,7 @@ import { FlatList, Platform, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useTabBarClearance } from "@/components/floating-tab-bar";
+import { TextLink } from "@/components/Form";
 import { KindBadge } from "@/components/KindBadge";
 import { KindIcon } from "@/components/KindIcon";
 import { Shelf } from "@/components/ui/Shelf";
@@ -85,35 +86,33 @@ export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const clearance = useTabBarClearance();
   const home = useHome();
-  const { signedIn, me } = useMe();
+  const { signedIn, me, loading: meLoading } = useMe();
   const ministries = useFeed("ministries");
   const newest = (ministries.data?.posts ?? []).slice(0, 8);
   const ways: Way[] = home.data?.ways ?? [];
 
   const header = (
     <View>
-      <View className="items-end px-margin pb-stack">
-        <Pressable
-          onPress={() => router.push(signedIn ? "/you" : "/sign-in")}
-          accessibilityRole="button"
-          className="min-h-[44px] items-center justify-center rounded-control bg-secondary px-inset active:opacity-80"
-        >
-          <Text
-            style={{
-              fontFamily: fonts.bodyBold,
-              fontSize: 17,
-              lineHeight: 22,
-              color: colors.foreground,
-            }}
+      {signedIn ? (
+        <View className="items-end px-margin pb-stack">
+          <Pressable
+            onPress={() => router.push("/you")}
+            accessibilityRole="button"
+            className="min-h-[44px] items-center justify-center rounded-control bg-secondary px-inset active:opacity-80"
           >
-            {signedIn
-              ? me?.name
-                ? `${me.name.split(" ")[0]}'s account`
-                : "Your account"
-              : "Sign in or create account"}
-          </Text>
-        </Pressable>
-      </View>
+            <Text
+              style={{
+                fontFamily: fonts.bodyBold,
+                fontSize: 17,
+                lineHeight: 22,
+                color: colors.foreground,
+              }}
+            >
+              {me?.name ? `${me.name.split(" ")[0]}'s account` : "Your account"}
+            </Text>
+          </Pressable>
+        </View>
+      ) : null}
       <View className="gap-item px-margin">
         <Text
           style={{
@@ -287,6 +286,13 @@ export default function HomeScreen() {
       keyExtractor={(way) => way.id}
       ListHeaderComponent={header}
       ListEmptyComponent={empty}
+      ListFooterComponent={
+        signedIn || meLoading ? undefined : (
+          <View className="mt-group px-margin">
+            <TextLink label="Sign in or create account" onPress={() => router.push("/sign-in")} />
+          </View>
+        )
+      }
       contentContainerStyle={{
         ...readable,
         paddingTop: Platform.OS === "ios" ? 16 : insets.top + 16,
