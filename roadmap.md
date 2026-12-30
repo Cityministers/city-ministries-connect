@@ -31,11 +31,15 @@
 - [x] App shares the website's accounts and content (owner's decision); app can read ministries, needs, prayers and churches
 - [x] App: four tabs (Ministries, Needs, Prayers, Churches) with post and church pages, cathedral glow look
 - [x] App: home screen (headline, View Ministry Map / View Needs, newest ministries, the 30 ways to minister with their icons and theology pages) and a Map tab (dark city map with pins per layer, list below)
-- [ ] App (queued next by the owner, Dec 29): sign-in and posting — the two items below; add Post a Prayer / Start Ministering / Post a Need buttons to the home screen once posting exists; add the active-only filter to the app's ministries list before sign-in lands
-- [ ] App: sign-in with Apple, Google and email — next step: run the supabase-auth-expo install (the phone's sign-in client file is generated at the start of the next turn), then build the screens
-- [ ] App: create ministry / need / prayer posts (needs sign-in)
+- [x] App (queued next by the owner, Dec 29): sign-in and posting — the two items below; add Post a Prayer / Start Ministering / Post a Need buttons to the home screen once posting exists; add the active-only filter to the app's ministries list before sign-in lands
+- [x] App: sign-in and create account with email and Google, forgot password, name/place step
+- [ ] App: Sign in with Apple — waits on the owner: needs her own Apple Developer credentials saved under Users → Sign in methods → Apple; then add the button (Apple requires it next to Google) and the Disconnect Apple step on account deletion
+- [x] App: create ministry / need / prayer posts, edit and delete own posts; search with filters on Churches, Needs, Prayers
 - [ ] App: report a post and block a member (needs sign-in); required before any store submission
-- [ ] App: profile with delete account, terms agreement at sign-up, privacy screen
+- [x] App: account page with delete account, terms agreement at sign-up, Terms and Privacy links
+- [ ] App: look up the "My motivation" passage text from the reference (members type it for now)
+- [ ] App: check sign-in and posting on the iPhone simulator; Google sign-in needs a real phone build
+- [ ] Publish the website so installed phones can reach sign-in, posting and search
 - [ ] App: Android map (needs a Google Maps key; Android shows the list with a note until then)
 - [ ] App: church prayer walls
 - [ ] App: its own icon in place of the placeholder

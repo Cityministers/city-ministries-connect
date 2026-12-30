@@ -1,13 +1,12 @@
 import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { FlatList, Pressable, Text, View } from "react-native";
+import { FlatList, Pressable, Switch, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AuthGate } from "@/components/AuthGate";
 import { CautionNote } from "@/components/CautionNote";
 import { Action, Field, FormScreen, Heading, Note, TextLink } from "@/components/Form";
 import { KindBadge } from "@/components/KindBadge";
-import { Toggle } from "@/components/native";
 import { useToast } from "@/components/ui/Toast";
 import { WayBadge } from "@/components/WayBadge";
 import { ApiError, createMinistry, createNeed, createPrayer, updateMyPost } from "@/lib/api.gen";
@@ -232,6 +231,7 @@ function PostForm({
   wayParam?: string;
   editId?: string;
 }) {
+  const colors = useThemeColors();
   const toast = useToast();
   const home = useHome();
   const { reload } = useMe();
@@ -430,12 +430,18 @@ function PostForm({
         </>
       )}
       {kind === "prayer" ? (
-        <Toggle
-          label="Post anonymously"
-          detail="Your name is not shown with this prayer."
-          value={anonymous}
-          onChange={setAnonymous}
-        />
+        <View className="min-h-[56px] flex-row items-center gap-item">
+          <View className="flex-1 gap-inline">
+            <Note tone="plain">Post anonymously</Note>
+            <Note>Your name is not shown with this prayer.</Note>
+          </View>
+          <Switch
+            accessibilityLabel="Post anonymously"
+            value={anonymous}
+            onValueChange={setAnonymous}
+            trackColor={{ true: colors.primary }}
+          />
+        </View>
       ) : null}
       {kind === "ministry" && !editId ? (
         <View className="gap-item">

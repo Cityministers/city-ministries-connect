@@ -125,9 +125,10 @@ function Account({ me }: { me: Me }) {
   }
 
   async function leave() {
+    // Leave this screen first: it needs an account, and would otherwise send a signed-out member to sign in.
+    router.replace("/");
     await signOut();
     clearMyPosts();
-    router.replace("/");
   }
 
   async function removeAccount() {
@@ -136,10 +137,10 @@ function Account({ me }: { me: Me }) {
     try {
       await deleteMyAccount();
       for (const kind of ["ministries", "needs", "prayers"] as const) refreshFeed(kind);
+      router.replace("/");
       await signOut();
       clearMyPosts();
       toast.show({ message: "Your account was deleted", duration: 6000 });
-      router.replace("/");
     } catch {
       setError("We couldn't delete your account. Check your connection and try again.");
       setDeleting(false);
