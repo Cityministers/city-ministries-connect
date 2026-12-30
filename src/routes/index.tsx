@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { HandHeart, HeartHandshake, MapPin, MessageCircle, Sparkles, UsersRound } from "lucide-react";
+import { HandHeart, HeartHandshake, MapPin, MessageCircle, ShieldAlert, Sparkles, UsersRound } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useSiteText } from "@/lib/site-text";
 import { AccountMenu } from "@/components/AccountMenu";
@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/dialog";
 import {
   ministries,
+  ministryCautions,
   ministryReflections,
   ministryScriptures,
   toneStyles,
@@ -310,6 +311,22 @@ function HomePage() {
                     <p className="text-lg leading-relaxed text-mist/85 sm:text-xl">
                       {t(ministry.description)}
                     </p>
+                    {(ministryCautions[ministry.id] ?? []).length > 0 && (
+                      <div
+                        role="note"
+                        className="flex flex-col gap-2 rounded-lg bg-tone-amber/10 p-4 ring-1 ring-tone-amber/55"
+                      >
+                        <p className="flex items-center gap-2 text-lg font-bold text-sand">
+                          <ShieldAlert className="size-5 shrink-0 text-tone-amber" aria-hidden="true" />
+                          {t("Please use caution")}
+                        </p>
+                        {(ministryCautions[ministry.id] ?? []).map((p) => (
+                          <p key={p.slice(0, 32)} className="text-base leading-relaxed text-mist/95 sm:text-lg">
+                            {t(p)}
+                          </p>
+                        ))}
+                      </div>
+                    )}
                     {(ministryReflections[ministry.id] ?? []).length > 0 && (
                       <div className="mt-1 flex flex-col gap-3">
                         {(ministryReflections[ministry.id] ?? []).map((p) => (

@@ -19,6 +19,7 @@ export interface GetHomeOutput {
       reference: string;
       text: string;
     }[];
+    caution: string[];
   }[];
 }
 export function getHome(): Promise<GetHomeOutput> {

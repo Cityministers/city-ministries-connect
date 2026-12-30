@@ -1,0 +1,1 @@
+GRANT SELECT (updated_by) ON public.site_content TO authenticated;

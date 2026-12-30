@@ -1,4 +1,5 @@
 import { useLocalSearchParams } from "expo-router";
+import { ShieldAlert } from "lucide-react-native";
 import { ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -33,6 +34,31 @@ export default function WayScreen() {
             <Text style={{ fontFamily: fonts.body, fontSize: 17, lineHeight: 24, color: wayTone(way.tone) }}>
               {way.tagline}
             </Text>
+          ) : null}
+          {(way.caution ?? []).length > 0 ? (
+            <View
+              accessibilityRole="alert"
+              className="gap-inline rounded-control p-inset"
+              style={{ borderWidth: 1, borderColor: wayTone("amber"), backgroundColor: colors.card }}
+            >
+              <View className="flex-row items-center gap-inline">
+                <ShieldAlert size={22} color={wayTone("amber")} strokeWidth={2} />
+                <Text
+                  className="flex-1"
+                  style={{ fontFamily: fonts.bodyBold, fontSize: 18, lineHeight: 24, color: colors.foreground }}
+                >
+                  Please use caution
+                </Text>
+              </View>
+              {(way.caution ?? []).map((paragraph) => (
+                <Text
+                  key={paragraph.slice(0, 32)}
+                  style={{ fontFamily: fonts.body, fontSize: 17, lineHeight: 26, color: colors.foreground }}
+                >
+                  {paragraph}
+                </Text>
+              ))}
+            </View>
           ) : null}
           {way.reflection.map((paragraph) => (
             <Text

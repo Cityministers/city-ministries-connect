@@ -9,6 +9,8 @@ export const AppWay = z.object({
   tone: z.string(),
   reflection: z.array(z.string()),
   scriptures: z.array(z.object({ reference: z.string(), text: z.string() })),
+  /** The owner's safety note for this ministry type; empty for most. */
+  caution: z.array(z.string()).default([]),
 });
 
 export const AppHome = z.object({

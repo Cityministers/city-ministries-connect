@@ -41,3 +41,9 @@
 - [ ] App: its own icon in place of the placeholder
 - [ ] Website: once the app is live, turn the site into a page that points to the app plus the admin CMS sign-in (owner's plan; do not start until the owner says so)
 - [ ] App: Apple checklist and store listing
+
+## Dec 30 2026
+- [x] Babysit ministry: owner's safety caution on the website popup and the app's ministry page
+- [x] Security: volunteer list, volunteer RSVPs, post comments and page wording no longer readable in full by anyone (1 grouped issue)
+- [ ] Publish the website so the live volunteer page shows its list again (the live site still reads the list the old way); waits on the owner
+- [ ] Not checked: saving page wording in the CMS as an admin after the access tightening

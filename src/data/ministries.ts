@@ -725,6 +725,17 @@ export const mapMinistries = ministries.filter((m) => m.position);
 export type Scripture = { text: string; reference: string };
 
 /**
+ * The owner's safety note for a ministry type, keyed by ministry id.
+ * Shown with that ministry on the website and in the phone app.
+ */
+export const ministryCautions: Record<string, string[]> = {
+  babysit: [
+    "We are not suggesting you leave your children with just anyone from the internet. We mainly offer this option for fellow church members who are already well acquainted with each other.",
+    "Take every precaution before leaving your child with a babysitter for any reason — for example, a background check, a look at where your child will be cared for, and references for the sitter.",
+  ],
+};
+
+/**
  * Theological and historical reflection on why each ministry type matters,
  * keyed by ministry id. Shown above that ministry's scriptures.
  */

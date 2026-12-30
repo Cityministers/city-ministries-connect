@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowLeft, BellRing, CalendarDays, MapPin, Users, UsersRound } from "lucide-react";
 import { toast } from "sonner";
@@ -9,8 +10,9 @@ import { BrandLogo } from "@/components/BrandLogo";
 import { SiteNav } from "@/components/SiteNav";
 import { AccountMenu } from "@/components/AccountMenu";
 import { PostProjectForm } from "@/components/volunteer/PostProjectForm";
+import { getVolunteerBoard, getVolunteerProfileLinks } from "@/lib/volunteer.functions";
 
-type Signup = { id: string; user_id: string | null; display_name: string; city: string; zip: string };
+type Signup = { id: string; displayName: string; city: string; avatarUrl: string | null };
 type Project = {
   id: string; title: string; description: string; starts_at: string; location: string; city: string; zip: string;
 };
@@ -43,34 +45,40 @@ function VolunteerPage() {
   const [signups, setSignups] = useState<Signup[]>([]);
   const [projects, setProjects] = useState<Project[]>([]);
   const [rsvps, setRsvps] = useState<Rsvp[]>([]);
-  const [avatars, setAvatars] = useState<Record<string, string | null>>({});
+  // Filled in for signed-in members only: which profile each name belongs to.
+  const [links, setLinks] = useState<Record<string, string>>({});
+  const [mineId, setMineId] = useState<string | null>(null);
+  const fetchBoard = useServerFn(getVolunteerBoard);
+  const fetchLinks = useServerFn(getVolunteerProfileLinks);
   const [tab, setTab] = useState<"rsvp" | "waiting">("rsvp");
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
-    const [s, p] = await Promise.all([
-      supabase.from("volunteer_signups").select("id,user_id,display_name,city,zip").ilike("city", city),
+    const [board, p] = await Promise.all([
+      fetchBoard({ data: { city } }).catch(() => ({ signups: [], rsvps: [] })),
       supabase.from("volunteer_projects").select("id,title,description,starts_at,location,city,zip")
         .eq("status", "approved").ilike("city", city).gte("starts_at", new Date().toISOString()).order("starts_at"),
     ]);
-    const sl = (s.data ?? []) as Signup[];
-    const pl = (p.data ?? []) as Project[];
-    setSignups(sl);
-    setProjects(pl);
-    if (pl.length) {
-      const r = await supabase.from("volunteer_rsvps").select("project_id,signup_id").in("project_id", pl.map((x) => x.id));
-      setRsvps((r.data ?? []) as Rsvp[]);
-    } else setRsvps([]);
-    const ids = sl.map((x) => x.user_id).filter(Boolean) as string[];
-    if (ids.length) {
-      const pr = await supabase.from("profiles").select("id,avatar_url").in("id", ids);
-      setAvatars(Object.fromEntries((pr.data ?? []).map((x) => [x.id, x.avatar_url])));
+    setSignups(board.signups);
+    setProjects((p.data ?? []) as Project[]);
+    setRsvps(board.rsvps.map((r) => ({ project_id: r.projectId, signup_id: r.signupId })));
+    if (userId) {
+      // A member can read only their own place on the list.
+      const [own, l] = await Promise.all([
+        supabase.from("volunteer_signups").select("id").eq("user_id", userId).ilike("city", city).order("created_at").limit(1),
+        fetchLinks({ data: { city } }).catch(() => ({})),
+      ]);
+      setMineId(own.data?.[0]?.id ?? null);
+      setLinks(l);
+    } else {
+      setMineId(null);
+      setLinks({});
     }
-  }, [city]);
+  }, [city, userId, fetchBoard, fetchLinks]);
 
   useEffect(() => { void load(); }, [load]);
 
-  const mine = signups.find((s) => userId && s.user_id === userId);
+  const mine = mineId ? (signups.find((s) => s.id === mineId) ?? { id: mineId }) : undefined;
   const rsvpSet = useMemo(() => new Set(rsvps.map((r) => r.signup_id)), [rsvps]);
   const rsvpd = signups.filter((s) => rsvpSet.has(s.id));
   const waiting = signups.filter((s) => !rsvpSet.has(s.id));
@@ -200,22 +208,23 @@ function VolunteerPage() {
           </div>
           <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
             {list.map((s) => {
-              const av = s.user_id ? avatars[s.user_id] : null;
+              const av = s.avatarUrl;
+              const profileId = links[s.id];
               const inner = (
                 <>
                   {av ? <img src={av} alt="" className="size-11 rounded-full object-cover" /> : (
-                    <span className="grid size-11 place-items-center rounded-full bg-ink text-lg font-bold ring-1 ring-mist/30">{s.display_name.slice(0, 1)}</span>
+                    <span className="grid size-11 place-items-center rounded-full bg-ink text-lg font-bold ring-1 ring-mist/30">{s.displayName.slice(0, 1)}</span>
                   )}
                   <span className="min-w-0">
-                    <span className="block truncate text-lg font-semibold">{s.display_name}</span>
-                    <span className="block text-sm text-mist/75">{s.city} {s.zip}</span>
+                    <span className="block truncate text-lg font-semibold">{s.displayName}</span>
+                    <span className="block text-sm text-mist/75">{s.city}</span>
                   </span>
                 </>
               );
               const cls = "flex items-center gap-3 rounded-xl bg-ink-soft/50 px-3 py-2 ring-1 ring-mist/20";
               return (
                 <li key={s.id}>
-                  {s.user_id ? <Link to="/people/$id" params={{ id: s.user_id }} className={cls}>{inner}</Link> : <div className={cls}>{inner}</div>}
+                  {profileId ? <Link to="/people/$id" params={{ id: profileId }} className={cls}>{inner}</Link> : <div className={cls}>{inner}</div>}
                 </li>
               );
             })}

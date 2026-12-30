@@ -8,6 +8,20 @@
       "when": 1791383759312,
       "tag": "0000_ministry_motivation",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798612543973,
+      "tag": "0001_tighten_public_reads_volunteer_comments_site_content",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798612567096,
+      "tag": "0002_site_content_admin_save_columns",
+      "breakpoints": true
     }
   ]
 }

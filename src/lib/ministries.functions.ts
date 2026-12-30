@@ -87,9 +87,11 @@ export const listUserMinistries = createServerFn({ method: "GET" }).handler(
 
     // Public like and comment counts, so cards show real engagement.
     const postIds = data.map((r) => r.id);
+    // Comment text is private to the server; only the per-post count leaves it.
+    const { supabaseAdmin: counter } = await import("@/integrations/supabase/client.server");
     const [{ data: likeRows }, { data: commentRows }] = await Promise.all([
       supabase.from("post_reactions").select("post_id").eq("post_type", "ministry").in("post_id", postIds),
-      supabase.from("post_comments").select("post_id").eq("post_type", "ministry").in("post_id", postIds),
+      counter.from("post_comments").select("post_id").eq("post_type", "ministry").in("post_id", postIds),
     ]);
     const tally = (rows: { post_id: string }[] | null) => {
       const map = new Map<string, number>();

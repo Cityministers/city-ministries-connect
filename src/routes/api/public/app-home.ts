@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { ministries, ministryReflections, ministryScriptures } from "@/data/ministries";
+import { ministries, ministryCautions, ministryReflections, ministryScriptures } from "@/data/ministries";
 import { AppHome } from "@/lib/api-schemas/app-home";
 import { apiGet, apiHandlers } from "@/lib/api-route";
 
@@ -28,6 +28,7 @@ export const Route = createFileRoute("/api/public/app-home")({
               tagline: m.tagline ?? "",
               tone: m.tone,
               reflection: ministryReflections[m.id] ?? [],
+              caution: ministryCautions[m.id] ?? [],
               scriptures: (ministryScriptures[m.id] ?? []).map((s) => ({ reference: s.reference, text: s.text })),
             })),
           };
