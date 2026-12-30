@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { useEffect, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, Text, useWindowDimensions, View } from "react-native";
 import { SymbolView } from "expo-symbols";
 
 import { Action, Field, FormScreen, Heading, Note, TextLink } from "@/components/Form";
@@ -19,6 +19,7 @@ export default function SignUpScreen() {
   const { next, church } = useLocalSearchParams<{ next?: string; church?: string }>();
   const forChurch = church === "1";
   const colors = useThemeColors();
+  const { width } = useWindowDimensions();
   const home = useHome();
   const { signedIn, me } = useMe();
   const [email, setEmail] = useState("");
@@ -114,13 +115,16 @@ export default function SignUpScreen() {
         textContentType="newPassword"
         help="At least 8 characters."
       />
-      <View className="gap-inline">
+      {/* One line: the box ticks, the two underlined names open the documents. */}
+      <View className="min-h-[52px] flex-row items-center gap-item">
         <Pressable
           onPress={() => setAgreed((value) => !value)}
           accessibilityRole="checkbox"
           accessibilityState={{ checked: agreed }}
-          accessibilityLabel="I agree to the Terms and the Privacy Policy"
-          className="min-h-[52px] flex-row items-center gap-item active:opacity-70"
+          aria-checked={agreed}
+          accessibilityLabel="I agree to the Terms and Privacy Policy"
+          hitSlop={8}
+          className="min-h-[44px] justify-center active:opacity-70"
         >
           <View
             className="h-[30px] w-[30px] items-center justify-center rounded-control"
@@ -139,22 +143,37 @@ export default function SignUpScreen() {
               />
             ) : null}
           </View>
-          <Text
-            className="flex-1"
-            style={{
-              fontFamily: fonts.body,
-              fontSize: 17,
-              lineHeight: 24,
-              color: colors.foreground,
-            }}
-          >
-            I agree to the Terms and the Privacy Policy
-          </Text>
         </Pressable>
-        <View className="flex-row gap-group">
-          <TextLink label="Read the Terms" onPress={() => open(home.data?.termsUrl)} />
-          <TextLink label="Read the Privacy Policy" onPress={() => open(home.data?.privacyUrl)} />
-        </View>
+        <Text
+          className="flex-1"
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.8}
+          onPress={() => setAgreed((value) => !value)}
+          style={{
+            fontFamily: fonts.body,
+            fontSize: width < 340 ? 13 : width < 380 ? 14 : 16,
+            lineHeight: 24,
+            color: colors.foreground,
+          }}
+        >
+          I agree to the{" "}
+          <Text
+            accessibilityRole="link"
+            onPress={() => open(home.data?.termsUrl)}
+            style={{ textDecorationLine: "underline" }}
+          >
+            Terms
+          </Text>{" "}
+          and{" "}
+          <Text
+            accessibilityRole="link"
+            onPress={() => open(home.data?.privacyUrl)}
+            style={{ textDecorationLine: "underline" }}
+          >
+            Privacy Policy
+          </Text>
+        </Text>
       </View>
       {error ? <Note tone="error">{error}</Note> : null}
       <Action
