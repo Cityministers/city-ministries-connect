@@ -14,6 +14,43 @@ import { useThemeColors } from "@/lib/theme";
 const WIDE = 200;
 const TALL = 150;
 
+/**
+ * Sample pictures for trying out the home page's Free row. They live only in the app, never in
+ * the database, and open nothing. Set SHOW_SAMPLES to false (or delete this block and
+ * assets/free-samples) once real items fill the row.
+ */
+const SHOW_SAMPLES = true;
+const SAMPLES = [
+  { id: "sample-coat", label: "winter coat", source: require("../assets/free-samples/coat.jpg") },
+  {
+    id: "sample-chair",
+    label: "wooden chair",
+    source: require("../assets/free-samples/chair.jpg"),
+  },
+  { id: "sample-food", label: "box of food", source: require("../assets/free-samples/food.jpg") },
+  { id: "sample-bike", label: "child's bike", source: require("../assets/free-samples/bike.jpg") },
+  {
+    id: "sample-books",
+    label: "books and games",
+    source: require("../assets/free-samples/books.jpg"),
+  },
+  { id: "sample-lamp", label: "table lamp", source: require("../assets/free-samples/lamp.jpg") },
+] as const;
+type Sample = (typeof SAMPLES)[number];
+
+function SampleCard({ sample }: { sample: Sample }) {
+  const colors = useThemeColors();
+  return (
+    <Image
+      source={sample.source}
+      contentFit="cover"
+      transition={150}
+      accessibilityLabel={`Sample picture: ${sample.label}`}
+      style={{ width: "100%", height: TALL, borderRadius: 14, backgroundColor: colors.muted }}
+    />
+  );
+}
+
 /** A free item's picture, or a plain gift tile when it has none; the size is fixed so nothing jumps. */
 export function FreePhoto({
   url,
@@ -113,7 +150,17 @@ export function FreeShelf() {
       >
         Free
       </Text>
-      {!free.items && free.status !== "failed" ? (
+      {SHOW_SAMPLES ? (
+        <Shelf<FreeListing | Sample>
+          data={[...(free.items ?? []), ...SAMPLES]}
+          keyExtractor={(item) => item.id}
+          itemWidth={WIDE}
+          accessibilityLabel="Free items"
+          renderItem={(item) =>
+            "source" in item ? <SampleCard sample={item} /> : <FreeCard item={item} />
+          }
+        />
+      ) : !free.items && free.status !== "failed" ? (
         <View className="flex-row gap-item px-margin" accessibilityLabel="Loading">
           {[0, 1].map((i) => (
             <View key={i} className="gap-stack" style={{ width: WIDE }}>
