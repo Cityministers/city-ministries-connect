@@ -6,6 +6,25 @@ export { ApiError } from "./lovable-api";
 
 setTokenProvider(getAccessToken);
 
+export interface GetHomeOutput {
+  headline: string;
+  tagline: string;
+  ways: {
+    id: string;
+    label: string;
+    tagline: string;
+    tone: string;
+    reflection: string[];
+    scriptures: {
+      reference: string;
+      text: string;
+    }[];
+  }[];
+}
+export function getHome(): Promise<GetHomeOutput> {
+  return api.get<GetHomeOutput>(`/api/public/app-home`);
+}
+
 export interface ListChurchesOutput {
   churches: {
     id: string;

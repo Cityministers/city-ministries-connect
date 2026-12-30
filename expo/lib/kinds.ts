@@ -44,14 +44,6 @@ export const kinds: Record<
   },
 };
 
-export const tabOrder: Kind[] = ["ministries", "needs", "prayers", "churches"];
-export const tabRoute: Record<Kind, string> = {
-  ministries: "index",
-  needs: "needs",
-  prayers: "prayers",
-  churches: "churches",
-};
-
 export const fonts = {
   display: "Fraunces_600SemiBold",
   body: "Karla_400Regular",

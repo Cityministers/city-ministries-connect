@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useTabBarClearance } from "@/components/floating-tab-bar";
 import { KindBadge } from "@/components/KindBadge";
-import { useFeed } from "@/lib/feed";
+import { useFeed, type FeedState } from "@/lib/feed";
 import { fonts, kinds, type Kind } from "@/lib/kinds";
 import { readable } from "@/lib/layout";
 import { useThemeColors } from "@/lib/theme";
@@ -27,12 +27,19 @@ function Skeleton() {
   );
 }
 
+type FeedHandle = FeedState & { retry: () => void; refresh: () => void };
+
 /** One tab: a kind of thing, newest first, straight on the ground. */
 export function Feed({ kind }: { kind: Kind }) {
+  const feed = useFeed(kind);
+  return <FeedList kind={kind} feed={feed} />;
+}
+
+/** The rows of one kind. `bare` drops the screen title and top room, for a list that sits under something else. */
+export function FeedList({ kind, feed, bare = false }: { kind: Kind; feed: FeedHandle; bare?: boolean }) {
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
   const clearance = useTabBarClearance();
-  const feed = useFeed(kind);
   const k = kinds[kind];
 
   const rows: Row[] =
@@ -77,11 +84,11 @@ export function Feed({ kind }: { kind: Kind }) {
       className="flex-1 bg-background"
       data={rows}
       keyExtractor={(row) => row.id}
-      ListHeaderComponent={header}
+      ListHeaderComponent={bare ? undefined : header}
       ListEmptyComponent={empty}
       contentContainerStyle={{
         ...readable,
-        paddingTop: Platform.OS === "ios" ? 16 : insets.top + 16,
+        paddingTop: bare ? 0 : Platform.OS === "ios" ? 16 : insets.top + 16,
         paddingBottom: Platform.OS === "web" ? clearance : 16,
       }}
       refreshControl={

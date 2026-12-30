@@ -3,6 +3,86 @@
   "unknownEnumValue": "__unknown__",
   "operations": [
     {
+      "name": "getHome",
+      "method": "GET",
+      "path": "/api/public/app-home",
+      "file": "src/routes/api/public/app-home.ts",
+      "public": true,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "headline": {
+            "type": "string"
+          },
+          "tagline": {
+            "type": "string"
+          },
+          "ways": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "tagline": {
+                  "type": "string"
+                },
+                "tone": {
+                  "type": "string"
+                },
+                "reflection": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "scriptures": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "reference": {
+                        "type": "string"
+                      },
+                      "text": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "reference",
+                      "text"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "label",
+                "tagline",
+                "tone",
+                "reflection",
+                "scriptures"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "headline",
+          "tagline",
+          "ways"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "listChurches",
       "method": "GET",
       "path": "/api/public/app-churches",
@@ -416,14 +496,29 @@
   ],
   "sources": {
     "expo/lib/lovable-api-version.ts": "sha256:bbc28bb4d07a1e7199dd69f190bbfaac8cdd318c897aebaf1647153f5536ce16",
+    "src/assets/post-clothes.jpg": "sha256:3ee8e4a87fc97becc789531d49f03ac1a8e8838646140bab1631155cda6bc784",
+    "src/assets/post-coffee-2.jpg": "sha256:4a19cfb5fa799ee9c495111a337cf1b468663a8b9724372237eacc269f2c0390",
+    "src/assets/post-coffee-3.jpg": "sha256:cf6a31e1bbc89124675b1c98c8520d05e55fc1ada6e723adde3c90e95c834952",
+    "src/assets/post-coffee-4.jpg": "sha256:a6a803843993b2626bfc973a56dd25532320da05a4b1fb3d1abb323ede37154b",
+    "src/assets/post-coffee-clip.mp4": "sha256:2d433bcd81ad2f03defbb18dd95a8e07f1e859a49353456a64dc44841c118e66",
+    "src/assets/post-coffee.jpg": "sha256:3ab2324750e60e0b6c76fc4739301f83894b526157e645fc7f211c53548fe9f6",
+    "src/assets/post-ride.jpg": "sha256:95b3d028194568e4232e28950ac57d182a4d7e99ebd7f9cf3bf1d2de70f3301f",
+    "src/assets/poster-james.jpg": "sha256:cd137b699b6f61cfd856a81ae52236227a0ff22fe66a5561fcfcdccdd018ee73",
+    "src/assets/poster-maria.jpg": "sha256:9f088276a0f5f24ae96412752ee14df230f0ba197bc36e2540952548ff8c57a4",
+    "src/assets/poster-ruth.jpg": "sha256:642e5a73eb1078a09d33a23b14f3f0eee5dd41e8fc4d269ef43ef52dcbbc0813",
+    "src/assets/poster-sam.jpg": "sha256:869e5bf31372a4cc8c1352523b8713eb7daebe619e5ffe037b374a8900b05e7b",
+    "src/data/ministries.ts": "sha256:07e6030d8cbf2642b73bfa990fceb905dbe42ba4411deb06f04276465e7ea13e",
     "src/integrations/supabase/client.server.ts": "sha256:56ec7f9ac40ccdf96d8aba4f7fe33a586590ac63420b81e6cd5dc1e4777ee28e",
     "src/lib/api-auth.server.ts": "sha256:c12e6943f3a7e396340aff50f630e1f78ec789352ce58ed69c778f0b11e953cc",
     "src/lib/api-route.ts": "sha256:fabfcda897ac0e5479e85ec6c8ea0939a3d89058eb8966cede6b41ce746247c0",
     "src/lib/api-schemas/app-feed.ts": "sha256:f5dd67879f096db884d0bc792b8edabfd4e81d1da1f220ee40dfca5667fc4167",
+    "src/lib/api-schemas/app-home.ts": "sha256:1c03ec81dc82bd01074b103d6f1162b3881133266f8566887239f8ecbbe363cd",
     "src/lib/emails/ActivityAlertEmail.tsx": "sha256:025aa6d8b55df6af605ec513d370f0da577c18b1b83ddd652ef4eceeb20465f8",
     "src/lib/meetup-reminders.server.ts": "sha256:4dabd4820491678065075e866618a97fa4d6a4a6534b9dc0600d5e075f3c37b6",
+    "src/lib/supabase-auth-api.server.ts": "sha256:ef4eb2aba0cab401a98c3f07bc1e8b3a748971547d926c8e2f48db452efbd640",
     "src/routes/api/public/activity-alert.ts": "sha256:f970c4b3df1d7ed31d7ff4b9ba6c6deaf20ac564e8ae7d3fdf1b8d23a67e67ce",
     "src/routes/api/public/app-churches.ts": "sha256:6577a86f2da0916daf88629c95e1cf9e5729fc56caff861c1508ecc6ed0c339b",
+    "src/routes/api/public/app-home.ts": "sha256:0b95adbf7d2dd5218afd3c279aca3f9ae655b9299ef10c9e2bc0ea0d4c2c2fb0",
     "src/routes/api/public/app-ministries.ts": "sha256:c4b2d4f7e5b073508780f86becb5995c38c2b16556804082616c5131fd24af0a",
     "src/routes/api/public/app-needs.ts": "sha256:3a396ed4eec39a32d6b8c128ec78f6d48a245aa6e2f1ce37e55b216b47c9b4de",
     "src/routes/api/public/app-prayers.ts": "sha256:56429804d803e82a9812c6df058c4c52242f7fa648fe1451559f3e91845543cc",

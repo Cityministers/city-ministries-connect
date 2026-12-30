@@ -29,11 +29,13 @@
 - [x] Website: privacy policy page linked from footer and sign-up
 - [x] App shares the website's accounts and content (owner's decision); app can read ministries, needs, prayers and churches
 - [x] App: four tabs (Ministries, Needs, Prayers, Churches) with post and church pages, cathedral glow look
+- [x] App: home screen (headline, View Ministry Map / View Needs, newest ministries, the 30 ways to minister with their icons and theology pages) and a Map tab (dark city map with pins per layer, list below)
+- [ ] App (queued next by the owner, Dec 29): sign-in and posting — the two items below; add Post a Prayer / Start Ministering / Post a Need buttons to the home screen once posting exists; add the active-only filter to the app's ministries list before sign-in lands
 - [ ] App: sign-in with Apple, Google and email — next step: run the supabase-auth-expo install (the phone's sign-in client file is generated at the start of the next turn), then build the screens
 - [ ] App: create ministry / need / prayer posts (needs sign-in)
 - [ ] App: report a post and block a member (needs sign-in); required before any store submission
 - [ ] App: profile with delete account, terms agreement at sign-up, privacy screen
-- [ ] App: map view of pins (needs a native map package and a rebuild of the phone app)
+- [ ] App: Android map (needs a Google Maps key; Android shows the list with a note until then)
 - [ ] App: church prayer walls
 - [ ] App: its own icon in place of the placeholder
 - [ ] Website: once the app is live, turn the site into a page that points to the app plus the admin CMS sign-in (owner's plan; do not start until the owner says so)

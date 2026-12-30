@@ -112,6 +112,10 @@ export default function RootLayout() {
                         options={{ headerShown: true, title: "", headerBackTitle: "Back", headerShadowVisible: false }}
                       />
                       <Stack.Screen
+                        name="way/[id]"
+                        options={{ headerShown: true, title: "", headerBackTitle: "Back", headerShadowVisible: false }}
+                      />
+                      <Stack.Screen
                         name="church/[id]"
                         options={{ headerShown: true, title: "", headerBackTitle: "Back", headerShadowVisible: false }}
                       />
