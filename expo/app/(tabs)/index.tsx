@@ -41,7 +41,7 @@ function MinistryCard({ post }: { post: Post }) {
       accessibilityLabel={`${post.title}. ${post.place}`}
       className="min-h-[164px] justify-between gap-item rounded-card bg-card p-inset active:bg-secondary"
     >
-      <KindBadge kind="ministries" size={48} />
+      <KindBadge kind="ministries" wayId={post.wayId} size={56} />
       <View className="gap-inline">
         <Text
           style={{ fontFamily: fonts.bodyBold, fontSize: 22, lineHeight: 28, color: colors.foreground }}

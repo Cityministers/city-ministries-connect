@@ -1,31 +1,18 @@
 import "maplibre-gl/dist/maplibre-gl.css";
 import "./city-map.web.css";
 
-import { Church, HandHeart, Heart, LifeBuoy, type LucideIcon } from "lucide-react-native";
 import * as maplibregl from "maplibre-gl";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { View } from "react-native";
 
-import { kinds, type Kind } from "@/lib/kinds";
+import { KindIcon } from "@/components/KindIcon";
+import { kinds } from "@/lib/kinds";
 import { useThemeColors } from "@/lib/theme";
-import { wayIcons } from "@/lib/ways";
 
 import { mapCenter, type CityMapProps, type Pin } from "./CityMap.shared";
 
 const STYLE = "https://tiles.openfreemap.org/styles/dark";
-
-const kindIcons: Record<Kind, LucideIcon> = {
-  ministries: HandHeart,
-  needs: LifeBuoy,
-  prayers: Heart,
-  churches: Church,
-};
-
-/** A ministry post shows its own ministry's icon, as on the website; everything else shows its kind. */
-function pinIcon(pin: Pin): LucideIcon {
-  return (pin.wayId ? wayIcons[pin.wayId] : undefined) ?? kindIcons[pin.kind];
-}
 
 function pinElement(pin: Pin): HTMLElement {
   const el = document.createElement("button");
@@ -113,10 +100,14 @@ export function CityMap({ pins, selectedId, onSelect }: CityMapProps) {
     <View style={{ flex: 1 }}>
       <div ref={holder} style={{ width: "100%", height: "100%" }} />
       {slots.map(({ pin, el }) => {
-        const Icon = pinIcon(pin);
         const chosen = pin.id === selectedId;
         return createPortal(
-          <Icon size={chosen ? 24 : 20} color={chosen ? colors.background : colors.foreground} strokeWidth={2.25} />,
+          <KindIcon
+            kind={pin.kind}
+            wayId={pin.wayId}
+            size={chosen ? 24 : 20}
+            color={chosen ? colors.background : colors.foreground}
+          />,
           el,
           pin.id,
         );

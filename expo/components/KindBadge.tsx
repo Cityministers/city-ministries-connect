@@ -1,11 +1,11 @@
-import { SymbolView } from "expo-symbols";
 import { View } from "react-native";
 
+import { KindIcon } from "@/components/KindIcon";
 import { kinds, type Kind } from "@/lib/kinds";
 import { useThemeColors } from "@/lib/theme";
 
 /** The square dark badge with a white glyph, ringed in the kind's jewel tone — the map pin's own shape. */
-export function KindBadge({ kind, size = 48 }: { kind: Kind; size?: number }) {
+export function KindBadge({ kind, wayId, size = 48 }: { kind: Kind; wayId?: string | null; size?: number }) {
   const colors = useThemeColors();
   const k = kinds[kind];
   return (
@@ -21,11 +21,7 @@ export function KindBadge({ kind, size = 48 }: { kind: Kind; size?: number }) {
         justifyContent: "center",
       }}
     >
-      <SymbolView
-        name={k.symbol as never}
-        size={Math.round(size * 0.5)}
-        tintColor={colors.foreground}
-      />
+      <KindIcon kind={kind} wayId={wayId} size={Math.round(size * 0.52)} color={colors.foreground} />
     </View>
   );
 }

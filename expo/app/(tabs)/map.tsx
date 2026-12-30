@@ -72,7 +72,7 @@ export default function MapScreen() {
             accessibilityLabel={`Open ${picked.title}`}
             className="min-h-[60px] flex-row items-center gap-item rounded-control bg-card px-item py-stack active:bg-secondary"
           >
-            <KindBadge kind={picked.kind} size={40} />
+            <KindBadge kind={picked.kind} wayId={picked.wayId} size={40} />
             <Text
               numberOfLines={2}
               className="flex-1"
