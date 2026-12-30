@@ -107,3 +107,49 @@ export const EditMe = z.object({
   city: City,
   zip: Zip,
 });
+
+/** The website's church registration limits. */
+export const CHURCH_LIMITS = {
+  name: { min: 2, max: 60 },
+  description: 600,
+  address: 160,
+  serviceTimes: 200,
+  phone: 40,
+  website: 200,
+} as const;
+
+/** A church registered from the phone app: the same fields as the website's Add a church page. */
+export const NewChurch = z.object({
+  name: z.string().trim().min(CHURCH_LIMITS.name.min).max(CHURCH_LIMITS.name.max),
+  description: z.string().trim().max(CHURCH_LIMITS.description).default(""),
+  address: z.string().trim().max(CHURCH_LIMITS.address).default(""),
+  city: City,
+  /** A church is a real building: its postal code is required. */
+  zip: Zip.refine((value) => value.length >= 3, "Enter a postal code."),
+  serviceTimes: z.string().trim().max(CHURCH_LIMITS.serviceTimes).default(""),
+  phone: z.string().trim().max(CHURCH_LIMITS.phone).default(""),
+  website: z.string().trim().max(CHURCH_LIMITS.website).default(""),
+});
+
+export const REPORT_LIMITS = { details: { min: 10, max: 2000 } } as const;
+
+/** Why a member is reporting a post; the label is what the review team reads. */
+export const REPORT_REASONS = {
+  unsafe: "Unsafe or harmful",
+  harassment: "Harassment or hate",
+  scam: "Scam or asking for money",
+  spam: "Spam or not a real post",
+  other: "Something else",
+} as const;
+
+export const NewReport = z.object({
+  kind: z.enum(["ministry", "need", "prayer"]),
+  id: z.uuid(),
+  reason: z.enum(["unsafe", "harassment", "scam", "spam", "other"]),
+  details: z.string().trim().min(REPORT_LIMITS.details.min).max(REPORT_LIMITS.details.max),
+});
+
+/** Where a report is filed: the review list knows needs and ministries by type; a prayer is filed as "other" and named in the details. */
+export function reportTarget(kind: "ministry" | "need" | "prayer"): "ministry" | "need" | "other" {
+  return kind === "prayer" ? "other" : kind;
+}

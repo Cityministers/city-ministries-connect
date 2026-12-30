@@ -1,6 +1,18 @@
 import { type ReactNode, type Ref, useImperativeHandle, useState } from "react";
-import { AccessibilityInfo, type LayoutChangeEvent, type StyleProp, StyleSheet, View, type ViewStyle } from "react-native";
-import { GestureDetector, useCompetingGestures, usePanGesture, useTapGesture } from "react-native-gesture-handler";
+import {
+  AccessibilityInfo,
+  type LayoutChangeEvent,
+  type StyleProp,
+  StyleSheet,
+  View,
+  type ViewStyle,
+} from "react-native";
+import {
+  GestureDetector,
+  useCompetingGestures,
+  usePanGesture,
+  useTapGesture,
+} from "react-native-gesture-handler";
 import Animated, {
   cancelAnimation,
   type SharedValue,
@@ -41,7 +53,16 @@ const PERSPECTIVE = 1000;
 const SETTLE = { dampingRatio: 1, duration: 520 };
 
 /** A card that turns over about its vertical axis, by a tap or by a drag across it that the card follows. */
-export function FlipCard({ front, back, frontLabel, backLabel, onFlip, style, corner = themeRadius.hero, ref }: FlipCardProps) {
+export function FlipCard({
+  front,
+  back,
+  frontLabel,
+  backLabel,
+  onFlip,
+  style,
+  corner = themeRadius.hero,
+  ref,
+}: FlipCardProps) {
   const c = useThemeColors();
   const dark = useAppColorScheme() === "dark";
   const reduceMotion = useReduceMotion();
@@ -56,7 +77,9 @@ export function FlipCard({ front, back, frontLabel, backLabel, onFlip, style, co
   const settled = (odd: boolean) => {
     setShowingBack(odd);
     onFlip?.(odd);
-    AccessibilityInfo.announceForAccessibilityWithOptions(odd ? backLabel : frontLabel, { queue: true });
+    AccessibilityInfo.announceForAccessibilityWithOptions(odd ? backLabel : frontLabel, {
+      queue: true,
+    });
   };
 
   const goTo = (next: number, velocity: number) => {
@@ -71,7 +94,10 @@ export function FlipCard({ front, back, frontLabel, backLabel, onFlip, style, co
     "worklet";
     // A tap mid-flight sends the card back to the face it left, instead of queueing another turn.
     const inFlight = Math.abs(turn.value - target.value) > 1;
-    goTo(inFlight ? target.value - 180 * Math.sign(target.value - turn.value) : target.value - 180, 0);
+    goTo(
+      inFlight ? target.value - 180 * Math.sign(target.value - turn.value) : target.value - 180,
+      0,
+    );
   };
 
   const release = (velocity: number) => {
@@ -155,10 +181,24 @@ export function FlipCard({ front, back, frontLabel, backLabel, onFlip, style, co
         accessibilityHint="Double-tap to turn over."
         onAccessibilityTap={() => scheduleOnUI(flip)}
       >
-        <Face turn={turn} offset={0} corner={corner} color={c.card} dark={dark} active={!showingBack}>
+        <Face
+          turn={turn}
+          offset={0}
+          corner={corner}
+          color={c.card}
+          dark={dark}
+          active={!showingBack}
+        >
           {front}
         </Face>
-        <Face turn={turn} offset={180} corner={corner} color={c.card} dark={dark} active={showingBack}>
+        <Face
+          turn={turn}
+          offset={180}
+          corner={corner}
+          color={c.card}
+          dark={dark}
+          active={showingBack}
+        >
           {back}
         </Face>
       </View>
@@ -185,7 +225,11 @@ function Face({ turn, offset, corner, color, dark, active, children }: FaceProps
       opacity: Math.cos((angle * Math.PI) / 180) > 0 ? 1 : 0,
       shadowOpacity: (dark ? 0.45 : 0.1) * (1 - 0.5 * lift),
       // Perspective has to come first, or the turn has no depth.
-      transform: [{ perspective: PERSPECTIVE }, { rotateY: `${angle}deg` }, { scale: 1 + 0.03 * lift }],
+      transform: [
+        { perspective: PERSPECTIVE },
+        { rotateY: `${angle}deg` },
+        { scale: 1 + 0.03 * lift },
+      ],
     };
   });
   return (
@@ -200,7 +244,11 @@ function Face({ turn, offset, corner, color, dark, active, children }: FaceProps
 
 const styles = StyleSheet.create({
   face: {
-    position: "absolute", top: 0, right: 0, bottom: 0, left: 0,
+    position: "absolute",
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
     backfaceVisibility: "hidden",
     shadowColor: "#000",
     shadowRadius: 18,

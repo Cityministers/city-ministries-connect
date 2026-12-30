@@ -31,15 +31,23 @@ export function EmptyState({ title, systemImage, description, action }: EmptySta
   const symbol = systemImage ? materialSymbol(systemImage) : undefined;
   const icon = useMaterialIcon(symbol, 48);
   return (
-    <View style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: space.margin }}>
+    <View
+      style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: space.margin }}
+    >
       {symbol ? (
         <View importantForAccessibility="no-hide-descendants" style={{ marginBottom: 24 }}>
           <NativeHost matchContents>
             <Box
               contentAlignment="center"
-              modifiers={[size(96, 96), clip(shapeFor(symbol)), background(m?.primaryContainer ?? c.muted)]}
+              modifiers={[
+                size(96, 96),
+                clip(shapeFor(symbol)),
+                background(m?.primaryContainer ?? c.muted),
+              ]}
             >
-              {icon ? <Icon source={icon} size={48} tint={m?.onPrimaryContainer ?? c.foreground} /> : null}
+              {icon ? (
+                <Icon source={icon} size={48} tint={m?.onPrimaryContainer ?? c.foreground} />
+              ) : null}
             </Box>
           </NativeHost>
         </View>
@@ -53,7 +61,10 @@ export function EmptyState({ title, systemImage, description, action }: EmptySta
       {action ? (
         <View style={{ marginTop: 24 }}>
           <NativeHost matchContents>
-            <Button onClick={action.onPress} colors={{ containerColor: c.primary, contentColor: c.primaryForeground }}>
+            <Button
+              onClick={action.onPress}
+              colors={{ containerColor: c.primary, contentColor: c.primaryForeground }}
+            >
               <ComposeText>{action.label}</ComposeText>
             </Button>
           </NativeHost>

@@ -28,7 +28,9 @@ export function usePrimer({ when, onAnswer }: Pick<NotificationPrimerProps, "whe
     if (answered.current) return;
     answered.current = true;
     // Not `onAnswer?.(await ask())`: an absent onAnswer would skip the ask itself.
-    const allowed = continued.current ? await askNotificationPermission().catch(() => false) : false;
+    const allowed = continued.current
+      ? await askNotificationPermission().catch(() => false)
+      : false;
     onAnswer?.(allowed);
   };
   useEffect(() => {

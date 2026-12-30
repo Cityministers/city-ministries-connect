@@ -28,7 +28,9 @@ type Action = MenuButtonProps["actions"][number];
 function grouped(actions: Action[]): Action[][] {
   let cut = actions.length;
   while (cut > 0 && actions[cut - 1]?.destructive) cut--;
-  return cut === 0 || cut === actions.length ? [actions] : [actions.slice(0, cut), actions.slice(cut)];
+  return cut === 0 || cut === actions.length
+    ? [actions]
+    : [actions.slice(0, cut), actions.slice(cut)];
 }
 
 /** A Material text button that opens a Material 3 Expressive menu anchored to it. */
@@ -45,7 +47,11 @@ export function MenuButton({ label, systemImage, actions }: MenuButtonProps) {
           {icon ? <Spacer modifiers={[width(8)]} /> : null}
           <Text>{label}</Text>
         </TextButton>
-        <DropdownMenuPopup expanded={open} onDismissRequest={() => setOpen(false)} properties={POPUP}>
+        <DropdownMenuPopup
+          expanded={open}
+          onDismissRequest={() => setOpen(false)}
+          properties={POPUP}
+        >
           {groups.map((group, g) => (
             <Fragment key={g}>
               {g > 0 ? <Spacer modifiers={[height(GROUP_GAP)]} /> : null}

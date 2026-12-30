@@ -41,9 +41,7 @@ export function MenuButton({ label, actions }: MenuButtonProps) {
               }}
               className="min-h-[44px] justify-center border-b border-border px-4 py-3 active:bg-muted"
             >
-              <Text className={a.destructive ? "text-destructive" : undefined}>
-                {a.label}
-              </Text>
+              <Text className={a.destructive ? "text-destructive" : undefined}>{a.label}</Text>
             </Pressable>
           ))}
         </View>

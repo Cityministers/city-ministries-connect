@@ -16,7 +16,8 @@ import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
 
 export default function SignUpScreen() {
-  const { next } = useLocalSearchParams<{ next?: string }>();
+  const { next, church } = useLocalSearchParams<{ next?: string; church?: string }>();
+  const forChurch = church === "1";
   const colors = useThemeColors();
   const home = useHome();
   const { signedIn, me } = useMe();
@@ -87,9 +88,11 @@ export default function SignUpScreen() {
   return (
     <FormScreen>
       <View className="gap-stack">
-        <Heading>Create account</Heading>
+        <Heading>{forChurch ? "Register a church" : "Create account"}</Heading>
         <Note>
-          An account lets you post ministries, needs and prayers. Browsing never needs one.
+          {forChurch
+            ? "Step 1 of 2: create the account of the person who will look after your church's page. Next you'll add the church itself."
+            : "An account lets you post ministries, needs and prayers. Browsing never needs one."}
         </Note>
       </View>
       <Field
@@ -161,6 +164,18 @@ export default function SignUpScreen() {
         disabled={busy === "google"}
       />
       <GoogleButton onPress={() => void withGoogle()} busy={busy === "google"} />
+      {forChurch ? null : (
+        <View className="gap-stack">
+          <Note>Signing up a church?</Note>
+          <Action
+            label="Register a church"
+            kind="quiet"
+            onPress={() =>
+              router.replace({ pathname: "/sign-up", params: { next: "/new-church", church: "1" } })
+            }
+          />
+        </View>
+      )}
       <View className="gap-stack">
         <Note>Already have an account?</Note>
         <Action

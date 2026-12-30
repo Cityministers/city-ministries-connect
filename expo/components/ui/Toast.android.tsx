@@ -1,5 +1,13 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { AccessibilityInfo, AppState, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import {
+  AccessibilityInfo,
+  AppState,
+  Pressable,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from "react-native";
 import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
 import Animated, {
   cancelAnimation,
@@ -52,7 +60,11 @@ function subscribe(notify: () => void) {
 const read = () => snapshot;
 
 function show(options: ToastOptions): number {
-  const item: Item = { ...options, id: nextId++, duration: options.duration ?? (options.action ? 6000 : 4000) };
+  const item: Item = {
+    ...options,
+    id: nextId++,
+    duration: options.duration ?? (options.action ? 6000 : 4000),
+  };
   if (snapshot.item) {
     queue.push(item);
     publish({});
@@ -94,7 +106,13 @@ export function ToastHost({ bottomOffset = space.stack }: { bottomOffset?: numbe
   if (!item) return null;
   return (
     <View key={item.id} pointerEvents="box-none" style={StyleSheet.absoluteFill}>
-      <Snackbar item={item} superseded={waiting > 0} leaving={leaving} bottomOffset={lifted} onGone={advance} />
+      <Snackbar
+        item={item}
+        superseded={waiting > 0}
+        leaving={leaving}
+        bottomOffset={lifted}
+        onGone={advance}
+      />
     </View>
   );
 }
@@ -152,17 +170,25 @@ function Snackbar({ item, superseded, leaving, bottomOffset, onGone }: SnackbarP
     gone.value = true;
     cancelAnimation(progress);
     if (reduceMotion) {
-      fade.value = withTiming(0, { duration: 150, reduceMotion: ReduceMotion.Never }, () => scheduleOnRN(finish));
-      return;
-    }
-    if (x.value !== 0 || velocityX !== 0) {
-      const side = x.value + project(velocityX) >= 0 ? 1 : -1;
-      x.value = withSpring(side * screen, { dampingRatio: 1, duration: 300, velocity: velocityX }, () =>
+      fade.value = withTiming(0, { duration: 150, reduceMotion: ReduceMotion.Never }, () =>
         scheduleOnRN(finish),
       );
       return;
     }
-    y.value = withTiming(tall.value + insets.bottom + lift.value + 12, { duration: 250, easing: Easing.in(Easing.cubic) }, () => scheduleOnRN(finish));
+    if (x.value !== 0 || velocityX !== 0) {
+      const side = x.value + project(velocityX) >= 0 ? 1 : -1;
+      x.value = withSpring(
+        side * screen,
+        { dampingRatio: 1, duration: 300, velocity: velocityX },
+        () => scheduleOnRN(finish),
+      );
+      return;
+    }
+    y.value = withTiming(
+      tall.value + insets.bottom + lift.value + 12,
+      { duration: 250, easing: Easing.in(Easing.cubic) },
+      () => scheduleOnRN(finish),
+    );
   };
 
   // Reanimated ends animations at once under Reduce Motion by default, which would end the toast.
@@ -183,7 +209,8 @@ function Snackbar({ item, superseded, leaving, bottomOffset, onGone }: SnackbarP
     AccessibilityInfo.announceForAccessibility(
       item.action ? `${item.message}. ${item.action.label} available.` : item.message,
     );
-    if (reduceMotion) fade.value = withTiming(1, { duration: 150, reduceMotion: ReduceMotion.Never });
+    if (reduceMotion)
+      fade.value = withTiming(1, { duration: 150, reduceMotion: ReduceMotion.Never });
     scheduleOnUI(run);
     const appState = AppState.addEventListener("change", (state) => {
       away.value = state !== "active";
@@ -210,7 +237,10 @@ function Snackbar({ item, superseded, leaving, bottomOffset, onGone }: SnackbarP
 
   useEffect(() => {
     if (!superseded) return;
-    const wait = setTimeout(() => scheduleOnUI(leave, 0), Math.max(0, MIN_HOLD - (Date.now() - shownAt.current)));
+    const wait = setTimeout(
+      () => scheduleOnUI(leave, 0),
+      Math.max(0, MIN_HOLD - (Date.now() - shownAt.current)),
+    );
     return () => clearTimeout(wait);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [superseded]);
@@ -244,7 +274,9 @@ function Snackbar({ item, superseded, leaving, bottomOffset, onGone }: SnackbarP
 
   // Fades out between 10% and 60% of the width as it is swiped, as Material's swipe-to-dismiss does.
   const motion = useAnimatedStyle(() => ({
-    opacity: fade.value * interpolate(Math.abs(x.value), [screen * 0.1, screen * 0.6], [1, 0], Extrapolation.CLAMP),
+    opacity:
+      fade.value *
+      interpolate(Math.abs(x.value), [screen * 0.1, screen * 0.6], [1, 0], Extrapolation.CLAMP),
     transform: [
       { translateX: x.value },
       { translateY: y.value - Math.max(0, keyboard.height.value - insets.bottom) },
@@ -275,7 +307,9 @@ function Snackbar({ item, superseded, leaving, bottomOffset, onGone }: SnackbarP
           style={[styles.slot, { marginBottom: insets.bottom + bottomOffset }, motion]}
           accessible
           accessibilityLabel={item.message}
-          accessibilityHint={item.action ? `Double-tap to ${item.action.label.toLowerCase()}.` : undefined}
+          accessibilityHint={
+            item.action ? `Double-tap to ${item.action.label.toLowerCase()}.` : undefined
+          }
           accessibilityActions={
             item.action
               ? [
@@ -284,9 +318,16 @@ function Snackbar({ item, superseded, leaving, bottomOffset, onGone }: SnackbarP
                 ]
               : [{ name: "dismiss", label: "Dismiss" }]
           }
-          onAccessibilityAction={(e) => (e.nativeEvent.actionName === "dismiss" ? scheduleOnUI(leave, 0) : act())}
+          onAccessibilityAction={(e) =>
+            e.nativeEvent.actionName === "dismiss" ? scheduleOnUI(leave, 0) : act()
+          }
         >
-          <View style={[styles.snackbar, { backgroundColor: surface, paddingRight: item.action ? 8 : 16 }]}>
+          <View
+            style={[
+              styles.snackbar,
+              { backgroundColor: surface, paddingRight: item.action ? 8 : 16 },
+            ]}
+          >
             <Text style={[styles.message, { color: onSurface }]} numberOfLines={2}>
               {item.message}
             </Text>
@@ -308,7 +349,15 @@ function Snackbar({ item, superseded, leaving, bottomOffset, onGone }: SnackbarP
 }
 
 const styles = StyleSheet.create({
-  stage: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, justifyContent: "flex-end", paddingHorizontal: 12 },
+  stage: {
+    position: "absolute",
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    justifyContent: "flex-end",
+    paddingHorizontal: 12,
+  },
   // Capped and centred, so the toast stays a toast on tablets and in landscape.
   slot: { width: "100%", maxWidth: 600, alignSelf: "center" },
   // Material 3 snackbar: 4 dp corners, level 3 elevation, 48 dp for one line and 68 dp for two.
@@ -322,6 +371,12 @@ const styles = StyleSheet.create({
     paddingLeft: 16,
   },
   message: { flex: 1, fontSize: 14, lineHeight: 20, paddingVertical: 14 },
-  action: { height: 40, borderRadius: 20, overflow: "hidden", justifyContent: "center", paddingHorizontal: 12 },
+  action: {
+    height: 40,
+    borderRadius: 20,
+    overflow: "hidden",
+    justifyContent: "center",
+    paddingHorizontal: 12,
+  },
   actionLabel: { fontSize: 14, lineHeight: 20, fontWeight: "500", letterSpacing: 0.1 },
 });

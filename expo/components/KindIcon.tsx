@@ -26,7 +26,14 @@ function lineIcon(paths: string[]): Icon {
     return (
       <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
         {paths.map((d) => (
-          <Path key={d} d={d} stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
+          <Path
+            key={d}
+            d={d}
+            stroke={color}
+            strokeWidth={strokeWidth}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         ))}
       </Svg>
     );
@@ -64,9 +71,21 @@ const churchIcons: Record<string, Icon> = {
  * (a custom one shows the clasped-hands heart), a church shows the icon it chose, a need shows a heart and a
  * prayer shows praying hands. `iconId` is the ministry's or the church's own icon.
  */
-export function KindIcon({ kind, iconId, size, color }: IconProps & { kind: Kind; iconId?: string | null }) {
+export function KindIcon({
+  kind,
+  iconId,
+  size,
+  color,
+}: IconProps & { kind: Kind; iconId?: string | null }) {
   if (kind === "prayers") return <PrayingHands size={size} color={color} />;
-  const own = iconId ? (kind === "churches" ? churchIcons[iconId] : kind === "ministries" ? wayIcons[iconId] : undefined) : undefined;
-  const Icon: Icon = own ?? (kind === "needs" ? Heart : kind === "churches" ? Church : HeartHandshake);
+  const own = iconId
+    ? kind === "churches"
+      ? churchIcons[iconId]
+      : kind === "ministries"
+        ? wayIcons[iconId]
+        : undefined
+    : undefined;
+  const Icon: Icon =
+    own ?? (kind === "needs" ? Heart : kind === "churches" ? Church : HeartHandshake);
   return <Icon size={size} color={color} strokeWidth={2.25} />;
 }

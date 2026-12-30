@@ -18,7 +18,8 @@ import type { DateFieldProps } from "./types";
 import { useMaterialIcon } from "./useMaterialIcon";
 
 // Material's date picker works in UTC days; `value` is a local date whose time of day is kept.
-const toUtcDay = (d: Date) => new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())).toISOString();
+const toUtcDay = (d: Date) =>
+  new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())).toISOString();
 function fromUtcDay(day: Date, keep: Date) {
   const next = new Date(keep);
   next.setFullYear(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate());
@@ -26,7 +27,9 @@ function fromUtcDay(day: Date, keep: Date) {
 }
 
 function uses24Hour() {
-  const { hourCycle, hour12 } = new Intl.DateTimeFormat(undefined, { hour: "numeric" }).resolvedOptions();
+  const { hourCycle, hour12 } = new Intl.DateTimeFormat(undefined, {
+    hour: "numeric",
+  }).resolvedOptions();
   if (hourCycle) return hourCycle === "h23" || hourCycle === "h24";
   if (hour12 !== undefined) return !hour12;
   return new Date(2000, 0, 1, 13).toLocaleTimeString(undefined, { hour: "numeric" }).includes("13");
@@ -100,6 +103,12 @@ export function DateField({ label, value, onChange, mode = "date" }: DateFieldPr
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, minHeight: 48 },
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+    minHeight: 48,
+  },
   label: { flexShrink: 1, fontSize: 16, lineHeight: 24 },
 });

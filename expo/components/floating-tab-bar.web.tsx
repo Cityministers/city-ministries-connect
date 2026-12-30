@@ -42,9 +42,7 @@ export function FloatingTabBar({
       ? ({
           backdropFilter: "blur(24px) saturate(180%)",
           WebkitBackdropFilter: "blur(24px) saturate(180%)",
-          boxShadow: dark
-            ? "0 8px 28px rgba(0,0,0,0.45)"
-            : "0 8px 28px rgba(0,0,0,0.12)",
+          boxShadow: dark ? "0 8px 28px rgba(0,0,0,0.45)" : "0 8px 28px rgba(0,0,0,0.12)",
         } as object)
       : null),
   };
@@ -175,10 +173,7 @@ export function FloatingTabBar({
                       </View>
                     ) : null}
                   </View>
-                  <Text
-                    numberOfLines={1}
-                    style={{ fontSize: 11, fontWeight: "600", color: tint }}
-                  >
+                  <Text numberOfLines={1} style={{ fontSize: 11, fontWeight: "600", color: tint }}>
                     {label}
                   </Text>
                 </Pressable>

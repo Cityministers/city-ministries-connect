@@ -1,5 +1,10 @@
 import { Text, Toggle as NativeToggle, VStack } from "@expo/ui/swift-ui";
-import { disabled as disabledModifier, font, foregroundStyle, tint as tintModifier } from "@expo/ui/swift-ui/modifiers";
+import {
+  disabled as disabledModifier,
+  font,
+  foregroundStyle,
+  tint as tintModifier,
+} from "@expo/ui/swift-ui/modifiers";
 
 import { useThemeColors } from "@/lib/theme";
 
@@ -18,7 +23,11 @@ export function Toggle({ label, detail, value, onChange, disabled, tint }: Toggl
       >
         <VStack alignment="leading" spacing={2}>
           <Text modifiers={[font({ size: 17 }), foregroundStyle(c.foreground)]}>{label}</Text>
-          {detail ? <Text modifiers={[font({ size: 15 }), foregroundStyle(c.mutedForeground)]}>{detail}</Text> : null}
+          {detail ? (
+            <Text modifiers={[font({ size: 15 }), foregroundStyle(c.mutedForeground)]}>
+              {detail}
+            </Text>
+          ) : null}
         </VStack>
       </NativeToggle>
     </NativeHost>

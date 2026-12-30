@@ -14,7 +14,9 @@ import { mapCenter, type CityMapProps } from "./CityMap.shared";
 const Maps: typeof MapsModule | null =
   Platform.OS === "ios" && requireOptionalNativeModule("ExpoMaps") ? require("expo-maps") : null;
 // Custom pins are images; without the image module the map falls back to Apple's own pins.
-const Images: typeof ImageModule | null = requireOptionalNativeModule("ExpoImage") ? require("expo-image") : null;
+const Images: typeof ImageModule | null = requireOptionalNativeModule("ExpoImage")
+  ? require("expo-image")
+  : null;
 
 type PinImage = Awaited<ReturnType<typeof ImageModule.Image.loadAsync>>;
 const loaded = new Map<string, PinImage>();
@@ -23,7 +25,10 @@ const loaded = new Map<string, PinImage>();
 export function CityMap({ pins, selectedId, onSelect }: CityMapProps) {
   const colors = useThemeColors();
   const center = useMemo(() => mapCenter(pins), [pins]);
-  const names = useMemo(() => pins.map((pin) => pinImageName(pin, pin.id === selectedId)), [pins, selectedId]);
+  const names = useMemo(
+    () => pins.map((pin) => pinImageName(pin, pin.id === selectedId)),
+    [pins, selectedId],
+  );
   const [, setReady] = useState(0);
 
   useEffect(() => {
@@ -77,11 +82,27 @@ export function CityMap({ pins, selectedId, onSelect }: CityMapProps) {
     <Maps.AppleMaps.View
       style={{ flex: 1 }}
       colorScheme={Maps.AppleMaps.MapColorScheme.DARK}
-      cameraPosition={center ? { coordinates: { latitude: center.lat, longitude: center.lng }, zoom: 11 } : undefined}
-      uiSettings={{ compassEnabled: false, myLocationButtonEnabled: false, scaleBarEnabled: false, togglePitchEnabled: false }}
+      cameraPosition={
+        center
+          ? { coordinates: { latitude: center.lat, longitude: center.lng }, zoom: 11 }
+          : undefined
+      }
+      uiSettings={{
+        compassEnabled: false,
+        myLocationButtonEnabled: false,
+        scaleBarEnabled: false,
+        togglePitchEnabled: false,
+      }}
       annotations={drawn.flatMap(({ pin, image }) =>
         image
-          ? [{ id: pin.id, title: pin.title, coordinates: { latitude: pin.lat, longitude: pin.lng }, icon: image }]
+          ? [
+              {
+                id: pin.id,
+                title: pin.title,
+                coordinates: { latitude: pin.lat, longitude: pin.lng },
+                icon: image,
+              },
+            ]
           : [],
       )}
       // A pin whose image has not loaded shows Apple's own marker meanwhile, so it is never missing.

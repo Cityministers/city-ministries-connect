@@ -35,7 +35,8 @@
 - [x] App: sign-in and create account with email and Google, forgot password, name/place step
 - [ ] App: Sign in with Apple — waits on the owner: needs her own Apple Developer credentials saved under Users → Sign in methods → Apple; then add the button (Apple requires it next to Google) and the Disconnect Apple step on account deletion
 - [x] App: create ministry / need / prayer posts, edit and delete own posts; search with filters on Churches, Needs, Prayers
-- [ ] App: report a post and block a member (needs sign-in); required before any store submission
+- [x] App: report a post (hidden at once, filed in the Review Center)
+- [ ] App: block a member; required before any store submission
 - [x] App: account page with delete account, terms agreement at sign-up, Terms and Privacy links
 - [ ] App: look up the "My motivation" passage text from the reference (members type it for now)
 - [ ] App: check sign-in and posting on the iPhone simulator; Google sign-in needs a real phone build
@@ -52,3 +53,7 @@
 - [x] Security: volunteer list, volunteer RSVPs, post comments and page wording no longer readable in full by anyone (1 grouped issue)
 - [ ] Publish the website so the live volunteer page shows its list again (the live site still reads the list the old way); waits on the owner
 - [ ] Not checked: saving page wording in the CMS as an admin after the access tightening
+- [x] App: fresco opening page, then the "Ministry happens on your street" page, then Create account
+- [x] App: separate church sign-up (account first, then the church's details) and a Register a church button on Churches
+- [ ] App: church owners edit their church, choose its icon and add photos from the app (website only for now)
+- [ ] Not checked: a member reporting someone else's post end to end (needs two members)

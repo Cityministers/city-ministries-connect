@@ -53,7 +53,10 @@ const outerOnlyKeys = new Set<string>(
   ),
 );
 
-function splitPlacement(style: ViewStyle | null | undefined): { outer: ViewStyle; inner: ViewStyle } {
+function splitPlacement(style: ViewStyle | null | undefined): {
+  outer: ViewStyle;
+  inner: ViewStyle;
+} {
   const outer: Record<string, unknown> = {};
   const inner: Record<string, unknown> = { ...style };
   for (const key of placementKeys) {

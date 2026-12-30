@@ -3,7 +3,9 @@ import { Animated, type ScrollViewInstance, View } from "react-native";
 
 import { space } from "@/lib/theme";
 
-export type ShelfHandle = { scrollToIndex: (index: number, options?: { animated?: boolean }) => void };
+export type ShelfHandle = {
+  scrollToIndex: (index: number, options?: { animated?: boolean }) => void;
+};
 
 export type ShelfProps<T> = {
   data: readonly T[];
@@ -72,7 +74,14 @@ export function Shelf<T>({
       contentContainerStyle={{ paddingHorizontal: inset, gap }}
     >
       {data.map((item, i) => (
-        <ShelfItem key={keyExtractor(item, i)} i={i} x={x} stride={stride} width={itemWidth} lift={effect === "lift"}>
+        <ShelfItem
+          key={keyExtractor(item, i)}
+          i={i}
+          x={x}
+          stride={stride}
+          width={itemWidth}
+          lift={effect === "lift"}
+        >
           {renderItem(item, i)}
         </ShelfItem>
       ))}

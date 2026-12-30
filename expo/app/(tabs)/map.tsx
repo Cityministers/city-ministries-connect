@@ -41,17 +41,34 @@ export default function MapScreen() {
   const pins = useMemo<Pin[]>(() => {
     const rows =
       kind === "churches"
-        ? (feed.data?.churches ?? []).map((c) => ({ id: c.id, title: c.name, lat: c.lat, lng: c.lng, iconId: c.iconId ?? null }))
-        : (feed.data?.posts ?? []).map((p) => ({ id: p.id, title: p.title, lat: p.lat, lng: p.lng, iconId: p.wayId ?? null }));
+        ? (feed.data?.churches ?? []).map((c) => ({
+            id: c.id,
+            title: c.name,
+            lat: c.lat,
+            lng: c.lng,
+            iconId: c.iconId ?? null,
+          }))
+        : (feed.data?.posts ?? []).map((p) => ({
+            id: p.id,
+            title: p.title,
+            lat: p.lat,
+            lng: p.lng,
+            iconId: p.wayId ?? null,
+          }));
     return rows.flatMap((row) =>
-      row.lat !== null && row.lng !== null ? [{ id: row.id, kind, title: row.title, lat: row.lat, lng: row.lng, iconId: row.iconId }] : [],
+      row.lat !== null && row.lng !== null
+        ? [{ id: row.id, kind, title: row.title, lat: row.lat, lng: row.lng, iconId: row.iconId }]
+        : [],
     );
   }, [feed.data, kind]);
 
   const picked = selected && selected.kind === kind ? selected : null;
 
   return (
-    <View className="flex-1 bg-background" style={{ paddingTop: Platform.OS === "web" ? insets.top : 0 }}>
+    <View
+      className="flex-1 bg-background"
+      style={{ paddingTop: Platform.OS === "web" ? insets.top : 0 }}
+    >
       <View style={{ height: Math.max(280, Math.round(height * 0.42)) }}>
         <CityMap pins={pins} selectedId={picked?.id ?? null} onSelect={setSelected} />
       </View>
@@ -76,11 +93,25 @@ export default function MapScreen() {
             <Text
               numberOfLines={2}
               className="flex-1"
-              style={{ fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 22, color: colors.foreground }}
+              style={{
+                fontFamily: fonts.bodyBold,
+                fontSize: 17,
+                lineHeight: 22,
+                color: colors.foreground,
+              }}
             >
               {picked.title}
             </Text>
-            <Text style={{ fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 20, color: colors.primary }}>Open</Text>
+            <Text
+              style={{
+                fontFamily: fonts.bodyBold,
+                fontSize: 15,
+                lineHeight: 20,
+                color: colors.primary,
+              }}
+            >
+              Open
+            </Text>
           </Pressable>
         ) : null}
       </View>

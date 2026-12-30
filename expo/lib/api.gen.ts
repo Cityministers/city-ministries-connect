@@ -35,6 +35,25 @@ function _knownEnums(value: unknown, shape: EnumShape): unknown {
   return value;
 }
 
+export interface CreateChurchInput {
+  name: string;
+  description?: string;
+  address?: string;
+  city?: string;
+  zip?: string;
+  serviceTimes?: string;
+  phone?: string;
+  website?: string;
+}
+export interface CreateChurchOutput {
+  id: string;
+  pending: boolean;
+  located: boolean;
+}
+export function createChurch(input: CreateChurchInput): Promise<CreateChurchOutput> {
+  return api.post<CreateChurchOutput>(`/api/public/app-churches`, input);
+}
+
 export interface CreateMinistryInput {
   title: string;
   description: string;
@@ -238,6 +257,19 @@ export interface ListPrayersOutput {
 }
 export function listPrayers(input: ListPrayersInput = {}): Promise<ListPrayersOutput> {
   return api.get<ListPrayersOutput>(`/api/public/app-prayers` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface ReportPostInput {
+  kind: "ministry" | "need" | "prayer";
+  id: string;
+  reason: "unsafe" | "harassment" | "scam" | "spam" | "other";
+  details: string;
+}
+export interface ReportPostOutput {
+  trackingCode: string;
+}
+export function reportPost(input: ReportPostInput): Promise<ReportPostOutput> {
+  return api.post<ReportPostOutput>(`/api/public/app-reports`, input);
 }
 
 export interface UpdateMeInput {

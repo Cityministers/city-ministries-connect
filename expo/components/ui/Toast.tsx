@@ -1,7 +1,19 @@
 import { type SFSymbol, SymbolView } from "expo-symbols";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { AccessibilityInfo, AppState, Platform, Pressable, StyleSheet, Text, View } from "react-native";
-import { GestureDetector, GestureHandlerRootView, usePanGesture } from "react-native-gesture-handler";
+import {
+  AccessibilityInfo,
+  AppState,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import {
+  GestureDetector,
+  GestureHandlerRootView,
+  usePanGesture,
+} from "react-native-gesture-handler";
 import Animated, {
   cancelAnimation,
   Easing,
@@ -69,7 +81,11 @@ function subscribe(notify: () => void) {
 const read = () => snapshot;
 
 function show(options: ToastOptions): number {
-  const item: Item = { ...options, id: nextId++, duration: options.duration ?? (options.action ? 6000 : 4000) };
+  const item: Item = {
+    ...options,
+    id: nextId++,
+    duration: options.duration ?? (options.action ? 6000 : 4000),
+  };
   if (snapshot.item) {
     queue.push(item);
     publish({});
@@ -110,7 +126,13 @@ export function ToastHost({ bottomOffset = space.stack }: { bottomOffset?: numbe
   const lifted = useClaimedToastClearance() + bottomOffset;
   if (!item) return null;
   const view = (
-    <ToastView item={item} superseded={waiting > 0} leaving={leaving} bottomOffset={lifted} onGone={advance} />
+    <ToastView
+      item={item}
+      superseded={waiting > 0}
+      leaving={leaving}
+      bottomOffset={lifted}
+      onGone={advance}
+    />
   );
   if (Platform.OS === "ios") {
     // A fresh overlay per toast joins the window above whatever sheet is presented now; a lasting one stays under it.
@@ -174,15 +196,21 @@ function ToastView({ item, superseded, leaving, bottomOffset, onGone }: ToastVie
     gone.value = true;
     cancelAnimation(progress);
     if (reduceMotion) {
-      fade.value = withTiming(0, { duration: 150, reduceMotion: ReduceMotion.Never }, () => scheduleOnRN(finish));
+      fade.value = withTiming(0, { duration: 150, reduceMotion: ReduceMotion.Never }, () =>
+        scheduleOnRN(finish),
+      );
       return;
     }
     // Just past the bottom edge, so all of the exit travel is seen.
     const offscreen = tall.value + insets.bottom + lift.value + 12;
     y.value =
       velocity > 0
-        ? withSpring(offscreen, { dampingRatio: 1, duration: 300, velocity }, () => scheduleOnRN(finish))
-        : withTiming(offscreen, { duration: 280, easing: Easing.in(Easing.cubic) }, () => scheduleOnRN(finish));
+        ? withSpring(offscreen, { dampingRatio: 1, duration: 300, velocity }, () =>
+            scheduleOnRN(finish),
+          )
+        : withTiming(offscreen, { duration: 280, easing: Easing.in(Easing.cubic) }, () =>
+            scheduleOnRN(finish),
+          );
   };
 
   // Reanimated ends animations at once under Reduce Motion by default, which would end the countdown and the toast.
@@ -202,9 +230,11 @@ function ToastView({ item, superseded, leaving, bottomOffset, onGone }: ToastVie
   useEffect(() => {
     const spoken = item.action ? `${item.message}. ${item.action.label} available.` : item.message;
     // Queued behind what VoiceOver is saying; the web has only the plain call.
-    if (Platform.OS === "ios") AccessibilityInfo.announceForAccessibilityWithOptions(spoken, { queue: true });
+    if (Platform.OS === "ios")
+      AccessibilityInfo.announceForAccessibilityWithOptions(spoken, { queue: true });
     else AccessibilityInfo.announceForAccessibility(spoken);
-    if (reduceMotion) fade.value = withTiming(1, { duration: 150, reduceMotion: ReduceMotion.Never });
+    if (reduceMotion)
+      fade.value = withTiming(1, { duration: 150, reduceMotion: ReduceMotion.Never });
     scheduleOnUI(run);
     const appState = AppState.addEventListener("change", (state) => {
       away.value = state !== "active";
@@ -233,7 +263,10 @@ function ToastView({ item, superseded, leaving, bottomOffset, onGone }: ToastVie
 
   useEffect(() => {
     if (!superseded) return;
-    const wait = setTimeout(() => scheduleOnUI(leave, 0), Math.max(0, MIN_HOLD - (Date.now() - shownAt.current)));
+    const wait = setTimeout(
+      () => scheduleOnUI(leave, 0),
+      Math.max(0, MIN_HOLD - (Date.now() - shownAt.current)),
+    );
     return () => clearTimeout(wait);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [superseded]);
@@ -302,7 +335,9 @@ function ToastView({ item, superseded, leaving, bottomOffset, onGone }: ToastVie
           style={[styles.slot, { marginBottom: insets.bottom + bottomOffset }, motion]}
           accessible
           accessibilityLabel={item.message}
-          accessibilityHint={item.action ? `Double-tap to ${item.action.label.toLowerCase()}.` : undefined}
+          accessibilityHint={
+            item.action ? `Double-tap to ${item.action.label.toLowerCase()}.` : undefined
+          }
           accessibilityActions={
             item.action
               ? [
@@ -312,7 +347,9 @@ function ToastView({ item, superseded, leaving, bottomOffset, onGone }: ToastVie
                 ]
               : [{ name: "escape", label: "Dismiss" }]
           }
-          onAccessibilityAction={(e) => (e.nativeEvent.actionName === "escape" ? scheduleOnUI(leave, 0) : act())}
+          onAccessibilityAction={(e) =>
+            e.nativeEvent.actionName === "escape" ? scheduleOnUI(leave, 0) : act()
+          }
         >
           <GlassSurface style={styles.capsule}>
             <View style={styles.row}>
@@ -345,14 +382,21 @@ function ToastView({ item, superseded, leaving, bottomOffset, onGone }: ToastVie
                   </Text>
                 </View>
               ) : item.symbol ? (
-                <SymbolView {...symbolProps(item.symbol)} size={22} tintColor={c.foreground} style={styles.symbol} />
+                <SymbolView
+                  {...symbolProps(item.symbol)}
+                  size={22}
+                  tintColor={c.foreground}
+                  style={styles.symbol}
+                />
               ) : null}
               <Text style={[styles.message, { color: c.foreground }]} numberOfLines={2}>
                 {item.message}
               </Text>
               {item.action ? (
                 <Pressable onPress={act} hitSlop={8} style={styles.action}>
-                  <Text style={[styles.actionLabel, { color: c.primary }]}>{item.action.label}</Text>
+                  <Text style={[styles.actionLabel, { color: c.primary }]}>
+                    {item.action.label}
+                  </Text>
                 </Pressable>
               ) : null}
             </View>
@@ -364,7 +408,15 @@ function ToastView({ item, superseded, leaving, bottomOffset, onGone }: ToastVie
 }
 
 const styles = StyleSheet.create({
-  stage: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, justifyContent: "flex-end", paddingHorizontal: space.margin },
+  stage: {
+    position: "absolute",
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    justifyContent: "flex-end",
+    paddingHorizontal: space.margin,
+  },
   // Capped and centred, so the toast stays a toast on tablets and in landscape.
   slot: { width: "100%", maxWidth: 640, alignSelf: "center" },
   capsule: { alignSelf: "stretch", borderRadius: radius.hero, padding: 0 },

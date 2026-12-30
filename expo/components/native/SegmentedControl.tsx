@@ -12,10 +12,7 @@ export function SegmentedControl<T extends string>({
   onChange,
 }: SegmentedControlProps<T>) {
   return (
-    <View
-      className="flex-row rounded-control bg-muted p-0.5"
-      accessibilityRole="tablist"
-    >
+    <View className="flex-row rounded-control bg-muted p-0.5" accessibilityRole="tablist">
       {options.map((o) => {
         const selected = o.value === value;
         return (
@@ -30,10 +27,7 @@ export function SegmentedControl<T extends string>({
           >
             <View
               style={{ borderRadius: innerRadius(radius.control, 2) }}
-              className={cn(
-                "grow items-center px-2 py-1.5",
-                selected && "bg-card shadow-sm",
-              )}
+              className={cn("grow items-center px-2 py-1.5", selected && "bg-card shadow-sm")}
             >
               <Text
                 className={cn(

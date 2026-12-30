@@ -38,7 +38,8 @@ function markReported(id: string): boolean {
     reportedAt.delete(key);
   }
   if (reportedAt.has(id)) return false;
-  if (reportedAt.size >= MAX_REPORTED_IDS) reportedAt.delete(reportedAt.keys().next().value as string);
+  if (reportedAt.size >= MAX_REPORTED_IDS)
+    reportedAt.delete(reportedAt.keys().next().value as string);
   reportedAt.set(id, now);
   return true;
 }
@@ -53,7 +54,10 @@ function stripSecrets(text: string): string {
     )
     .replace(/\b(bearer\s+)[A-Za-z0-9._~+/-]+=*/gi, "$1[redacted]")
     .replace(/\b((?:set-)?cookie"?\s*[:=]\s*).*/gi, "$1[redacted]")
-    .replace(/\b([\w-]*(?:token|secret|password|passwd|session)[\w-]*"?\s*[:=]\s*)["']?[^\s"',}&]+/gi, "$1[redacted]")
+    .replace(
+      /\b([\w-]*(?:token|secret|password|passwd|session)[\w-]*"?\s*[:=]\s*)["']?[^\s"',}&]+/gi,
+      "$1[redacted]",
+    )
     .replace(
       /("?(?:authorization|api[-_]?key|x-api-key|apikey|private[-_]?key|signature)"?\s*[:=]\s*)["']?[^\s"',}&]+/gi,
       "$1[redacted]",

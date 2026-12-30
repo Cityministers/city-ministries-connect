@@ -14,7 +14,16 @@ import { useMaterialIcon } from "./useMaterialIcon";
  *
  * Material has no stepper; TalkBack reads the row as one adjustable element, so the buttons stay out of its order.
  */
-export function Stepper({ label, detail, value, min = 0, max = 99, step = 1, onChange, format = String }: StepperProps) {
+export function Stepper({
+  label,
+  detail,
+  value,
+  min = 0,
+  max = 99,
+  step = 1,
+  onChange,
+  format = String,
+}: StepperProps) {
   const c = useThemeColors();
   const remove = useMaterialIcon("remove");
   const add = useMaterialIcon("add");
@@ -32,12 +41,16 @@ export function Stepper({ label, detail, value, min = 0, max = 99, step = 1, onC
       accessibilityLabel={label}
       accessibilityValue={{ text: shown }}
       accessibilityActions={[{ name: "increment" }, { name: "decrement" }]}
-      onAccessibilityAction={(e) => set(value + (e.nativeEvent.actionName === "increment" ? step : -step))}
+      onAccessibilityAction={(e) =>
+        set(value + (e.nativeEvent.actionName === "increment" ? step : -step))
+      }
       style={{ flexDirection: "row", alignItems: "center", gap: 12 }}
     >
       <View style={{ flex: 1 }}>
         <Text style={{ fontSize: 16, lineHeight: 24, color: c.foreground }}>{label}</Text>
-        {detail ? <Text style={{ fontSize: 14, lineHeight: 20, color: c.mutedForeground }}>{detail}</Text> : null}
+        {detail ? (
+          <Text style={{ fontSize: 14, lineHeight: 20, color: c.mutedForeground }}>{detail}</Text>
+        ) : null}
       </View>
       <RollingNumber value={value} format={format} size={16} weight="medium" color={c.foreground} />
       <View importantForAccessibility="no-hide-descendants">

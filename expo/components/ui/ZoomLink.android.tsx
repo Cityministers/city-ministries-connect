@@ -32,8 +32,13 @@ export function ZoomLink({ href, style, accessibilityLabel, menu, children }: Zo
       <Pressable
         accessibilityRole="link"
         accessibilityLabel={accessibilityLabel}
-        accessibilityActions={actions?.map((action) => ({ name: action.title, label: action.title }))}
-        onAccessibilityAction={(event) => actions?.find((action) => action.title === event.nativeEvent.actionName)?.onPress()}
+        accessibilityActions={actions?.map((action) => ({
+          name: action.title,
+          label: action.title,
+        }))}
+        onAccessibilityAction={(event) =>
+          actions?.find((action) => action.title === event.nativeEvent.actionName)?.onPress()
+        }
         onPressIn={() => {
           pressed.value = withTiming(1, { duration: 90 });
         }}
@@ -43,7 +48,9 @@ export function ZoomLink({ href, style, accessibilityLabel, menu, children }: Zo
         onLongPress={
           actions
             ? () => {
-                Haptics.performAndroidHapticsAsync(Haptics.AndroidHaptics.Long_Press).catch(() => {});
+                Haptics.performAndroidHapticsAsync(Haptics.AndroidHaptics.Long_Press).catch(
+                  () => {},
+                );
                 setOpen(true);
               }
             : undefined
@@ -57,7 +64,10 @@ export function ZoomLink({ href, style, accessibilityLabel, menu, children }: Zo
           pointerEvents="none"
           style={[
             StyleSheet.absoluteFill,
-            { borderRadius: card.borderRadius, backgroundColor: `${(m?.onSurface ?? c.foreground).slice(0, 7)}1A` },
+            {
+              borderRadius: card.borderRadius,
+              backgroundColor: `${(m?.onSurface ?? c.foreground).slice(0, 7)}1A`,
+            },
             layer,
           ]}
         />

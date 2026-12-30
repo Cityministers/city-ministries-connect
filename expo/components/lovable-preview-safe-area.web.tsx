@@ -14,8 +14,14 @@ export const isEmbeddedWeb =
 function parseInsets(payload: unknown): Insets | null {
   if (typeof payload !== "object" || payload === null) return null;
   const { top, bottom, left, right } = payload as Record<string, unknown>;
-  if ([top, bottom, left, right].some((v) => typeof v !== "number" || !Number.isFinite(v))) return null;
-  return { top: top as number, bottom: bottom as number, left: left as number, right: right as number };
+  if ([top, bottom, left, right].some((v) => typeof v !== "number" || !Number.isFinite(v)))
+    return null;
+  return {
+    top: top as number,
+    bottom: bottom as number,
+    left: left as number,
+    right: right as number,
+  };
 }
 
 /**

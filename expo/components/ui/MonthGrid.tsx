@@ -69,7 +69,9 @@ export const dayKey = (d: Date) =>
 
 // CLDR weekData: regions whose week starts on a day other than Monday.
 const SUNDAY_FIRST = new Set(
-  "AG AS BD BR BS BT BW BZ CA CN CO DM DO ET GT GU HK HN ID IL IN JM JP KE KH KR LA MH MM MO MT MX MZ NI NP PA PE PH PK PR PT PY SA SG SV TH TT TW UM US VE VI WS YE ZA ZW".split(" "),
+  "AG AS BD BR BS BT BW BZ CA CN CO DM DO ET GT GU HK HN ID IL IN JM JP KE KH KR LA MH MM MO MT MX MZ NI NP PA PE PH PK PR PT PY SA SG SV TH TT TW UM US VE VI WS YE ZA ZW".split(
+    " ",
+  ),
 );
 const SATURDAY_FIRST = new Set("AE AF BH DJ DZ EG IQ IR JO KW LY OM QA SD SY".split(" "));
 const WEEKDAY_CODES = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
@@ -83,23 +85,29 @@ function regionFirstWeekday(region: string): number {
 export function deviceFirstWeekday(): number {
   // Hermes has no Intl.Locale, and its locale drops the iOS region override: en_US@rg=sezzzz resolves to "en-US".
   if (Platform.OS === "ios") {
-    const custom = (Settings.get("AppleFirstWeekday") as { gregorian?: number } | undefined)?.gregorian;
+    const custom = (Settings.get("AppleFirstWeekday") as { gregorian?: number } | undefined)
+      ?.gregorian;
     if (typeof custom === "number" && custom >= 1 && custom <= 7) return custom - 1;
     const locale = Settings.get("AppleLocale");
     if (typeof locale === "string") {
       const fw = WEEKDAY_CODES.indexOf(/[@;]fw=([a-z]{3})/i.exec(locale)?.[1]?.toLowerCase() ?? "");
       if (fw >= 0) return fw;
-      const region = /[@;]rg=([a-z]{2})/i.exec(locale)?.[1] ?? /^[a-z]{2,3}[_-](?:[A-Za-z]{4}[_-])?([A-Z]{2})\b/.exec(locale)?.[1];
+      const region =
+        /[@;]rg=([a-z]{2})/i.exec(locale)?.[1] ??
+        /^[a-z]{2,3}[_-](?:[A-Za-z]{4}[_-])?([A-Z]{2})\b/.exec(locale)?.[1];
       if (region) return regionFirstWeekday(region);
     }
   }
   const tag = Intl.DateTimeFormat().resolvedOptions().locale;
-  const LocaleCtor = (Intl as unknown as { Locale?: new (tag: string) => Record<string, unknown> }).Locale;
+  const LocaleCtor = (Intl as unknown as { Locale?: new (tag: string) => Record<string, unknown> })
+    .Locale;
   if (LocaleCtor) {
     const locale = new LocaleCtor(tag);
-    const info = (typeof locale.getWeekInfo === "function" ? (locale.getWeekInfo as () => unknown)() : locale.weekInfo) as
-      | { firstDay?: number }
-      | undefined;
+    const info = (
+      typeof locale.getWeekInfo === "function"
+        ? (locale.getWeekInfo as () => unknown)()
+        : locale.weekInfo
+    ) as { firstDay?: number } | undefined;
     if (info?.firstDay) return info.firstDay % 7;
   }
   const fw = WEEKDAY_CODES.indexOf(/-u-(?:.*-)?fw-([a-z]{3})/.exec(tag)?.[1] ?? "");
@@ -108,7 +116,11 @@ export function deviceFirstWeekday(): number {
   return region ? regionFirstWeekday(region) : 1;
 }
 
-let formatters: { day: Intl.DateTimeFormat; month: Intl.DateTimeFormat; weekday: Intl.DateTimeFormat } | null = null;
+let formatters: {
+  day: Intl.DateTimeFormat;
+  month: Intl.DateTimeFormat;
+  weekday: Intl.DateTimeFormat;
+} | null = null;
 function format() {
   formatters ??= {
     day: new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" }),
@@ -177,7 +189,10 @@ export function MonthGrid({
   });
 
   const weekdays = useMemo(
-    () => Array.from({ length: 7 }, (_, i) => format().weekday.format(new Date(2026, 0, 4 + ((first + i) % 7)))),
+    () =>
+      Array.from({ length: 7 }, (_, i) =>
+        format().weekday.format(new Date(2026, 0, 4 + ((first + i) % 7))),
+      ),
     [first],
   );
 
@@ -215,17 +230,28 @@ export function MonthGrid({
           style={styles.titleWindow}
           accessible
           accessibilityRole="header"
-          accessibilityLabel={format().month.format(new Date(months[page].year, months[page].month, 1))}
+          accessibilityLabel={format().month.format(
+            new Date(months[page].year, months[page].month, 1),
+          )}
         >
           <Animated.View style={roll}>
             {months.map((m) => (
-              <Text key={monthIndex(m)} style={[styles.title, { color: c.foreground }]} numberOfLines={1}>
+              <Text
+                key={monthIndex(m)}
+                style={[styles.title, { color: c.foreground }]}
+                numberOfLines={1}
+              >
                 {format().month.format(new Date(m.year, m.month, 1))}
               </Text>
             ))}
           </Animated.View>
         </View>
-        <Arrow symbol="chevron.left" label="Previous month" disabled={page === 0} onPress={() => go(page - 1)} />
+        <Arrow
+          symbol="chevron.left"
+          label="Previous month"
+          disabled={page === 0}
+          onPress={() => go(page - 1)}
+        />
         <Arrow
           symbol="chevron.right"
           label="Next month"
@@ -233,7 +259,11 @@ export function MonthGrid({
           onPress={() => go(page + 1)}
         />
       </View>
-      <View style={styles.weekdays} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <View
+        style={styles.weekdays}
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+      >
         {weekdays.map((w, i) => (
           <Text key={i} style={[styles.weekday, { color: c.mutedForeground }]}>
             {w}
@@ -280,7 +310,17 @@ export function MonthGrid({
   );
 }
 
-function Arrow({ symbol, label, disabled, onPress }: { symbol: "chevron.left" | "chevron.right"; label: string; disabled: boolean; onPress: () => void }) {
+function Arrow({
+  symbol,
+  label,
+  disabled,
+  onPress,
+}: {
+  symbol: "chevron.left" | "chevron.right";
+  label: string;
+  disabled: boolean;
+  onPress: () => void;
+}) {
   const c = useThemeColors();
   return (
     <Pressable
@@ -293,7 +333,11 @@ function Arrow({ symbol, label, disabled, onPress }: { symbol: "chevron.left" | 
       style={[styles.arrow, { opacity: disabled ? 0.3 : 1 }]}
       className="active:opacity-50"
     >
-      <SymbolView {...symbolProps(symbol, { weight: "semibold" })} size={18} tintColor={c.primary} />
+      <SymbolView
+        {...symbolProps(symbol, { weight: "semibold" })}
+        size={18}
+        tintColor={c.primary}
+      />
     </Pressable>
   );
 }
@@ -313,7 +357,19 @@ type MonthPageProps = {
 };
 
 const MonthPage = memo(
-  function MonthPage({ month, width, current, first, marks, selected, todayKey, color, onTint, reduceMotion, onSelect }: MonthPageProps) {
+  function MonthPage({
+    month,
+    width,
+    current,
+    first,
+    marks,
+    selected,
+    todayKey,
+    color,
+    onTint,
+    reduceMotion,
+    onSelect,
+  }: MonthPageProps) {
     const c = useThemeColors();
     const weeks = useMemo(() => weeksOf(month, first), [month, first]);
     const cellWidth = (width - space.margin * 2) / 7;
@@ -371,12 +427,21 @@ const MonthPage = memo(
     a.onSelect === b.onSelect &&
     // Only the pages holding the old or new selection redraw when it moves.
     (a.selected === b.selected ||
-      (!a.selected?.startsWith(monthPrefix(a.month)) && !b.selected?.startsWith(monthPrefix(b.month)))),
+      (!a.selected?.startsWith(monthPrefix(a.month)) &&
+        !b.selected?.startsWith(monthPrefix(b.month)))),
 );
 
 const monthPrefix = (m: YearMonth) => `${m.year}-${String(m.month + 1).padStart(2, "0")}-`;
 
-function Plate({ at, cellWidth, reduceMotion }: { at: { row: number; col: number } | null; cellWidth: number; reduceMotion: boolean }) {
+function Plate({
+  at,
+  cellWidth,
+  reduceMotion,
+}: {
+  at: { row: number; col: number } | null;
+  cellWidth: number;
+  reduceMotion: boolean;
+}) {
   const c = useThemeColors();
   const x = useSharedValue(at ? at.col * cellWidth : 0);
   const y = useSharedValue(at ? at.row * CELL : 0);
@@ -402,10 +467,29 @@ function Plate({ at, cellWidth, reduceMotion }: { at: { row: number; col: number
   return <PlateView x={x} y={y} width={cellWidth} visible={Boolean(at)} color={c.secondary} />;
 }
 
-function PlateView({ x, y, width, visible, color }: { x: SharedValue<number>; y: SharedValue<number>; width: number; visible: boolean; color: string }) {
-  const style = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }, { translateY: y.value }] }));
+function PlateView({
+  x,
+  y,
+  width,
+  visible,
+  color,
+}: {
+  x: SharedValue<number>;
+  y: SharedValue<number>;
+  width: number;
+  visible: boolean;
+  color: string;
+}) {
+  const style = useAnimatedStyle(() => ({
+    transform: [{ translateX: x.value }, { translateY: y.value }],
+  }));
   if (!visible) return null;
-  return <Animated.View pointerEvents="none" style={[styles.plate, { width: width - 2, backgroundColor: color }, style]} />;
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={[styles.plate, { width: width - 2, backgroundColor: color }, style]}
+    />
+  );
 }
 
 type DayProps = {
@@ -423,7 +507,20 @@ type DayProps = {
   onSelect?: (key: string) => void;
 };
 
-const Day = memo(function Day({ dayKey: key, day, label, mark, isToday, isSelected, isFuture, color, onTint, foreground, muted, onSelect }: DayProps) {
+const Day = memo(function Day({
+  dayKey: key,
+  day,
+  label,
+  mark,
+  isToday,
+  isSelected,
+  isFuture,
+  color,
+  onTint,
+  foreground,
+  muted,
+  onSelect,
+}: DayProps) {
   const ink = isFuture ? muted : mark?.level === 3 ? onTint : foreground;
   return (
     <Pressable
@@ -439,9 +536,20 @@ const Day = memo(function Day({ dayKey: key, day, label, mark, isToday, isSelect
       accessibilityState={{ selected: isSelected, disabled: isFuture }}
     >
       {isToday ? <View style={[styles.ring, { borderColor: foreground }]} /> : null}
-      {mark ? <View style={[styles.disc, { backgroundColor: color, opacity: LEVEL_OPACITY[mark.level] }]} /> : null}
+      {mark ? (
+        <View
+          style={[styles.disc, { backgroundColor: color, opacity: LEVEL_OPACITY[mark.level] }]}
+        />
+      ) : null}
       <Text
-        style={[styles.number, { color: ink, fontWeight: isToday || isSelected ? "700" : "400", opacity: isFuture ? 0.5 : 1 }]}
+        style={[
+          styles.number,
+          {
+            color: ink,
+            fontWeight: isToday || isSelected ? "700" : "400",
+            opacity: isFuture ? 0.5 : 1,
+          },
+        ]}
         allowFontScaling={false}
       >
         {day}
@@ -451,17 +559,40 @@ const Day = memo(function Day({ dayKey: key, day, label, mark, isToday, isSelect
 });
 
 const styles = StyleSheet.create({
-  header: { flexDirection: "row", alignItems: "center", paddingLeft: space.margin, paddingRight: space.margin - 10, height: 44 },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingLeft: space.margin,
+    paddingRight: space.margin - 10,
+    height: 44,
+  },
   titleWindow: { flex: 1, height: TITLE, overflow: "hidden" },
   title: { height: TITLE, fontSize: 20, lineHeight: TITLE, fontWeight: "600" },
   arrow: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
-  weekdays: { flexDirection: "row", paddingHorizontal: space.margin, paddingTop: space.stack, paddingBottom: space.inline },
+  weekdays: {
+    flexDirection: "row",
+    paddingHorizontal: space.margin,
+    paddingTop: space.stack,
+    paddingBottom: space.inline,
+  },
   weekday: { flex: 1, textAlign: "center", fontSize: 13, lineHeight: 18, fontWeight: "600" },
   page: { paddingHorizontal: space.margin },
   week: { flexDirection: "row", height: CELL },
   cell: { flex: 1, alignItems: "center", justifyContent: "center" },
-  plate: { position: "absolute", left: space.margin + 1, top: 1, height: CELL - 2, borderRadius: 14 },
-  ring: { position: "absolute", width: RING, height: RING, borderRadius: RING / 2, borderWidth: 1.5 },
+  plate: {
+    position: "absolute",
+    left: space.margin + 1,
+    top: 1,
+    height: CELL - 2,
+    borderRadius: 14,
+  },
+  ring: {
+    position: "absolute",
+    width: RING,
+    height: RING,
+    borderRadius: RING / 2,
+    borderWidth: 1.5,
+  },
   disc: { position: "absolute", width: DISC, height: DISC, borderRadius: DISC / 2 },
   number: { fontSize: 17, lineHeight: 22, fontVariant: ["tabular-nums"] },
 });

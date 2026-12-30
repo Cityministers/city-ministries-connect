@@ -1,4 +1,12 @@
-import { type ReactNode, type Ref, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
+import {
+  type ReactNode,
+  type Ref,
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   Animated,
   type LayoutChangeEvent,
@@ -12,7 +20,13 @@ import {
 
 import { tick } from "@/lib/haptics";
 import { useReduceMotion } from "@/lib/motion";
-import { hairline, radius as themeRadius, space, useAppColorScheme, useThemeColors } from "@/lib/theme";
+import {
+  hairline,
+  radius as themeRadius,
+  space,
+  useAppColorScheme,
+  useThemeColors,
+} from "@/lib/theme";
 
 export type DepthStackDirection = "down" | "up" | "left";
 export type DepthStackPeek = "hint" | "identity";
@@ -132,9 +146,12 @@ export function DepthStack<T>({
   );
   const onScroll = useMemo(
     () =>
-      Animated.event([{ nativeEvent: { contentOffset: vertical ? { y: offset } : { x: offset } } }], {
-        useNativeDriver: true,
-      }),
+      Animated.event(
+        [{ nativeEvent: { contentOffset: vertical ? { y: offset } : { x: offset } } }],
+        {
+          useNativeDriver: true,
+        },
+      ),
     [offset, vertical],
   );
 
@@ -152,7 +169,8 @@ export function DepthStack<T>({
     scrollToIndex: (index, options) => {
       const animated = (options?.animated ?? true) && !reduceMotion;
       // Update first so VoiceOver reads the new card, and the window holds it before the scroll lands.
-      if (Number.isInteger(index) && index !== frontRef.current) show(Math.min(last, Math.max(0, index)));
+      if (Number.isInteger(index) && index !== frontRef.current)
+        show(Math.min(last, Math.max(0, index)));
       scrollTo(index, animated);
     },
   }));
@@ -196,7 +214,9 @@ export function DepthStack<T>({
       accessible
       accessibilityRole="adjustable"
       accessibilityLabel={accessibilityLabel}
-      accessibilityValue={{ text: current ? `${describe(current)}, ${front + 1} of ${n}` : "Empty" }}
+      accessibilityValue={{
+        text: current ? `${describe(current)}, ${front + 1} of ${n}` : "Empty",
+      }}
       accessibilityActions={[{ name: "increment" }, { name: "decrement" }, { name: "activate" }]}
       onAccessibilityAction={(e) => {
         const name = e.nativeEvent.actionName;
@@ -219,7 +239,10 @@ export function DepthStack<T>({
         </View>
       ) : null}
       {renderCaption && captionHeight < 0 && faceWidth > 0 && current ? (
-        <View style={[styles.measure, { width: faceWidth }]} onLayout={(e) => fitCaption(e.nativeEvent.layout.height)}>
+        <View
+          style={[styles.measure, { width: faceWidth }]}
+          onLayout={(e) => fitCaption(e.nativeEvent.layout.height)}
+        >
           {renderCaption(current, front)}
         </View>
       ) : null}
@@ -262,7 +285,11 @@ export function DepthStack<T>({
                 isFront={k === front}
                 corner={corner}
                 frame={{ inset, reserve, faceWidth, faceHeight, cardHeight }}
-                maxFall={renderCaption && vertical ? space.inset + ((1 - LEAVE_SCALE) * cardHeight) / 2 : undefined}
+                maxFall={
+                  renderCaption && vertical
+                    ? space.inset + ((1 - LEAVE_SCALE) * cardHeight) / 2
+                    : undefined
+                }
                 edge={tone.edge}
                 lift={tone.lift}
                 ground={colors.muted}
@@ -278,7 +305,12 @@ export function DepthStack<T>({
       {ready && renderCaption ? (
         <View
           pointerEvents="box-none"
-          style={{ marginTop: space.inset, marginHorizontal: inset, height: captionHeight, overflow: "hidden" }}
+          style={{
+            marginTop: space.inset,
+            marginHorizontal: inset,
+            height: captionHeight,
+            overflow: "hidden",
+          }}
         >
           {data.map((item, k) =>
             k < front - 2 || k > front + 2 ? null : (
@@ -324,11 +356,19 @@ function RollingCaption({
     if (reduceMotion) {
       return {
         translateY: 0,
-        opacity: position.interpolate({ inputRange: window, outputRange: [0, 1, 1, 0], extrapolate: "clamp" }),
+        opacity: position.interpolate({
+          inputRange: window,
+          outputRange: [0, 1, 1, 0],
+          extrapolate: "clamp",
+        }),
       };
     }
     return {
-      translateY: position.interpolate({ inputRange: window, outputRange: [-roll, 0, 0, roll], extrapolate: "clamp" }),
+      translateY: position.interpolate({
+        inputRange: window,
+        outputRange: [-roll, 0, 0, roll],
+        extrapolate: "clamp",
+      }),
       opacity: 1,
     };
   }, [position, k, roll, reduceMotion]);
@@ -336,14 +376,23 @@ function RollingCaption({
     <Animated.View
       pointerEvents={isFront ? "box-none" : "none"}
       onLayout={(e) => onHeight(e.nativeEvent.layout.height)}
-      style={[styles.caption, { opacity: motion.opacity, transform: [{ translateY: motion.translateY }] }]}
+      style={[
+        styles.caption,
+        { opacity: motion.opacity, transform: [{ translateY: motion.translateY }] },
+      ]}
     >
       {children}
     </Animated.View>
   );
 }
 
-type Frame = { inset: number; reserve: number; faceWidth: number; faceHeight: number; cardHeight: number };
+type Frame = {
+  inset: number;
+  reserve: number;
+  faceWidth: number;
+  faceHeight: number;
+  cardHeight: number;
+};
 
 type CardProps = {
   k: number;
@@ -401,7 +450,9 @@ function DepthCard({
     const scaleOf = (p: number) => {
       if (p <= 0) return scales[Math.min(4, -p)];
       if (reduceMotion) return 1;
-      return p >= LEAVE_GONE ? LEAVE_SCALE - (1 - LEAVE_SCALE) * 0.3 : 1 - ((1 - LEAVE_SCALE) * p) / LEAVE_GONE;
+      return p >= LEAVE_GONE
+        ? LEAVE_SCALE - (1 - LEAVE_SCALE) * 0.3
+        : 1 - ((1 - LEAVE_SCALE) * p) / LEAVE_GONE;
     };
     // How far the leaving card has travelled with the gesture, on screen: with the finger at first, then slower.
     const most = Math.min((LEAVE_FOLLOW + LEAVE_DROP) * L, maxFall ?? Infinity);
@@ -419,10 +470,24 @@ function DepthCard({
       if (reduceMotion) return -carry * p * L;
       return vertical ? fall(p) - carry * p * L + recentre(p) : p * L - fall(p);
     });
-    const across = ps.map((p) => (vertical ? 0 : p <= 0 ? peekOf(p) : reduceMotion ? 0 : recentre(p)));
-    const translateAlong = position.interpolate({ inputRange: at, outputRange: along, extrapolate: "extend" });
-    const translateAcross = position.interpolate({ inputRange: at, outputRange: across, extrapolate: "clamp" });
-    const scale = position.interpolate({ inputRange: at, outputRange: ps.map(scaleOf), extrapolate: "clamp" });
+    const across = ps.map((p) =>
+      vertical ? 0 : p <= 0 ? peekOf(p) : reduceMotion ? 0 : recentre(p),
+    );
+    const translateAlong = position.interpolate({
+      inputRange: at,
+      outputRange: along,
+      extrapolate: "extend",
+    });
+    const translateAcross = position.interpolate({
+      inputRange: at,
+      outputRange: across,
+      extrapolate: "clamp",
+    });
+    const scale = position.interpolate({
+      inputRange: at,
+      outputRange: ps.map(scaleOf),
+      extrapolate: "clamp",
+    });
     const opacity = reduceMotion
       ? position.interpolate({
           inputRange: [k - 4, k - 3, k, k + 0.6],
@@ -439,18 +504,45 @@ function DepthCard({
       outputRange: [shadeStep * 3, shadeStep * 2, shadeStep, 0],
       extrapolate: "clamp",
     });
-    const shadow = position.interpolate({ inputRange: [k - 1, k], outputRange: [0, lift], extrapolate: "clamp" });
+    const shadow = position.interpolate({
+      inputRange: [k - 1, k],
+      outputRange: [0, lift],
+      extrapolate: "clamp",
+    });
     const detailOpacity = position.interpolate({
       inputRange: [k - 1 + LEAVE_GONE, k - 0.4],
       outputRange: [0, 1],
       extrapolate: "clamp",
     });
     return { translateAlong, translateAcross, scale, opacity, shade, shadow, detailOpacity };
-  }, [position, k, L, direction, step, scales, shadeStep, reduceMotion, frame.cardHeight, maxFall, lift, vertical]);
+  }, [
+    position,
+    k,
+    L,
+    direction,
+    step,
+    scales,
+    shadeStep,
+    reduceMotion,
+    frame.cardHeight,
+    maxFall,
+    lift,
+    vertical,
+  ]);
 
   const box = vertical
-    ? { top: page * L + frame.reserve, left: frame.inset, width: frame.faceWidth, height: frame.cardHeight }
-    : { top: frame.reserve, left: page * L + frame.inset, width: frame.faceWidth, height: frame.cardHeight };
+    ? {
+        top: page * L + frame.reserve,
+        left: frame.inset,
+        width: frame.faceWidth,
+        height: frame.cardHeight,
+      }
+    : {
+        top: frame.reserve,
+        left: page * L + frame.inset,
+        width: frame.faceWidth,
+        height: frame.cardHeight,
+      };
   const translate = vertical
     ? [{ translateY: motion.translateAlong }, { translateX: motion.translateAcross }]
     : [{ translateX: motion.translateAlong }, { translateY: motion.translateAcross }];
@@ -496,11 +588,17 @@ function DepthCard({
         </View>
         <View
           pointerEvents="none"
-          style={[StyleSheet.absoluteFill, { borderRadius: corner, borderWidth: hairline, borderColor: edge }]}
+          style={[
+            StyleSheet.absoluteFill,
+            { borderRadius: corner, borderWidth: hairline, borderColor: edge },
+          ]}
         />
       </Animated.View>
       {detail ? (
-        <Animated.View pointerEvents="none" style={{ marginTop: space.inset, opacity: motion.detailOpacity }}>
+        <Animated.View
+          pointerEvents="none"
+          style={{ marginTop: space.inset, opacity: motion.detailOpacity }}
+        >
           {detail}
         </Animated.View>
       ) : null}

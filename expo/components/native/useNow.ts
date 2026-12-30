@@ -25,7 +25,11 @@ export function useNow(granularity: Granularity = "minute"): Date {
     const sync = () => {
       clearTimeout(timer);
       const t = Date.now();
-      setNow((prev) => (nextBoundary(prev.getTime(), granularity) === nextBoundary(t, granularity) ? prev : new Date(t)));
+      setNow((prev) =>
+        nextBoundary(prev.getTime(), granularity) === nextBoundary(t, granularity)
+          ? prev
+          : new Date(t),
+      );
       // A few ms past the boundary, so the new value is already on the other side of it.
       timer = setTimeout(sync, nextBoundary(t, granularity) - t + 5);
     };

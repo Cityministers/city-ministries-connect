@@ -44,7 +44,13 @@ export function GlassButton({ label, onPress, prominent, fullWidth, tint }: Glas
         ...(prominent ? null : glassBlur),
       }}
     >
-      <Text style={{ fontSize: 17, fontWeight: "600", color: prominent ? colors.primaryForeground : colors.foreground }}>
+      <Text
+        style={{
+          fontSize: 17,
+          fontWeight: "600",
+          color: prominent ? colors.primaryForeground : colors.foreground,
+        }}
+      >
         {label}
       </Text>
     </Pressable>

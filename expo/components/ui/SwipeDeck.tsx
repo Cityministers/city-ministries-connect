@@ -1,4 +1,12 @@
-import { type ReactNode, type Ref, type RefObject, useEffect, useImperativeHandle, useRef, useState } from "react";
+import {
+  type ReactNode,
+  type Ref,
+  type RefObject,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from "react";
 import { AccessibilityInfo, type LayoutChangeEvent, StyleSheet, Text, View } from "react-native";
 import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
 import Animated, {
@@ -99,7 +107,9 @@ export function SwipeDeck<T>({
       onLayout={onLayout}
       accessible
       accessibilityLabel={accessibilityLabel}
-      accessibilityValue={{ text: current ? `${describe(current)}, ${top + 1} of ${data.length}` : "No cards left" }}
+      accessibilityValue={{
+        text: current ? `${describe(current)}, ${top + 1} of ${data.length}` : "No cards left",
+      }}
       accessibilityActions={
         current
           ? [
@@ -268,19 +278,34 @@ function DeckCard({
     const depth = k - front.value;
     if (depth <= 0) {
       const grow = depth === 0 ? 0.95 + 0.05 * arrive.value : 1;
-      const tilt = interpolate(x.value, [-width / 2, 0, width / 2], [-8, 0, 8], Extrapolation.EXTEND);
+      const tilt = interpolate(
+        x.value,
+        [-width / 2, 0, width / 2],
+        [-8, 0, 8],
+        Extrapolation.EXTEND,
+      );
       const rotate = Math.max(-10, Math.min(10, tilt)) * (low.value ? -1 : 1);
       return {
         opacity: 1,
         shadowOpacity: dark ? 0.5 : 0.12,
-        transform: [{ translateX: x.value }, { translateY: y.value }, { rotate: `${rotate}deg` }, { scale: grow }],
+        transform: [
+          { translateX: x.value },
+          { translateY: y.value },
+          { rotate: `${rotate}deg` },
+          { scale: grow },
+        ],
       };
     }
     return {
       // Hidden at rest; it appears with the first point of drag and grows to full size by the commit distance.
       opacity: depth === 1 ? interpolate(lift.value, [0, 0.02], [0, 1], Extrapolation.CLAMP) : 0,
       shadowOpacity: 0,
-      transform: [{ translateX: 0 }, { translateY: 0 }, { rotate: "0deg" }, { scale: 0.95 + 0.05 * lift.value }],
+      transform: [
+        { translateX: 0 },
+        { translateY: 0 },
+        { rotate: "0deg" },
+        { scale: 0.95 + 0.05 * lift.value },
+      ],
     };
   });
   const rightLabel = useAnimatedStyle(() => ({
@@ -301,12 +326,27 @@ function DeckCard({
           style,
         ]}
       >
-        <View style={[StyleSheet.absoluteFill, { borderRadius: corner, overflow: "hidden" }]}>{children}</View>
-        <Animated.View style={[styles.label, styles.labelLeft, { backgroundColor: colors.primary }, rightLabel]}>
-          <Text style={[styles.labelText, { color: colors.primaryForeground }]}>{labels.right}</Text>
+        <View style={[StyleSheet.absoluteFill, { borderRadius: corner, overflow: "hidden" }]}>
+          {children}
+        </View>
+        <Animated.View
+          style={[styles.label, styles.labelLeft, { backgroundColor: colors.primary }, rightLabel]}
+        >
+          <Text style={[styles.labelText, { color: colors.primaryForeground }]}>
+            {labels.right}
+          </Text>
         </Animated.View>
-        <Animated.View style={[styles.label, styles.labelRight, { backgroundColor: colors.secondary }, leftLabel]}>
-          <Text style={[styles.labelText, { color: colors.secondaryForeground }]}>{labels.left}</Text>
+        <Animated.View
+          style={[
+            styles.label,
+            styles.labelRight,
+            { backgroundColor: colors.secondary },
+            leftLabel,
+          ]}
+        >
+          <Text style={[styles.labelText, { color: colors.secondaryForeground }]}>
+            {labels.left}
+          </Text>
         </Animated.View>
       </Animated.View>
     </GestureDetector>
@@ -315,7 +355,15 @@ function DeckCard({
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  empty: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, alignItems: "center", justifyContent: "center" },
+  empty: {
+    position: "absolute",
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   card: { shadowColor: "#000", shadowRadius: 16, shadowOffset: { width: 0, height: 8 } },
   label: {
     position: "absolute",

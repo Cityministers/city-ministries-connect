@@ -48,7 +48,12 @@ export function GlassActionsFallback({
 }: GlassActionsProps) {
   const colors = useThemeColors();
   const [open, setOpen] = useState(false);
-  const cell = (name: SymbolViewProps["name"], label: string, onPress: () => void, expanded?: boolean) => (
+  const cell = (
+    name: SymbolViewProps["name"],
+    label: string,
+    onPress: () => void,
+    expanded?: boolean,
+  ) => (
     <GlassSurface style={{ width: CELL, height: CELL, borderRadius: CELL / 2, padding: 0 }}>
       <Pressable
         accessibilityRole="button"
@@ -62,7 +67,14 @@ export function GlassActionsFallback({
     </GlassSurface>
   );
   return (
-    <View style={{ flexDirection: flow[direction], alignItems: "center", alignSelf: "flex-start", gap: 16 }}>
+    <View
+      style={{
+        flexDirection: flow[direction],
+        alignItems: "center",
+        alignSelf: "flex-start",
+        gap: 16,
+      }}
+    >
       <Animated.View layout={LinearTransition.springify().dampingRatio(1)}>
         {cell(
           open ? closeIcon : icon,
@@ -78,7 +90,9 @@ export function GlassActionsFallback({
         ? actions.map((a, i) => (
             <Animated.View
               key={a.id}
-              entering={ZoomIn.springify().dampingRatio(1).delay(i * 40)}
+              entering={ZoomIn.springify()
+                .dampingRatio(1)
+                .delay(i * 40)}
               exiting={ZoomOut.duration(160)}
               layout={LinearTransition.springify().dampingRatio(1)}
             >

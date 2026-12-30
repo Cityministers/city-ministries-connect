@@ -15,15 +15,37 @@ function clock(ms: number): string {
 
 function relative(ms: number): string {
   const s = Math.round(Math.abs(ms) / 1000);
-  const parts = s >= 3600 ? [`${Math.floor(s / 3600)} hr`, `${Math.floor((s % 3600) / 60)} min`] : s >= 60 ? [`${Math.floor(s / 60)} min`, `${s % 60} sec`] : [`${s} sec`];
+  const parts =
+    s >= 3600
+      ? [`${Math.floor(s / 3600)} hr`, `${Math.floor((s % 3600) / 60)} min`]
+      : s >= 60
+        ? [`${Math.floor(s / 60)} min`, `${s % 60} sec`]
+        : [`${s} sec`];
   return parts.join(", ");
 }
 
 type Style = Pick<CountdownProps, "size" | "weight" | "design" | "color" | "prefix" | "suffix">;
 
-function Shown({ text, size = 17, weight = "regular", design, color, prefix = "", suffix = "" }: Style & { text: string }) {
+function Shown({
+  text,
+  size = 17,
+  weight = "regular",
+  design,
+  color,
+  prefix = "",
+  suffix = "",
+}: Style & { text: string }) {
   const c = useThemeColors();
-  const fontWeight = weight === "regular" ? "400" : weight === "medium" ? "500" : weight === "semibold" ? "600" : weight === "bold" ? "700" : "800";
+  const fontWeight =
+    weight === "regular"
+      ? "400"
+      : weight === "medium"
+        ? "500"
+        : weight === "semibold"
+          ? "600"
+          : weight === "bold"
+            ? "700"
+            : "800";
   return (
     <Text
       style={{
@@ -52,6 +74,13 @@ export function Countdown({ to, from: _from, pausedAt, onEnd, ...style }: Countd
 export function LiveTime({ date, format = "relative", ...style }: LiveTimeProps) {
   const now = useNow("second");
   const ms = date.getTime() - now.getTime();
-  const text = format === "timer" ? clock(ms) : format === "offset" ? `${ms >= 0 ? "+" : "−"}${relative(ms)}` : ms >= 0 ? `in ${relative(ms)}` : `${relative(ms)} ago`;
+  const text =
+    format === "timer"
+      ? clock(ms)
+      : format === "offset"
+        ? `${ms >= 0 ? "+" : "−"}${relative(ms)}`
+        : ms >= 0
+          ? `in ${relative(ms)}`
+          : `${relative(ms)} ago`;
   return <Shown {...style} text={text} />;
 }

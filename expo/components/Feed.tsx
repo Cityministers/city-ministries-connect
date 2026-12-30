@@ -239,13 +239,15 @@ export function FeedList({
         >
           {k.title}
         </Text>
-        {kind === "needs" || kind === "prayers" ? (
+        {kind === "needs" || kind === "prayers" || kind === "churches" ? (
           <Pressable
             onPress={() =>
-              router.push({
-                pathname: "/new/[kind]",
-                params: { kind: kind === "needs" ? "need" : "prayer" },
-              })
+              kind === "churches"
+                ? router.push("/new-church")
+                : router.push({
+                    pathname: "/new/[kind]",
+                    params: { kind: kind === "needs" ? "need" : "prayer" },
+                  })
             }
             accessibilityRole="button"
             className="min-h-[48px] items-center justify-center rounded-control bg-primary px-inset active:opacity-80"
@@ -258,7 +260,11 @@ export function FeedList({
                 color: colors.primaryForeground,
               }}
             >
-              {kind === "needs" ? "Post a Need" : "Post a Prayer"}
+              {kind === "churches"
+                ? "Register a church"
+                : kind === "needs"
+                  ? "Post a Need"
+                  : "Post a Prayer"}
             </Text>
           </Pressable>
         ) : null}

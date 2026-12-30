@@ -41,15 +41,6 @@ export type AdminNeedDTO = {
   reportCount: number;
 };
 
-function makeTrackingCode() {
-  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  let code = "";
-  for (let i = 0; i < 6; i += 1) {
-    code += alphabet[Math.floor(Math.random() * alphabet.length)];
-  }
-  return `CM-${code}`;
-}
-
 async function assertAdmin(context: { supabase: any; userId: string }) {
   const { data, error } = await context.supabase
     .from("user_roles")
@@ -106,24 +97,15 @@ const submitInput = z.object({
 export const submitAbuseReport = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => submitInput.parse(data))
   .handler(async ({ data }): Promise<{ trackingCode: string }> => {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const trackingCode = makeTrackingCode();
-
-    const { error } = await supabaseAdmin.from("abuse_reports").insert({
-      tracking_code: trackingCode,
-      reporter_email: data.email,
+    const { fileReport } = await import("./report.server");
+    const trackingCode = await fileReport({
+      reporterEmail: data.email,
       reason: data.reason,
       details: data.details,
-      target_type: data.targetType,
-      target_id: data.targetId ?? null,
+      targetType: data.targetType,
+      targetId: data.targetId ?? null,
+      hide: data.targetId && data.targetType !== "other" ? data.targetType : null,
     });
-    if (error) throw new Error(error.message);
-
-    // Reported posts are hidden from public view straight away, pending review.
-    if (data.targetId && data.targetType !== "other") {
-      const table = data.targetType === "need" ? "user_needs" : "user_ministries";
-      await supabaseAdmin.from(table).update({ status: "hidden" }).eq("id", data.targetId);
-    }
 
     return { trackingCode };
   });

@@ -1,5 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
-import { PixelRatio, Platform, StyleSheet, Text, type TextProps, type TextStyle, View } from "react-native";
+import {
+  PixelRatio,
+  Platform,
+  StyleSheet,
+  Text,
+  type TextProps,
+  type TextStyle,
+  View,
+} from "react-native";
 
 export type DisplayWeight = "100" | "200" | "300" | "400" | "500" | "600" | "700" | "800" | "900";
 
@@ -48,7 +56,9 @@ export function DisplayText({
 
   const [avail, setAvail] = useState<number | null>(null);
   const [, bump] = useState(0);
-  const key = [text, size, weight, family ?? "", letterSpacing, PixelRatio.getFontScale()].join("|");
+  const key = [text, size, weight, family ?? "", letterSpacing, PixelRatio.getFontScale()].join(
+    "|",
+  );
   const natural = widths.get(key);
   const onNatural = useCallback((measured: string, width: number) => {
     widths.set(measured, width);
@@ -60,7 +70,10 @@ export function DisplayText({
   // wider at the fitted size than this ratio says, so there the line is fitted to FIT_SLACK of the width it has.
   const s =
     fitted && avail !== null && natural !== undefined
-      ? Math.max(1, Math.min(size, Math.floor(((size * avail * FIT_SLACK) / Math.max(1, natural)) * 2) / 2))
+      ? Math.max(
+          1,
+          Math.min(size, Math.floor(((size * avail * FIT_SLACK) / Math.max(1, natural)) * 2) / 2),
+        )
       : size;
   const k = s / size;
 
@@ -121,11 +134,19 @@ export function DisplayText({
           importantForAccessibility="no-hide-descendants"
           style={styles.probe}
         >
-          <View style={styles.probeInner} onLayout={(e) => onNatural(key, e.nativeEvent.layout.width)}>
+          <View
+            style={styles.probeInner}
+            onLayout={(e) => onNatural(key, e.nativeEvent.layout.width)}
+          >
             <Text
               accessible={false}
               numberOfLines={1}
-              style={{ fontSize: size, fontWeight: weight, letterSpacing, ...(family ? { fontFamily: family } : null) }}
+              style={{
+                fontSize: size,
+                fontWeight: weight,
+                letterSpacing,
+                ...(family ? { fontFamily: family } : null),
+              }}
             >
               {text}
             </Text>

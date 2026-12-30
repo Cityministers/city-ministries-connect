@@ -6,7 +6,15 @@ import {
   Row,
   Text as ComposeText,
 } from "@expo/ui/jetpack-compose";
-import { align, fillMaxSize, fillMaxWidth, height, rotate, size, width } from "@expo/ui/jetpack-compose/modifiers";
+import {
+  align,
+  fillMaxSize,
+  fillMaxWidth,
+  height,
+  rotate,
+  size,
+  width,
+} from "@expo/ui/jetpack-compose/modifiers";
 import { useEffect, useRef, useState } from "react";
 import { Text, View } from "react-native";
 
@@ -93,17 +101,37 @@ export function Meter({
     accessibilityLabel: label,
     accessibilityValue: { min: 0, max: 100, now: Math.round(share * 100), text: shown },
   } as const;
-  const quiet = { fontSize: 12, lineHeight: 16, color: c.mutedForeground, fontVariant: ["tabular-nums"] } as const;
+  const quiet = {
+    fontSize: 12,
+    lineHeight: 16,
+    color: c.mutedForeground,
+    fontVariant: ["tabular-nums"],
+  } as const;
 
   if (kind === "bar" || kind === "capacity") {
     return (
       <View {...a11y} style={{ gap: 8, width: "100%" }}>
         {bare ? null : (
           <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 12 }}>
-            <Text style={{ flexShrink: 1, fontSize: 14, lineHeight: 20, fontWeight: "500", color: c.foreground }}>
+            <Text
+              style={{
+                flexShrink: 1,
+                fontSize: 14,
+                lineHeight: 20,
+                fontWeight: "500",
+                color: c.foreground,
+              }}
+            >
               {label}
             </Text>
-            <Text style={{ fontSize: 14, lineHeight: 20, color: c.mutedForeground, fontVariant: ["tabular-nums"] }}>
+            <Text
+              style={{
+                fontSize: 14,
+                lineHeight: 20,
+                color: c.mutedForeground,
+                fontVariant: ["tabular-nums"],
+              }}
+            >
               {kind === "capacity" ? (ringText ?? shown) : shown}
             </Text>
           </View>
@@ -163,11 +191,19 @@ export function Meter({
               gapSize={open ? 0 : undefined}
               modifiers={ring}
             />
-            <ComposeText color={c.foreground} maxLines={1} overflow="ellipsis" style={{ typography: "titleSmall" }}>
+            <ComposeText
+              color={c.foreground}
+              maxLines={1}
+              overflow="ellipsis"
+              style={{ typography: "titleSmall" }}
+            >
               {ringText ?? shown}
             </ComposeText>
             {open && (minLabel || maxLabel) ? (
-              <Row horizontalArrangement="spaceBetween" modifiers={[align("bottomCenter"), width(28)]}>
+              <Row
+                horizontalArrangement="spaceBetween"
+                modifiers={[align("bottomCenter"), width(28)]}
+              >
                 <ComposeText color={c.mutedForeground} style={{ typography: "labelSmall" }}>
                   {minLabel ?? ""}
                 </ComposeText>

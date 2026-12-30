@@ -1,0 +1,41 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { z } from "zod/v4";
+
+import { NewReport, REPORT_REASONS, reportTarget } from "@/lib/api-schemas/app-posting";
+import { apiError, apiHandlers, apiPost } from "@/lib/api-route";
+
+export const Route = createFileRoute("/api/public/app-reports")({
+  server: {
+    handlers: apiHandlers(
+      apiPost({
+        name: "reportPost",
+        input: NewReport,
+        output: z.object({ trackingCode: z.string() }),
+        handler: async ({ input, supabase, userId, getUser }) => {
+          // The member can only report what they can see: an active post, read as themselves.
+          const found =
+            input.kind === "need"
+              ? await supabase.from("user_needs").select("id, owner_id, title:short_title").eq("id", input.id).eq("status", "active").maybeSingle()
+              : input.kind === "ministry"
+                ? await supabase.from("user_ministries").select("id, owner_id, title:short_title").eq("id", input.id).eq("status", "active").maybeSingle()
+                : await supabase.from("prayers").select("id, owner_id, title:short_title").eq("id", input.id).eq("status", "active").maybeSingle();
+          if (!found.data) throw apiError(404, "This post is no longer available.");
+          if (found.data.owner_id === userId) throw apiError(400, "You can delete your own post from your account page.");
+
+          const user = await getUser();
+          const { fileReport } = await import("@/lib/report.server");
+          const trackingCode = await fileReport({
+            reporterId: userId,
+            reporterEmail: user?.email ?? "",
+            reason: REPORT_REASONS[input.reason],
+            details: input.kind === "prayer" ? `[Prayer: ${found.data.title ?? ""}] ${input.details}` : input.details,
+            targetType: reportTarget(input.kind),
+            targetId: input.id,
+            hide: input.kind,
+          });
+          return { trackingCode };
+        },
+      }),
+    ),
+  },
+});

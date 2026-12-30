@@ -24,7 +24,13 @@ const sf = (name: SymbolViewProps["name"], fallback: SFSymbol): SFSymbol =>
 
 // Liquid Glass buds new actions out of the button and reabsorbs them: one Namespace, one id per glass.
 export function GlassActions(props: GlassActionsProps) {
-  const { actions, icon = "plus", accessibilityLabel = "More actions", direction = "left", color } = props;
+  const {
+    actions,
+    icon = "plus",
+    accessibilityLabel = "More actions",
+    direction = "left",
+    color,
+  } = props;
   const scheme = useAppColorScheme();
   const reduce = useReduceMotion();
   const ns = useId();
@@ -47,10 +53,15 @@ export function GlassActions(props: GlassActionsProps) {
       ]}
     />
   );
-  const toggle = cell("toggle", open ? "xmark" : sf(icon, "plus"), open ? "Close" : accessibilityLabel, () => {
-    Haptics.selectionAsync();
-    setOpen((v) => !v);
-  });
+  const toggle = cell(
+    "toggle",
+    open ? "xmark" : sf(icon, "plus"),
+    open ? "Close" : accessibilityLabel,
+    () => {
+      Haptics.selectionAsync();
+      setOpen((v) => !v);
+    },
+  );
   const shown = open
     ? actions.map((a) =>
         cell(a.id, sf(a.icon, "circle"), a.label, () => {
@@ -68,7 +79,9 @@ export function GlassActions(props: GlassActionsProps) {
         {/* Container spacing below the stack's keeps the circles apart at rest; they fuse only while moving. */}
         <GlassEffectContainer
           spacing={12}
-          modifiers={reduce ? [] : [animation(Animation.spring({ duration: 0.45, bounce: 0.15 }), open)]}
+          modifiers={
+            reduce ? [] : [animation(Animation.spring({ duration: 0.45, bounce: 0.15 }), open)]
+          }
         >
           <Stack spacing={16}>{children}</Stack>
         </GlassEffectContainer>

@@ -15,7 +15,11 @@ export function EmptyState({ title, systemImage, description, action }: EmptySta
         description={description}
         actions={
           action ? (
-            <Button label={action.label} onPress={action.onPress} modifiers={[buttonStyle("borderedProminent"), controlSize("large")]} />
+            <Button
+              label={action.label}
+              onPress={action.onPress}
+              modifiers={[buttonStyle("borderedProminent"), controlSize("large")]}
+            />
           ) : undefined
         }
       />

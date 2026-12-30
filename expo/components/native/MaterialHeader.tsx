@@ -31,7 +31,12 @@ import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
 
 const BAR = 64;
-const SEARCH_KEYBOARD = { text: "default", phone: "phone-pad", number: "numeric", email: "email-address" } as const;
+const SEARCH_KEYBOARD = {
+  text: "default",
+  phone: "phone-pad",
+  number: "numeric",
+  email: "email-address",
+} as const;
 const NEVER = 1e9;
 
 /**
@@ -49,21 +54,33 @@ export function MaterialHeader({ options, route, back, navigation }: NativeStack
   const c = useThemeColors();
   const [query, setQuery] = useState("");
   const transparent = Boolean(options.headerTransparent);
-  const large = Boolean(options.headerLargeTitleEnabled ?? options.headerLargeTitle) && !transparent;
-  const title = typeof options.headerTitle === "string" ? options.headerTitle : (options.title ?? route.name);
+  const large =
+    Boolean(options.headerLargeTitleEnabled ?? options.headerLargeTitle) && !transparent;
+  const title =
+    typeof options.headerTitle === "string" ? options.headerTitle : (options.title ?? route.name);
   const background = transparent
     ? "transparent"
-    : ((StyleSheet.flatten(options.headerStyle) as { backgroundColor?: ColorValue } | undefined)?.backgroundColor ??
-      (StyleSheet.flatten(options.contentStyle) as { backgroundColor?: ColorValue } | undefined)?.backgroundColor ??
+    : ((StyleSheet.flatten(options.headerStyle) as { backgroundColor?: ColorValue } | undefined)
+        ?.backgroundColor ??
+      (StyleSheet.flatten(options.contentStyle) as { backgroundColor?: ColorValue } | undefined)
+        ?.backgroundColor ??
       c.background);
   const tint = String(options.headerTintColor ?? m?.onSurface ?? c.foreground);
-  const titleStyle = StyleSheet.flatten(options.headerTitleStyle as StyleProp<TextStyle>) as TextStyle | undefined;
-  const largeStyle = StyleSheet.flatten(options.headerLargeTitleStyle as StyleProp<TextStyle>) as TextStyle | undefined;
-  const left = options.headerLeft?.({ tintColor: tint, canGoBack: Boolean(back), label: back?.title });
+  const titleStyle = StyleSheet.flatten(options.headerTitleStyle as StyleProp<TextStyle>) as
+    TextStyle | undefined;
+  const largeStyle = StyleSheet.flatten(options.headerLargeTitleStyle as StyleProp<TextStyle>) as
+    TextStyle | undefined;
+  const left = options.headerLeft?.({
+    tintColor: tint,
+    canGoBack: Boolean(back),
+    label: back?.title,
+  });
   const right = options.headerRight?.({ tintColor: tint, canGoBack: Boolean(back) });
   const showBack = Boolean(back) && options.headerBackVisible !== false && !left;
   const customTitle =
-    typeof options.headerTitle === "function" ? options.headerTitle({ children: title, tintColor: tint }) : null;
+    typeof options.headerTitle === "function"
+      ? options.headerTitle({ children: title, tintColor: tint })
+      : null;
   const search = options.headerSearchBarOptions;
   const input = useRef<ComponentRef<typeof TextInput>>(null);
   const setSearchText = (text: string) => {
@@ -85,7 +102,11 @@ export function MaterialHeader({ options, route, back, navigation }: NativeStack
     toggleCancelButton: () => {},
   }));
   const extended = (large || Boolean(search)) && !transparent;
-  const ripple = { color: m?.onSurfaceVariant ? `${m.onSurfaceVariant.slice(0, 7)}29` : undefined, borderless: true, radius: 24 };
+  const ripple = {
+    color: m?.onSurfaceVariant ? `${m.onSurfaceVariant.slice(0, 7)}29` : undefined,
+    borderless: true,
+    radius: 24,
+  };
 
   const rootRef = useRef<ComponentRef<typeof View>>(null);
   const [target, setTarget] = useState<ScrollTarget | null>(null);
@@ -102,7 +123,8 @@ export function MaterialHeader({ options, route, back, navigation }: NativeStack
     // The screen's content can swap its scroll view at any time (loading, empty state), so look again while focused.
     const look = () => {
       const header = rootRef.current as unknown as DomNode | null;
-      if (header) setTarget((current) => (current?.view.isConnected ? current : findScrollTarget(header)));
+      if (header)
+        setTarget((current) => (current?.view.isConnected ? current : findScrollTarget(header)));
     };
     const start = () => {
       look();
@@ -125,7 +147,9 @@ export function MaterialHeader({ options, route, back, navigation }: NativeStack
   // The inset lands in the commit that shrinks the header to its 64 dp bar, so the content keeps its place on screen.
   useLayoutEffect(() => {
     if (!collapsing || !target) return;
-    target.content.setNativeProps({ style: { borderTopWidth: extension, borderTopColor: "transparent" } });
+    target.content.setNativeProps({
+      style: { borderTopWidth: extension, borderTopColor: "transparent" },
+    });
     target.refresh?.setNativeProps({ progressViewOffset: extension });
     return () => {
       if (!target.view.isConnected) return;
@@ -142,14 +166,20 @@ export function MaterialHeader({ options, route, back, navigation }: NativeStack
     [collapsing],
   );
 
-  const fillFrom = useDerivedValue(() => (!extended ? 0 : collapsing ? extensionHeight.value : NEVER));
+  const fillFrom = useDerivedValue(() =>
+    !extended ? 0 : collapsing ? extensionHeight.value : NEVER,
+  );
   const barTitleStyle = useBarTitleStyle(offset, titleHeight);
   const extensionMotion = useAnimatedStyle(() => ({
     transform: [{ translateY: -Math.min(Math.max(offset.value, 0), extensionHeight.value) }],
   }));
 
   const barTitle = customTitle ?? (
-    <Text accessibilityRole="header" numberOfLines={1} style={[styles.title, { color: tint }, titleStyle]}>
+    <Text
+      accessibilityRole="header"
+      numberOfLines={1}
+      style={[styles.title, { color: tint }, titleStyle]}
+    >
       {title}
     </Text>
   );
@@ -157,7 +187,13 @@ export function MaterialHeader({ options, route, back, navigation }: NativeStack
   return (
     <View ref={rootRef}>
       <View style={[styles.bar, { backgroundColor: background, paddingTop: insets.top }]}>
-        {transparent ? null : <ScrollFill offset={offset} from={fillFrom} color={inkTint(m?.onSurface ?? c.foreground)} />}
+        {transparent ? null : (
+          <ScrollFill
+            offset={offset}
+            from={fillFrom}
+            color={inkTint(m?.onSurface ?? c.foreground)}
+          />
+        )}
         <View style={styles.row}>
           {showBack ? (
             <Pressable
@@ -194,7 +230,9 @@ export function MaterialHeader({ options, route, back, navigation }: NativeStack
           }}
           style={collapsing ? [styles.floating, { top: insets.top + BAR }] : undefined}
         >
-          <Animated.View style={[{ backgroundColor: background }, collapsing ? extensionMotion : null]}>
+          <Animated.View
+            style={[{ backgroundColor: background }, collapsing ? extensionMotion : null]}
+          >
             {large ? (
               <Text
                 accessibilityRole="header"
@@ -209,17 +247,29 @@ export function MaterialHeader({ options, route, back, navigation }: NativeStack
               </Text>
             ) : null}
             {search ? (
-              <View style={[styles.search, { backgroundColor: m?.surfaceContainerHigh ?? c.muted }]}>
-                <SymbolView {...symbolProps("magnifyingglass")} size={22} tintColor={m?.onSurfaceVariant ?? c.mutedForeground} />
+              <View
+                style={[styles.search, { backgroundColor: m?.surfaceContainerHigh ?? c.muted }]}
+              >
+                <SymbolView
+                  {...symbolProps("magnifyingglass")}
+                  size={22}
+                  tintColor={m?.onSurfaceVariant ?? c.mutedForeground}
+                />
                 <TextInput
                   ref={input}
                   value={query}
                   onChangeText={setSearchText}
-                  onSubmitEditing={(e) => search.onSearchButtonPress?.({ nativeEvent: { text: e.nativeEvent.text } } as never)}
+                  onSubmitEditing={(e) =>
+                    search.onSearchButtonPress?.({
+                      nativeEvent: { text: e.nativeEvent.text },
+                    } as never)
+                  }
                   onFocus={() => search.onFocus?.({} as never)}
                   onBlur={() => search.onBlur?.({} as never)}
                   autoFocus={search.autoFocus}
-                  autoCapitalize={search.autoCapitalize === "systemDefault" ? undefined : search.autoCapitalize}
+                  autoCapitalize={
+                    search.autoCapitalize === "systemDefault" ? undefined : search.autoCapitalize
+                  }
                   keyboardType={SEARCH_KEYBOARD[search.inputType ?? "text"]}
                   placeholder={search.placeholder ?? "Search"}
                   placeholderTextColor={m?.onSurfaceVariant ?? c.mutedForeground}
@@ -227,8 +277,17 @@ export function MaterialHeader({ options, route, back, navigation }: NativeStack
                   style={[styles.searchInput, { color: m?.onSurface ?? c.foreground }]}
                 />
                 {query ? (
-                  <Pressable accessibilityRole="button" accessibilityLabel="Clear search" hitSlop={12} onPress={cancelSearch}>
-                    <SymbolView {...symbolProps("xmark")} size={22} tintColor={m?.onSurfaceVariant ?? c.mutedForeground} />
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Clear search"
+                    hitSlop={12}
+                    onPress={cancelSearch}
+                  >
+                    <SymbolView
+                      {...symbolProps("xmark")}
+                      size={22}
+                      tintColor={m?.onSurfaceVariant ?? c.mutedForeground}
+                    />
                   </Pressable>
                 ) : null}
               </View>
@@ -255,11 +314,24 @@ export function useBarTitleStyle(offset: SharedValue<number>, titleHeight: Share
 }
 
 /** Material's on-scroll container color: a tonal fill over the bar once `offset` passes `from`. */
-export function ScrollFill({ offset, from, color }: { offset: SharedValue<number>; from: SharedValue<number>; color: string }) {
+export function ScrollFill({
+  offset,
+  from,
+  color,
+}: {
+  offset: SharedValue<number>;
+  from: SharedValue<number>;
+  color: string;
+}) {
   const style = useAnimatedStyle(() => ({
     opacity: interpolate(offset.value, [from.value, from.value + 12], [0, 1], Extrapolation.CLAMP),
   }));
-  return <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: color }, style]} />;
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={[StyleSheet.absoluteFill, { backgroundColor: color }, style]}
+    />
+  );
 }
 
 /** Ink at 6% over whatever ground the bar has, so the fill reads as a tone of it. */
@@ -320,7 +392,9 @@ function findScrollTarget(header: DomNode): ScrollTarget | null {
 
 // An inverted list (a chat) starts at the bottom, where the inset would open a gap.
 function isInverted(node: DomNode): boolean {
-  const transform = StyleSheet.flatten(node.__internalInstanceHandle?.memoizedProps?.style)?.transform;
+  const transform = StyleSheet.flatten(
+    node.__internalInstanceHandle?.memoizedProps?.style,
+  )?.transform;
   return (
     Array.isArray(transform) &&
     transform.some((t) => {
@@ -353,7 +427,13 @@ const styles = StyleSheet.create({
   actions: { flexDirection: "row", alignItems: "center", paddingRight: 4 },
   floating: { position: "absolute", left: 0, right: 0, zIndex: 1 },
   // Material 3 Expressive headline-medium-emphasized, so the title outranks bold content under it as iOS's does.
-  largeTitle: { fontSize: 28, lineHeight: 36, fontWeight: "500", paddingHorizontal: 16, paddingBottom: 12 },
+  largeTitle: {
+    fontSize: 28,
+    lineHeight: 36,
+    fontWeight: "500",
+    paddingHorizontal: 16,
+    paddingBottom: 12,
+  },
   search: {
     height: 56,
     marginHorizontal: 16,

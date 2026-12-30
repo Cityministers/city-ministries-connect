@@ -27,7 +27,12 @@ export function AnchoredMenu({ open, onClose, items }: AnchoredMenuProps) {
   const c = useThemeColors();
   const window = useWindowDimensions();
   const anchor = useRef<ComponentRef<typeof View>>(null);
-  const [frame, setFrame] = useState<{ x: number; y: number; width: number; height: number } | null>(null);
+  const [frame, setFrame] = useState<{
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+  } | null>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -38,13 +43,19 @@ export function AnchoredMenu({ open, onClose, items }: AnchoredMenuProps) {
   return (
     <View ref={anchor} pointerEvents="none" style={StyleSheet.absoluteFill}>
       <Modal transparent visible={open && frame !== null} onRequestClose={onClose}>
-        <Pressable accessibilityLabel="Close menu" onPress={onClose} style={StyleSheet.absoluteFill} />
+        <Pressable
+          accessibilityLabel="Close menu"
+          onPress={onClose}
+          style={StyleSheet.absoluteFill}
+        />
         {frame ? (
           <View
             style={[
               styles.menu,
               { backgroundColor: c.card, top: frame.y + frame.height + space.inline },
-              fromRight ? { right: Math.max(space.stack, window.width - frame.x - frame.width) } : { left: Math.max(space.stack, frame.x) },
+              fromRight
+                ? { right: Math.max(space.stack, window.width - frame.x - frame.width) }
+                : { left: Math.max(space.stack, frame.x) },
             ]}
           >
             {items.map((item) => {
@@ -60,7 +71,9 @@ export function AnchoredMenu({ open, onClose, items }: AnchoredMenuProps) {
                   style={styles.item}
                   className="active:opacity-60"
                 >
-                  {item.icon ? <SymbolView {...symbolProps(item.icon)} size={20} tintColor={color} /> : null}
+                  {item.icon ? (
+                    <SymbolView {...symbolProps(item.icon)} size={20} tintColor={color} />
+                  ) : null}
                   <Text style={[styles.label, { color }]}>{item.label}</Text>
                 </Pressable>
               );
@@ -84,6 +97,12 @@ const styles = StyleSheet.create({
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 4 },
   },
-  item: { minHeight: 48, flexDirection: "row", alignItems: "center", gap: space.item, paddingHorizontal: space.inset },
+  item: {
+    minHeight: 48,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.item,
+    paddingHorizontal: space.inset,
+  },
   label: { fontSize: 16 },
 });

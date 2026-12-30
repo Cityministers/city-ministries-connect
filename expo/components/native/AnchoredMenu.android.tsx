@@ -1,4 +1,12 @@
-import { Box, DropdownMenuGroup, DropdownMenuItem, DropdownMenuPopup, Icon, Spacer, Text } from "@expo/ui/jetpack-compose";
+import {
+  Box,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuPopup,
+  Icon,
+  Spacer,
+  Text,
+} from "@expo/ui/jetpack-compose";
 import { fillMaxSize, height } from "@expo/ui/jetpack-compose/modifiers";
 import type { SFSymbol } from "expo-symbols";
 import { Fragment, useState } from "react";
@@ -43,7 +51,11 @@ export function AnchoredMenu({ open, onClose, items }: AnchoredMenuProps) {
                   <DropdownMenuItem
                     key={item.label}
                     shape={{ index: i, count: group.length }}
-                    elementColors={item.destructive && m ? { textColor: m.error, leadingIconColor: m.error } : undefined}
+                    elementColors={
+                      item.destructive && m
+                        ? { textColor: m.error, leadingIconColor: m.error }
+                        : undefined
+                    }
                     onClick={() => {
                       onClose();
                       item.onPress();

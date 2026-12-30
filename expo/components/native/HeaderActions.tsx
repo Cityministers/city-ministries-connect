@@ -28,7 +28,15 @@ export function HeaderActions({ actions, tint }: HeaderActionsProps) {
   );
 }
 
-function ActionButton({ action, color, ripple }: { action: HeaderAction; color: string; ripple: string }) {
+function ActionButton({
+  action,
+  color,
+  ripple,
+}: {
+  action: HeaderAction;
+  color: string;
+  ripple: string;
+}) {
   const [open, setOpen] = useState(false);
   const overflow = action.menu && /^ellipsis(\.circle)?$/.test(action.icon);
   const android = action.android ?? (overflow ? "more_vert" : materialSymbol(action.icon));
@@ -39,7 +47,13 @@ function ActionButton({ action, color, ripple }: { action: HeaderAction; color: 
       accessibilityState={action.menu ? { expanded: open } : undefined}
       onPress={action.menu ? () => setOpen(true) : action.onPress}
       android_ripple={{ color: ripple, borderless: true, radius: 24 }}
-      style={{ minWidth: 48, height: 48, paddingHorizontal: android ? 0 : 12, alignItems: "center", justifyContent: "center" }}
+      style={{
+        minWidth: 48,
+        height: 48,
+        paddingHorizontal: android ? 0 : 12,
+        alignItems: "center",
+        justifyContent: "center",
+      }}
       className="active:opacity-60"
     >
       {android ? (
@@ -47,7 +61,9 @@ function ActionButton({ action, color, ripple }: { action: HeaderAction; color: 
       ) : (
         <Text style={{ fontSize: 14, fontWeight: "500", color }}>{action.label}</Text>
       )}
-      {action.menu ? <AnchoredMenu open={open} onClose={() => setOpen(false)} items={action.menu} /> : null}
+      {action.menu ? (
+        <AnchoredMenu open={open} onClose={() => setOpen(false)} items={action.menu} />
+      ) : null}
     </Pressable>
   );
 }

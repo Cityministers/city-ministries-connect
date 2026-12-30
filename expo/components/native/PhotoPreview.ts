@@ -28,4 +28,3 @@ export async function previewPhotos(photos: readonly PhotoSource[], index = 0): 
     return false;
   }
 }
-

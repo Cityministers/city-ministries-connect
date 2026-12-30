@@ -7,11 +7,7 @@ import { useThemeColors } from "@/lib/theme";
 
 import type { TabAction } from "./tab-action-shared";
 
-export {
-  TAB_ACTION_ROUTE,
-  TabActionPlaceholder,
-  type TabAction,
-} from "./tab-action-shared";
+export { TAB_ACTION_ROUTE, TabActionPlaceholder, type TabAction } from "./tab-action-shared";
 
 /**
  * Android: a Material floating action button above the bottom bar, on the tab screens the action belongs to.

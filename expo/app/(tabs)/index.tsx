@@ -16,8 +16,6 @@ import { useMe } from "@/lib/me";
 import { useThemeColors } from "@/lib/theme";
 import type { Way } from "@/lib/ways";
 
-const HEADLINE = "Ministry happens on your street.";
-
 const posting: { kind: "ministry" | "need" | "prayer"; feed: Kind; label: string }[] = [
   { kind: "ministry", feed: "ministries", label: "Start Ministering" },
   { kind: "need", feed: "needs", label: "Post a Need" },
@@ -113,30 +111,18 @@ export default function HomeScreen() {
           </Pressable>
         </View>
       ) : null}
-      <View className="gap-item px-margin">
-        <Text
-          style={{
-            fontFamily: fonts.display,
-            fontSize: 34,
-            lineHeight: 41,
-            color: colors.foreground,
-          }}
-        >
-          {home.data?.headline ?? HEADLINE}
-        </Text>
-        {home.data?.tagline ? (
-          <Text
-            style={{
-              fontFamily: fonts.body,
-              fontSize: 17,
-              lineHeight: 24,
-              color: colors.mutedForeground,
-            }}
-          >
-            {home.data.tagline}
-          </Text>
-        ) : null}
-      </View>
+      <Text
+        className="px-margin"
+        accessibilityRole="header"
+        style={{
+          fontFamily: fonts.display,
+          fontSize: 34,
+          lineHeight: 41,
+          color: colors.foreground,
+        }}
+      >
+        City Ministers
+      </Text>
 
       <View className="mt-inset flex-row gap-item px-margin">
         <Pressable

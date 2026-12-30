@@ -386,76 +386,9 @@ export const createChurch = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) => churchInput.parse(data))
   .handler(async ({ data, context }): Promise<{ id: string; located: boolean }> => {
-    // Their own church with the same name is the same church — a retry after a
-    // failed address lookup, not a duplicate. Someone else's church never blocks them.
-    const { data: mine } = await context.supabase
-      .from("churches")
-      .select("id")
-      .eq("owner_id", context.userId)
-      .ilike("name", data.name)
-      .eq("zip", data.zip)
-      .eq("country_code", data.country)
-      .limit(1)
-      .maybeSingle();
-    if (mine) {
-      const { geocodeChurch: locate } = await import("./geocode.server");
-      const spot = await locate(data.address, data.city, data.zip, data.country);
-      await context.supabase
-        .from("churches")
-        .update({
-          status: "active",
-          description: data.description,
-          icon_id: data.iconId,
-          avatar_url: data.avatarPath || null,
-          ...(data.gallery.length > 0 ? { gallery: data.gallery } : {}),
-          address: data.address,
-          city: data.city,
-          zip: data.zip,
-        country_code: data.country,
-          service_times: data.serviceTimes,
-          phone: data.phone,
-          website: data.website,
-          lat: spot?.lat ?? null,
-          lng: spot?.lng ?? null,
-        })
-        .eq("id", mine.id)
-        .eq("owner_id", context.userId);
-      return { id: mine.id, located: Boolean(spot) };
-    }
-    const { data: row, error } = await context.supabase
-      .from("churches")
-      .insert({
-        owner_id: context.userId,
-        name: data.name,
-        description: data.description,
-        icon_id: data.iconId,
-        avatar_url: data.avatarPath || null,
-        gallery: data.gallery,
-        address: data.address,
-        city: data.city,
-        zip: data.zip,
-        country_code: data.country,
-        service_times: data.serviceTimes,
-        phone: data.phone,
-        website: data.website,
-        status: "active",
-        plan_status: "free",
-      })
-      .select("id")
-      .single();
-    if (error) throw new Error(error.message);
-
-    // Churches are real buildings, so we place them on their exact address.
-    const { geocodeChurch: geocodeAddress } = await import("./geocode.server");
-    const point = await geocodeAddress(data.address, data.city, data.zip, data.country);
-    if (point) {
-      await context.supabase
-        .from("churches")
-        .update({ lat: point.lat, lng: point.lng })
-        .eq("id", row.id)
-        .eq("owner_id", context.userId);
-    }
-    return { id: row.id, located: Boolean(point) };
+    // Shared with the phone app, so both register a church the same way.
+    const { registerChurch } = await import("./church-register.server");
+    return registerChurch(context.supabase, context.userId, data);
   });
 
 export const updateChurch = createServerFn({ method: "POST" })

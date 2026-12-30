@@ -14,7 +14,10 @@ export function usePlatformTabsOptions(): Partial<NativeTabsProps> {
             indicatorColor: m.secondaryContainer,
             rippleColor: `${m.onSurface.slice(0, 7)}1F`,
             iconColor: { default: m.onSurfaceVariant, selected: m.onSecondaryContainer },
-            labelStyle: { default: { color: m.onSurfaceVariant }, selected: { color: m.onSurface } },
+            labelStyle: {
+              default: { color: m.onSurfaceVariant },
+              selected: { color: m.onSurface },
+            },
             badgeBackgroundColor: m.error,
             badgeTextColor: m.onError,
           }

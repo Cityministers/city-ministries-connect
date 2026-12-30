@@ -53,7 +53,9 @@ export function LovableApiGate({ children }: { children: ReactNode }) {
               onPress={() => setDismissed(true)}
               style={styles.noticeButton}
             >
-              <Text style={[styles.noticeButtonText, dark && styles.noticeButtonTextDark]}>Dismiss</Text>
+              <Text style={[styles.noticeButtonText, dark && styles.noticeButtonTextDark]}>
+                Dismiss
+              </Text>
             </Pressable>
           </View>
         ) : null}
@@ -68,7 +70,8 @@ export function LovableApiGate({ children }: { children: ReactNode }) {
         Update required
       </Text>
       <Text style={[styles.body, dark && styles.bodyDark]}>
-        This version of the app is no longer supported. Install the latest version from the app store to continue.
+        This version of the app is no longer supported. Install the latest version from the app
+        store to continue.
       </Text>
     </View>
   );
@@ -100,7 +103,13 @@ const styles = StyleSheet.create({
   noticeDark: { backgroundColor: "#1f2937" },
   noticeText: { flex: 1, fontSize: 14, color: "#111827" },
   noticeTextDark: { color: "#f9fafb" },
-  noticeButton: { minHeight: 44, minWidth: 44, alignItems: "center", justifyContent: "center", paddingHorizontal: 8 },
+  noticeButton: {
+    minHeight: 44,
+    minWidth: 44,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 8,
+  },
   noticeButtonText: { fontSize: 14, fontWeight: "600", color: "#1d4ed8" },
   noticeButtonTextDark: { color: "#93c5fd" },
 });

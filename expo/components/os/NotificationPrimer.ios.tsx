@@ -20,15 +20,39 @@ import { type NotificationPrimerProps, usePrimer } from "./primer";
  * The screen before the system notification prompt: one button, "Continue" (Apple allows no second one).
  * Swiping the sheet away is the way out. It opens itself once, at `when`, and never again after an answer.
  */
-export function NotificationPrimer({ when, symbol, title, body, onAnswer }: NotificationPrimerProps) {
+export function NotificationPrimer({
+  when,
+  symbol,
+  title,
+  body,
+  onAnswer,
+}: NotificationPrimerProps) {
   const c = useThemeColors();
   const primer = usePrimer({ when, onAnswer });
   return (
     <Host style={styles.host}>
-      <BottomSheet isPresented={primer.open} onIsPresentedChange={primer.setOpen} onDismiss={primer.onDismissed} fitToContents>
-        <VStack spacing={14} modifiers={[padding({ horizontal: 28, top: 40, bottom: 12 }), presentationDragIndicator("visible")]}>
+      <BottomSheet
+        isPresented={primer.open}
+        onIsPresentedChange={primer.setOpen}
+        onDismiss={primer.onDismissed}
+        fitToContents
+      >
+        <VStack
+          spacing={14}
+          modifiers={[
+            padding({ horizontal: 28, top: 40, bottom: 12 }),
+            presentationDragIndicator("visible"),
+          ]}
+        >
           <Image systemName={symbol} size={46} color={c.primary} />
-          <Text modifiers={[font({ textStyle: "title2", weight: "bold" }), multilineTextAlignment("center")]}>{title}</Text>
+          <Text
+            modifiers={[
+              font({ textStyle: "title2", weight: "bold" }),
+              multilineTextAlignment("center"),
+            ]}
+          >
+            {title}
+          </Text>
           <Text
             modifiers={[
               font({ textStyle: "body" }),
@@ -39,8 +63,13 @@ export function NotificationPrimer({ when, symbol, title, body, onAnswer }: Noti
           >
             {body}
           </Text>
-          <Button onPress={primer.onContinue} modifiers={[buttonStyle("borderedProminent"), controlSize("large"), tint(c.primary)]}>
-            <Text modifiers={[font({ textStyle: "headline" }), frame({ maxWidth: 10_000 })]}>Continue</Text>
+          <Button
+            onPress={primer.onContinue}
+            modifiers={[buttonStyle("borderedProminent"), controlSize("large"), tint(c.primary)]}
+          >
+            <Text modifiers={[font({ textStyle: "headline" }), frame({ maxWidth: 10_000 })]}>
+              Continue
+            </Text>
           </Button>
         </VStack>
       </BottomSheet>

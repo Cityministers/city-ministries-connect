@@ -121,9 +121,19 @@ export function RollingNumber({
       <View style={{ flexDirection: "row" }}>
         {chars.map((ch, i) => (
           // Keyed from the right, so each place keeps its column as the number grows or shrinks.
-          <Animated.View key={chars.length - i} layout={LinearTransition.springify().dampingRatio(1).duration(roll.duration)} exiting={FadeOut.duration(120)}>
+          <Animated.View
+            key={chars.length - i}
+            layout={LinearTransition.springify().dampingRatio(1).duration(roll.duration)}
+            exiting={FadeOut.duration(120)}
+          >
             {ch >= "0" && ch <= "9" ? (
-              <Digit digit={Number(ch)} up={up} height={height} style={style} rollIn={mounted.current} />
+              <Digit
+                digit={Number(ch)}
+                up={up}
+                height={height}
+                style={style}
+                rollIn={mounted.current}
+              />
             ) : (
               <Text allowFontScaling={false} style={style}>
                 {ch}
@@ -134,7 +144,12 @@ export function RollingNumber({
       </View>
       {unit ? (
         <Text
-          style={{ fontSize: Math.max(13, size * 0.45), fontWeight: "500", color: theme.mutedForeground, marginLeft: 4 }}
+          style={{
+            fontSize: Math.max(13, size * 0.45),
+            fontWeight: "500",
+            color: theme.mutedForeground,
+            marginLeft: 4,
+          }}
         >
           {unit}
         </Text>

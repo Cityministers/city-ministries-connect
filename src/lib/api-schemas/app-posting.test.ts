@@ -30,3 +30,24 @@ describe("posting from the phone app", () => {
     assert.equal(prayerAuthor(false, "Holly"), "Holly");
   });
 });
+
+import { NewChurch, NewReport, reportTarget } from "./app-posting";
+
+describe("church registration and reports", () => {
+  test("a church needs a name and a postal code", () => {
+    assert.equal(NewChurch.safeParse({ name: "Pearl Church", zip: "97205" }).success, true);
+    assert.equal(NewChurch.safeParse({ name: "Pearl Church", city: "Portland" }).success, false);
+    assert.equal(NewChurch.safeParse({ name: "P", zip: "97205" }).success, false);
+  });
+  test("a report needs a known reason and at least ten characters of detail", () => {
+    const id = "00000000-0000-4000-8000-000000000000";
+    assert.equal(NewReport.safeParse({ kind: "need", id, reason: "scam", details: "Asks for gift cards." }).success, true);
+    assert.equal(NewReport.safeParse({ kind: "need", id, reason: "scam", details: "bad" }).success, false);
+    assert.equal(NewReport.safeParse({ kind: "need", id, reason: "boring", details: "Asks for gift cards." }).success, false);
+  });
+  test("a reported prayer is filed as other; needs and ministries keep their type", () => {
+    assert.equal(reportTarget("prayer"), "other");
+    assert.equal(reportTarget("need"), "need");
+    assert.equal(reportTarget("ministry"), "ministry");
+  });
+});

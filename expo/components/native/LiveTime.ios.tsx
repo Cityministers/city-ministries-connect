@@ -10,11 +10,25 @@ import { useAtTime } from "./useNow";
 
 type Style = Pick<CountdownProps, "size" | "weight" | "design" | "color" | "prefix" | "suffix">;
 
-function TimeText({ time, size = 17, weight = "regular", design = "default", color, prefix, suffix }: Style & { time: ReactElement }) {
+function TimeText({
+  time,
+  size = 17,
+  weight = "regular",
+  design = "default",
+  color,
+  prefix,
+  suffix,
+}: Style & { time: ReactElement }) {
   const c = useThemeColors();
   return (
     <NativeHost matchContents>
-      <Text modifiers={[font({ size, weight, design }), foregroundStyle(color ?? c.foreground), monospacedDigit()]}>
+      <Text
+        modifiers={[
+          font({ size, weight, design }),
+          foregroundStyle(color ?? c.foreground),
+          monospacedDigit(),
+        ]}
+      >
         {prefix}
         {time}
         {suffix}
@@ -29,7 +43,12 @@ export function Countdown({ to, from, pausedAt, onEnd, ...style }: CountdownProp
   // A paused countdown has no end to reach.
   useAtTime(pausedAt ? undefined : to, onEnd);
   const lower = new Date(Math.min((from ?? mounted).getTime(), to.getTime()));
-  return <TimeText {...style} time={<Text timerInterval={{ lower, upper: to }} countsDown pauseTime={pausedAt} />} />;
+  return (
+    <TimeText
+      {...style}
+      time={<Text timerInterval={{ lower, upper: to }} countsDown pauseTime={pausedAt} />}
+    />
+  );
 }
 
 /** A date shown relative to now ("in 3 min, 12 sec", "3:12", "+3 minutes"), kept current by SwiftUI. */

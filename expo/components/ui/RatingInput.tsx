@@ -1,7 +1,12 @@
 import { type SFSymbol, SymbolView } from "expo-symbols";
 import { useEffect } from "react";
 import { type ColorValue, StyleSheet, View } from "react-native";
-import { GestureDetector, useCompetingGestures, usePanGesture, useTapGesture } from "react-native-gesture-handler";
+import {
+  GestureDetector,
+  useCompetingGestures,
+  usePanGesture,
+  useTapGesture,
+} from "react-native-gesture-handler";
 import Animated, {
   Easing,
   type SharedValue,
@@ -116,7 +121,11 @@ export function RatingInput({
   });
   const gesture = useCompetingGestures(pan, tap);
 
-  const said = describe ? describe(value) : value === 0 ? "Not rated" : `${value} of ${max} ${glyph.noun}`;
+  const said = describe
+    ? describe(value)
+    : value === 0
+      ? "Not rated"
+      : `${value} of ${max} ${glyph.noun}`;
   const marks = Array.from({ length: max }, (_, i) => i);
   return (
     <View
@@ -175,7 +184,10 @@ function Mark({ index, level, from, size, glyph, color, reduceMotion }: MarkProp
       if (before === null || now === before) return;
       const target = Math.min(1, Math.max(0, now - index));
       // A tap upward fills the marks between in order, left to right.
-      const delay = !reduceMotion && from.value >= 0 && now > from.value ? Math.max(0, index - Math.floor(from.value)) * STAGGER : 0;
+      const delay =
+        !reduceMotion && from.value >= 0 && now > from.value
+          ? Math.max(0, index - Math.floor(from.value)) * STAGGER
+          : 0;
       fill.value = delay > 0 ? withDelay(delay, withTiming(target, { duration: 0 })) : target;
       if (!reduceMotion && index === Math.ceil(now) - 1) {
         scale.value = withDelay(
@@ -193,9 +205,19 @@ function Mark({ index, level, from, size, glyph, color, reduceMotion }: MarkProp
   const clip = useAnimatedStyle(() => ({ width: size * fill.value }));
   return (
     <Animated.View style={[{ width: size, height: size }, pop]}>
-      <SymbolView {...symbolProps(glyph.empty)} size={size} tintColor={color} style={{ width: size, height: size }} />
+      <SymbolView
+        {...symbolProps(glyph.empty)}
+        size={size}
+        tintColor={color}
+        style={{ width: size, height: size }}
+      />
       <Animated.View style={[styles.clip, { height: size }, clip]}>
-        <SymbolView {...symbolProps(glyph.full)} size={size} tintColor={color} style={{ width: size, height: size }} />
+        <SymbolView
+          {...symbolProps(glyph.full)}
+          size={size}
+          tintColor={color}
+          style={{ width: size, height: size }}
+        />
       </Animated.View>
     </Animated.View>
   );

@@ -1,5 +1,10 @@
 import { Column, Row, Switch, Text } from "@expo/ui/jetpack-compose";
-import { defaultMinSize, fillMaxWidth, toggleable, weight } from "@expo/ui/jetpack-compose/modifiers";
+import {
+  defaultMinSize,
+  fillMaxWidth,
+  toggleable,
+  weight,
+} from "@expo/ui/jetpack-compose/modifiers";
 import * as Haptics from "expo-haptics";
 
 import { useThemeColors } from "@/lib/theme";
@@ -43,7 +48,11 @@ export function Toggle({ label, detail, value, onChange, disabled, tint }: Toggl
         <Switch
           value={value}
           enabled={!disabled}
-          colors={{ checkedTrackColor: tone, checkedBorderColor: tone, checkedThumbColor: c.primaryForeground }}
+          colors={{
+            checkedTrackColor: tone,
+            checkedBorderColor: tone,
+            checkedThumbColor: c.primaryForeground,
+          }}
         />
       </Row>
     </NativeHost>

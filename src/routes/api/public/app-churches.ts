@@ -3,7 +3,8 @@ import { z } from "zod/v4";
 
 import { AppChurch, placeLabel } from "@/lib/api-schemas/app-feed";
 import { SearchInput, searchClause, searchTerm } from "@/lib/api-schemas/app-search";
-import { apiGet, apiHandlers } from "@/lib/api-route";
+import { Created, NewChurch } from "@/lib/api-schemas/app-posting";
+import { apiGet, apiHandlers, apiPost } from "@/lib/api-route";
 
 export const Route = createFileRoute("/api/public/app-churches")({
   server: {
@@ -43,6 +44,26 @@ export const Route = createFileRoute("/api/public/app-churches")({
               lng: row.lng,
             })),
           };
+        },
+      }),
+      apiPost({
+        name: "createChurch",
+        input: NewChurch,
+        output: Created.extend({
+          /** False when the address could not be found, so the church has no map pin yet. */
+          located: z.boolean(),
+        }),
+        handler: async ({ input, supabase, userId }) => {
+          const { memberCountry } = await import("@/lib/app-place.server");
+          const { registerChurch } = await import("@/lib/church-register.server");
+          const made = await registerChurch(supabase, userId, {
+            ...input,
+            country: await memberCountry(supabase, userId),
+            iconId: "chapel",
+            avatarPath: "",
+            gallery: [],
+          });
+          return { id: made.id, pending: false, located: made.located };
         },
       }),
     ),

@@ -192,6 +192,24 @@ export default function RootLayout() {
                             headerShadowVisible: false,
                           }}
                         />
+                        <Stack.Screen
+                          name="new-church"
+                          options={{
+                            headerShown: true,
+                            title: "",
+                            headerBackTitle: "Back",
+                            headerShadowVisible: false,
+                          }}
+                        />
+                        <Stack.Screen
+                          name="report/[kind]/[id]"
+                          options={{
+                            headerShown: true,
+                            title: "",
+                            headerBackTitle: "Back",
+                            headerShadowVisible: false,
+                          }}
+                        />
                       </Stack>
                     </SplashGate>
                   </LovableApiGate>

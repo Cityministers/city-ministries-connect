@@ -5,7 +5,15 @@ import { kinds, type Kind } from "@/lib/kinds";
 import { useThemeColors } from "@/lib/theme";
 
 /** The square dark badge with a white glyph, ringed in the kind's jewel tone — the map pin's own shape. */
-export function KindBadge({ kind, iconId, size = 48 }: { kind: Kind; iconId?: string | null; size?: number }) {
+export function KindBadge({
+  kind,
+  iconId,
+  size = 48,
+}: {
+  kind: Kind;
+  iconId?: string | null;
+  size?: number;
+}) {
   const colors = useThemeColors();
   const k = kinds[kind];
   return (
@@ -21,7 +29,12 @@ export function KindBadge({ kind, iconId, size = 48 }: { kind: Kind; iconId?: st
         justifyContent: "center",
       }}
     >
-      <KindIcon kind={kind} iconId={iconId} size={Math.round(size * 0.52)} color={colors.foreground} />
+      <KindIcon
+        kind={kind}
+        iconId={iconId}
+        size={Math.round(size * 0.52)}
+        color={colors.foreground}
+      />
     </View>
   );
 }

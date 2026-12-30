@@ -27,7 +27,11 @@ const textVariantStyles = {
 
 export function Button({ variant = "default", children, className, ...props }: ButtonProps) {
   return (
-    <Pressable accessibilityRole="button" className={cn(baseStyles, variantStyles[variant], className)} {...props}>
+    <Pressable
+      accessibilityRole="button"
+      className={cn(baseStyles, variantStyles[variant], className)}
+      {...props}
+    >
       <Text className={textVariantStyles[variant]}>{children}</Text>
     </Pressable>
   );

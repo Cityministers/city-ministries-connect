@@ -5,7 +5,11 @@ import { NativeHost } from "./NativeHost";
 import type { SegmentedControlProps } from "./types";
 
 /** Material 3 single-choice segmented buttons, sharing the row's width equally. */
-export function SegmentedControl<T extends string>({ options, value, onChange }: SegmentedControlProps<T>) {
+export function SegmentedControl<T extends string>({
+  options,
+  value,
+  onChange,
+}: SegmentedControlProps<T>) {
   return (
     <NativeHost matchContents={{ vertical: true }} style={{ width: "100%" }}>
       <SingleChoiceSegmentedButtonRow modifiers={[fillMaxWidth()]}>

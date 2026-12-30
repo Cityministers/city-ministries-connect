@@ -54,7 +54,14 @@ export type ExpandCardProps = {
 };
 
 type Frame = { x: number; y: number; width: number; height: number };
-type Story = { id: number; face: ReactNode; body: ReactNode; frame: Frame; corner: number; onClose?: () => void };
+type Story = {
+  id: number;
+  face: ReactNode;
+  body: ReactNode;
+  frame: Frame;
+  corner: number;
+  onClose?: () => void;
+};
 type Host = { shownId: number | null; open: (story: Story) => void };
 
 const HostContext = createContext<Host | null>(null);
@@ -90,20 +97,32 @@ export function ExpandHost({ children }: { children: ReactNode }) {
     setShown(false);
     closed?.onClose?.();
   }, []);
-  const value = useMemo(() => ({ shownId: story && shown ? story.id : null, open }), [open, shown, story]);
+  const value = useMemo(
+    () => ({ shownId: story && shown ? story.id : null, open }),
+    [open, shown, story],
+  );
 
   return (
     <HostContext.Provider value={value}>
       <View style={styles.root}>
         {children}
-        {story ? <StoryOverlay key={story.id} story={story} onShown={onShown} onClosed={onClosed} /> : null}
+        {story ? (
+          <StoryOverlay key={story.id} story={story} onShown={onShown} onClosed={onClosed} />
+        ) : null}
       </View>
     </HostContext.Provider>
   );
 }
 
 /** A card that grows in place into a full-screen story: its face becomes the story's top and drags back home. */
-export function ExpandCard({ face, children, accessibilityLabel, style, onOpen, onClose }: ExpandCardProps) {
+export function ExpandCard({
+  face,
+  children,
+  accessibilityLabel,
+  style,
+  onOpen,
+  onClose,
+}: ExpandCardProps) {
   const host = useContext(HostContext);
   const [id] = useState(() => ++nextStoryId);
   const shell = useRef<ComponentRef<typeof View>>(null);
@@ -131,12 +150,21 @@ export function ExpandCard({ face, children, accessibilityLabel, style, onOpen, 
         onPress={() =>
           shell.current?.measureInWindow((x, y, width, height) => {
             onOpen?.();
-            host?.open({ id, face, body: children, frame: { x, y, width, height }, corner, onClose });
+            host?.open({
+              id,
+              face,
+              body: children,
+              frame: { x, y, width, height },
+              corner,
+              onClose,
+            });
           })
         }
         style={styles.grow}
       >
-        <Animated.View style={[styles.grow, { borderRadius: corner, overflow: "hidden" }, pressStyle]}>
+        <Animated.View
+          style={[styles.grow, { borderRadius: corner, overflow: "hidden" }, pressStyle]}
+        >
           {face}
         </Animated.View>
       </Pressable>
@@ -234,7 +262,9 @@ function StoryOverlay({ story, onShown, onClosed }: OverlayProps) {
   }));
   const bodyStyle = useAnimatedStyle(() => ({
     opacity: interpolate(progress.value, [0.55, 1], [0, 1], Extrapolation.CLAMP),
-    transform: [{ translateY: interpolate(progress.value, [0.55, 1], [16, 0], Extrapolation.CLAMP) }],
+    transform: [
+      { translateY: interpolate(progress.value, [0.55, 1], [16, 0], Extrapolation.CLAMP) },
+    ],
   }));
   const closeStyle = useAnimatedStyle(() => ({
     opacity:
@@ -242,14 +272,20 @@ function StoryOverlay({ story, onShown, onClosed }: OverlayProps) {
       fade.value *
       (1 - Math.min(pull.value / PULL_RANGE, 1)),
   }));
-  const backdropStyle = useAnimatedStyle(() => ({ opacity: Math.min(Math.max(progress.value, 0), 1) * fade.value }));
+  const backdropStyle = useAnimatedStyle(() => ({
+    opacity: Math.min(Math.max(progress.value, 0), 1) * fade.value,
+  }));
   // A visual effect view under a parent with alpha below 1 stops blurring, so native animates the blur's intensity.
   const blurProps = useAnimatedProps(() => ({
     intensity: BLUR * Math.min(Math.max(progress.value, 0), 1) * fade.value,
   }));
 
   return (
-    <View style={StyleSheet.absoluteFill} accessibilityViewIsModal onAccessibilityEscape={closeFromJS}>
+    <View
+      style={StyleSheet.absoluteFill}
+      accessibilityViewIsModal
+      onAccessibilityEscape={closeFromJS}
+    >
       <StatusBar hidden animated />
       {Platform.OS === "ios" ? (
         <AnimatedBlurView
@@ -259,9 +295,15 @@ function StoryOverlay({ story, onShown, onClosed }: OverlayProps) {
         />
       ) : (
         // Web blurs with backdrop-filter; Android ignores it and keeps Material's plain scrim (styles.dim below).
-        <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.webBlur, backdropStyle]} />
+        <Animated.View
+          pointerEvents="none"
+          style={[StyleSheet.absoluteFill, styles.webBlur, backdropStyle]}
+        />
       )}
-      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.dim, backdropStyle]} />
+      <Animated.View
+        pointerEvents="none"
+        style={[StyleSheet.absoluteFill, styles.dim, backdropStyle]}
+      />
       <Animated.View style={[styles.sheet, sheetStyle]}>
         <Animated.ScrollView
           ref={scroller}
@@ -277,7 +319,10 @@ function StoryOverlay({ story, onShown, onClosed }: OverlayProps) {
             {story.face}
           </Animated.View>
           <Animated.View
-            style={[{ width: W, minHeight: H * 0.5, flexGrow: 1, backgroundColor: colors.card }, bodyStyle]}
+            style={[
+              { width: W, minHeight: H * 0.5, flexGrow: 1, backgroundColor: colors.card },
+              bodyStyle,
+            ]}
           >
             {story.body}
           </Animated.View>

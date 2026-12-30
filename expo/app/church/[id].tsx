@@ -12,16 +12,35 @@ function Fact({ label, value, onPress }: { label: string; value: string; onPress
   const colors = useThemeColors();
   const body = (
     <View className="min-h-[44px] justify-center py-stack">
-      <Text style={{ fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.mutedForeground }}>{label}</Text>
       <Text
-        style={{ fontFamily: fonts.body, fontSize: 17, lineHeight: 22, color: onPress ? colors.primary : colors.foreground }}
+        style={{
+          fontFamily: fonts.body,
+          fontSize: 13,
+          lineHeight: 18,
+          color: colors.mutedForeground,
+        }}
+      >
+        {label}
+      </Text>
+      <Text
+        style={{
+          fontFamily: fonts.body,
+          fontSize: 17,
+          lineHeight: 22,
+          color: onPress ? colors.primary : colors.foreground,
+        }}
       >
         {value}
       </Text>
     </View>
   );
   return onPress ? (
-    <Pressable onPress={onPress} accessibilityRole="link" accessibilityLabel={`${label}: ${value}`} className="active:opacity-70">
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="link"
+      accessibilityLabel={`${label}: ${value}`}
+      className="active:opacity-70"
+    >
       {body}
     </Pressable>
   ) : (
@@ -40,21 +59,48 @@ export default function ChurchScreen() {
     <ScrollView
       className="flex-1 bg-background"
       contentInsetAdjustmentBehavior="automatic"
-      contentContainerStyle={{ ...readable, padding: 20, paddingBottom: insets.bottom + 32, gap: 16 }}
+      contentContainerStyle={{
+        ...readable,
+        padding: 20,
+        paddingBottom: insets.bottom + 32,
+        gap: 16,
+      }}
     >
       {church ? (
         <>
           <View className="flex-row items-center gap-item">
             <KindBadge kind="churches" iconId={church.iconId} size={56} />
-            <Text className="flex-1" style={{ fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 18, color: kinds.churches.tone }}>
+            <Text
+              className="flex-1"
+              style={{
+                fontFamily: fonts.bodyBold,
+                fontSize: 13,
+                lineHeight: 18,
+                color: kinds.churches.tone,
+              }}
+            >
               Church
             </Text>
           </View>
-          <Text style={{ fontFamily: fonts.display, fontSize: 28, lineHeight: 34, color: colors.foreground }}>
+          <Text
+            style={{
+              fontFamily: fonts.display,
+              fontSize: 28,
+              lineHeight: 34,
+              color: colors.foreground,
+            }}
+          >
             {church.name}
           </Text>
           {church.description ? (
-            <Text style={{ fontFamily: fonts.body, fontSize: 17, lineHeight: 24, color: colors.foreground }}>
+            <Text
+              style={{
+                fontFamily: fonts.body,
+                fontSize: 17,
+                lineHeight: 24,
+                color: colors.foreground,
+              }}
+            >
               {church.description}
             </Text>
           ) : null}
@@ -72,21 +118,36 @@ export default function ChurchScreen() {
               />
             ) : null}
             {church.phone ? (
-              <Fact label="Phone" value={church.phone} onPress={() => void Linking.openURL(`tel:${church.phone}`)} />
+              <Fact
+                label="Phone"
+                value={church.phone}
+                onPress={() => void Linking.openURL(`tel:${church.phone}`)}
+              />
             ) : null}
             {church.website ? (
               <Fact
                 label="Website"
                 value={church.website.replace(/^https?:\/\//, "")}
                 onPress={() =>
-                  void Linking.openURL(/^https?:\/\//.test(church.website ?? "") ? (church.website ?? "") : `https://${church.website}`)
+                  void Linking.openURL(
+                    /^https?:\/\//.test(church.website ?? "")
+                      ? (church.website ?? "")
+                      : `https://${church.website}`,
+                  )
                 }
               />
             ) : null}
           </View>
         </>
       ) : (
-        <Text style={{ fontFamily: fonts.body, fontSize: 17, lineHeight: 22, color: colors.mutedForeground }}>
+        <Text
+          style={{
+            fontFamily: fonts.body,
+            fontSize: 17,
+            lineHeight: 22,
+            color: colors.mutedForeground,
+          }}
+        >
           {feed.status === "loading"
             ? "Loading…"
             : feed.status === "failed"

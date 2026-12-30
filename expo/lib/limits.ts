@@ -13,3 +13,24 @@ export const limits = {
 export function hasPlace(city: string, zip: string): boolean {
   return city.trim().length >= 2 || zip.trim().length >= 3;
 }
+
+/** The website's church registration limits (CHURCH_LIMITS in the same file). */
+export const churchLimits = {
+  name: { min: 2, max: 60 },
+  description: 600,
+  address: 160,
+  serviceTimes: 200,
+  phone: 40,
+  website: 200,
+} as const;
+
+export const reportLimits = { details: { min: 10, max: 2000 } } as const;
+
+/** Why a post is being reported, in the order people pick them. */
+export const reportReasons = [
+  { id: "unsafe", label: "Unsafe or harmful" },
+  { id: "harassment", label: "Harassment or hate" },
+  { id: "scam", label: "Scam or asking for money" },
+  { id: "spam", label: "Spam or not a real post" },
+  { id: "other", label: "Something else" },
+] as const;
