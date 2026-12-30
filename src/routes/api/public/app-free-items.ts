@@ -4,6 +4,8 @@ import { z } from "zod/v4";
 import { exceptOwners } from "@/lib/api-schemas/app-blocks";
 import { FreeDecision, FreeListing, freeStartsAs, NewFreeItem } from "@/lib/api-schemas/app-church";
 import { placeLabel } from "@/lib/api-schemas/app-feed";
+import { giverPhotoUrl } from "@/lib/api-schemas/app-free";
+import { ownAvatarPath } from "@/lib/api-schemas/app-ministers";
 import { AreaDetailInput, areaZip } from "@/lib/api-schemas/app-search";
 import { apiDelete, apiError, apiGet, apiHandlers, apiPatch, apiPost } from "@/lib/api-route";
 
@@ -16,7 +18,7 @@ export const Route = createFileRoute("/api/public/app-free-items")({
         public: true,
         input: AreaDetailInput,
         output: z.object({ items: z.array(FreeListing) }),
-        handler: async ({ input, supabase, userId }) => {
+        handler: async ({ input, supabase, userId, request }) => {
           // Row-level security leaves out items in a Free section the caller may not see.
           let query = supabase
             .from("church_free_items")
@@ -40,7 +42,7 @@ export const Route = createFileRoute("/api/public/app-free-items")({
           const churchIds = [...new Set(data.map((row) => row.church_id).filter((id): id is string => Boolean(id)))];
           const [profiles, churches] = await Promise.all([
             ownerIds.length
-              ? supabase.from("profiles").select("id, display_name").in("id", ownerIds)
+              ? supabase.from("profiles").select("id, display_name, avatar_url").in("id", ownerIds)
               : Promise.resolve({ data: [] }),
             churchIds.length
               ? supabase.from("churches").select("id, name, city, zip").in("id", churchIds)
@@ -50,6 +52,18 @@ export const Route = createFileRoute("/api/public/app-free-items")({
           const churchById = new Map((churches.data ?? []).map((c) => [c.id, c]));
           const { signFreePhotos } = await import("@/lib/free-items.server");
           const photoById = await signFreePhotos(data);
+          const facedOwners = new Set(
+            (profiles.data ?? []).filter((p) => ownAvatarPath(p.id, p.avatar_url)).map((p) => p.id),
+          );
+          const { freeCounts } = await import("@/lib/free-items.server");
+          const ids = data.map((row) => row.id);
+          const counts = await freeCounts(ids);
+          // Read as the member: the database returns only their own Amens.
+          const { data: mine } =
+            userId && ids.length
+              ? await supabase.from("free_item_amens").select("item_id").in("item_id", ids)
+              : { data: [] };
+          const amened = new Set((mine ?? []).map((a) => a.item_id));
 
           return {
             items: data.map((row) => {
@@ -63,6 +77,12 @@ export const Route = createFileRoute("/api/public/app-free-items")({
                 photoUrl: photoById.get(row.id) ?? null,
                 place: church ? placeLabel(church.city, church.zip) : placeLabel(row.city, row.zip),
                 church: church ? { id: church.id, name: church.name } : null,
+                // Pictures are for signed-in members, as in People offering to serve.
+                giverPhotoUrl:
+                  userId && facedOwners.has(row.owner_id) ? giverPhotoUrl(row.id, request.url) : null,
+                amens: counts.get(row.id)?.amens ?? 0,
+                amened: amened.has(row.id),
+                comments: counts.get(row.id)?.comments ?? 0,
               };
             }),
           };

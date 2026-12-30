@@ -65,6 +65,9 @@ import { Route as ApiPublicAppEventContactRouteImport } from './routes/api/publi
 import { Route as ApiPublicAppEventHostsRouteImport } from './routes/api/public/app-event-hosts'
 import { Route as ApiPublicAppEventMediaRouteImport } from './routes/api/public/app-event-media'
 import { Route as ApiPublicAppEventsRouteImport } from './routes/api/public/app-events'
+import { Route as ApiPublicAppFreeAmenRouteImport } from './routes/api/public/app-free-amen'
+import { Route as ApiPublicAppFreeCommentsRouteImport } from './routes/api/public/app-free-comments'
+import { Route as ApiPublicAppFreeContactRouteImport } from './routes/api/public/app-free-contact'
 import { Route as ApiPublicAppFreeItemsRouteImport } from './routes/api/public/app-free-items'
 import { Route as ApiPublicAppFriendsRouteImport } from './routes/api/public/app-friends'
 import { Route as ApiPublicAppHomeRouteImport } from './routes/api/public/app-home'
@@ -83,6 +86,7 @@ import { Route as ApiPublicAppTeamMessagesRouteImport } from './routes/api/publi
 import { Route as ApiPublicMeetupRemindersRouteImport } from './routes/api/public/meetup-reminders'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as ApiVolunteerAvatarIdRouteImport } from './routes/api/volunteer-avatar.$id'
+import { Route as ApiPublicFreeGiverPhotoIdRouteImport } from './routes/api/public/free-giver-photo.$id'
 import { Route as ApiPublicMinisterPhotoIdRouteImport } from './routes/api/public/minister-photo.$id'
 
 const IndexRoute = IndexRouteImport.update({
@@ -372,6 +376,22 @@ const ApiPublicAppEventsRoute = ApiPublicAppEventsRouteImport.update({
   path: '/api/public/app-events',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicAppFreeAmenRoute = ApiPublicAppFreeAmenRouteImport.update({
+  id: '/api/public/app-free-amen',
+  path: '/api/public/app-free-amen',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicAppFreeCommentsRoute =
+  ApiPublicAppFreeCommentsRouteImport.update({
+    id: '/api/public/app-free-comments',
+    path: '/api/public/app-free-comments',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicAppFreeContactRoute = ApiPublicAppFreeContactRouteImport.update({
+  id: '/api/public/app-free-contact',
+  path: '/api/public/app-free-contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicAppFreeItemsRoute = ApiPublicAppFreeItemsRouteImport.update({
   id: '/api/public/app-free-items',
   path: '/api/public/app-free-items',
@@ -465,6 +485,12 @@ const ApiVolunteerAvatarIdRoute = ApiVolunteerAvatarIdRouteImport.update({
   path: '/api/volunteer-avatar/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicFreeGiverPhotoIdRoute =
+  ApiPublicFreeGiverPhotoIdRouteImport.update({
+    id: '/api/public/free-giver-photo/$id',
+    path: '/api/public/free-giver-photo/$id',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicMinisterPhotoIdRoute =
   ApiPublicMinisterPhotoIdRouteImport.update({
     id: '/api/public/minister-photo/$id',
@@ -527,6 +553,9 @@ export interface FileRoutesByFullPath {
   '/api/public/app-event-hosts': typeof ApiPublicAppEventHostsRoute
   '/api/public/app-event-media': typeof ApiPublicAppEventMediaRoute
   '/api/public/app-events': typeof ApiPublicAppEventsRoute
+  '/api/public/app-free-amen': typeof ApiPublicAppFreeAmenRoute
+  '/api/public/app-free-comments': typeof ApiPublicAppFreeCommentsRoute
+  '/api/public/app-free-contact': typeof ApiPublicAppFreeContactRoute
   '/api/public/app-free-items': typeof ApiPublicAppFreeItemsRoute
   '/api/public/app-friends': typeof ApiPublicAppFriendsRoute
   '/api/public/app-home': typeof ApiPublicAppHomeRoute
@@ -546,6 +575,7 @@ export interface FileRoutesByFullPath {
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/volunteer-avatar/$id': typeof ApiVolunteerAvatarIdRoute
   '/gifts/': typeof AuthenticatedGiftsIndexRoute
+  '/api/public/free-giver-photo/$id': typeof ApiPublicFreeGiverPhotoIdRoute
   '/api/public/minister-photo/$id': typeof ApiPublicMinisterPhotoIdRoute
 }
 export interface FileRoutesByTo {
@@ -603,6 +633,9 @@ export interface FileRoutesByTo {
   '/api/public/app-event-hosts': typeof ApiPublicAppEventHostsRoute
   '/api/public/app-event-media': typeof ApiPublicAppEventMediaRoute
   '/api/public/app-events': typeof ApiPublicAppEventsRoute
+  '/api/public/app-free-amen': typeof ApiPublicAppFreeAmenRoute
+  '/api/public/app-free-comments': typeof ApiPublicAppFreeCommentsRoute
+  '/api/public/app-free-contact': typeof ApiPublicAppFreeContactRoute
   '/api/public/app-free-items': typeof ApiPublicAppFreeItemsRoute
   '/api/public/app-friends': typeof ApiPublicAppFriendsRoute
   '/api/public/app-home': typeof ApiPublicAppHomeRoute
@@ -622,6 +655,7 @@ export interface FileRoutesByTo {
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/volunteer-avatar/$id': typeof ApiVolunteerAvatarIdRoute
   '/gifts': typeof AuthenticatedGiftsIndexRoute
+  '/api/public/free-giver-photo/$id': typeof ApiPublicFreeGiverPhotoIdRoute
   '/api/public/minister-photo/$id': typeof ApiPublicMinisterPhotoIdRoute
 }
 export interface FileRoutesById {
@@ -681,6 +715,9 @@ export interface FileRoutesById {
   '/api/public/app-event-hosts': typeof ApiPublicAppEventHostsRoute
   '/api/public/app-event-media': typeof ApiPublicAppEventMediaRoute
   '/api/public/app-events': typeof ApiPublicAppEventsRoute
+  '/api/public/app-free-amen': typeof ApiPublicAppFreeAmenRoute
+  '/api/public/app-free-comments': typeof ApiPublicAppFreeCommentsRoute
+  '/api/public/app-free-contact': typeof ApiPublicAppFreeContactRoute
   '/api/public/app-free-items': typeof ApiPublicAppFreeItemsRoute
   '/api/public/app-friends': typeof ApiPublicAppFriendsRoute
   '/api/public/app-home': typeof ApiPublicAppHomeRoute
@@ -700,6 +737,7 @@ export interface FileRoutesById {
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/volunteer-avatar/$id': typeof ApiVolunteerAvatarIdRoute
   '/_authenticated/gifts/': typeof AuthenticatedGiftsIndexRoute
+  '/api/public/free-giver-photo/$id': typeof ApiPublicFreeGiverPhotoIdRoute
   '/api/public/minister-photo/$id': typeof ApiPublicMinisterPhotoIdRoute
 }
 export interface FileRouteTypes {
@@ -759,6 +797,9 @@ export interface FileRouteTypes {
     | '/api/public/app-event-hosts'
     | '/api/public/app-event-media'
     | '/api/public/app-events'
+    | '/api/public/app-free-amen'
+    | '/api/public/app-free-comments'
+    | '/api/public/app-free-contact'
     | '/api/public/app-free-items'
     | '/api/public/app-friends'
     | '/api/public/app-home'
@@ -778,6 +819,7 @@ export interface FileRouteTypes {
     | '/api/public/version'
     | '/api/volunteer-avatar/$id'
     | '/gifts/'
+    | '/api/public/free-giver-photo/$id'
     | '/api/public/minister-photo/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -835,6 +877,9 @@ export interface FileRouteTypes {
     | '/api/public/app-event-hosts'
     | '/api/public/app-event-media'
     | '/api/public/app-events'
+    | '/api/public/app-free-amen'
+    | '/api/public/app-free-comments'
+    | '/api/public/app-free-contact'
     | '/api/public/app-free-items'
     | '/api/public/app-friends'
     | '/api/public/app-home'
@@ -854,6 +899,7 @@ export interface FileRouteTypes {
     | '/api/public/version'
     | '/api/volunteer-avatar/$id'
     | '/gifts'
+    | '/api/public/free-giver-photo/$id'
     | '/api/public/minister-photo/$id'
   id:
     | '__root__'
@@ -912,6 +958,9 @@ export interface FileRouteTypes {
     | '/api/public/app-event-hosts'
     | '/api/public/app-event-media'
     | '/api/public/app-events'
+    | '/api/public/app-free-amen'
+    | '/api/public/app-free-comments'
+    | '/api/public/app-free-contact'
     | '/api/public/app-free-items'
     | '/api/public/app-friends'
     | '/api/public/app-home'
@@ -931,6 +980,7 @@ export interface FileRouteTypes {
     | '/api/public/version'
     | '/api/volunteer-avatar/$id'
     | '/_authenticated/gifts/'
+    | '/api/public/free-giver-photo/$id'
     | '/api/public/minister-photo/$id'
   fileRoutesById: FileRoutesById
 }
@@ -976,6 +1026,9 @@ export interface RootRouteChildren {
   ApiPublicAppEventHostsRoute: typeof ApiPublicAppEventHostsRoute
   ApiPublicAppEventMediaRoute: typeof ApiPublicAppEventMediaRoute
   ApiPublicAppEventsRoute: typeof ApiPublicAppEventsRoute
+  ApiPublicAppFreeAmenRoute: typeof ApiPublicAppFreeAmenRoute
+  ApiPublicAppFreeCommentsRoute: typeof ApiPublicAppFreeCommentsRoute
+  ApiPublicAppFreeContactRoute: typeof ApiPublicAppFreeContactRoute
   ApiPublicAppFreeItemsRoute: typeof ApiPublicAppFreeItemsRoute
   ApiPublicAppFriendsRoute: typeof ApiPublicAppFriendsRoute
   ApiPublicAppHomeRoute: typeof ApiPublicAppHomeRoute
@@ -994,6 +1047,7 @@ export interface RootRouteChildren {
   ApiPublicMeetupRemindersRoute: typeof ApiPublicMeetupRemindersRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
   ApiVolunteerAvatarIdRoute: typeof ApiVolunteerAvatarIdRoute
+  ApiPublicFreeGiverPhotoIdRoute: typeof ApiPublicFreeGiverPhotoIdRoute
   ApiPublicMinisterPhotoIdRoute: typeof ApiPublicMinisterPhotoIdRoute
 }
 
@@ -1391,6 +1445,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicAppEventsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/app-free-amen': {
+      id: '/api/public/app-free-amen'
+      path: '/api/public/app-free-amen'
+      fullPath: '/api/public/app-free-amen'
+      preLoaderRoute: typeof ApiPublicAppFreeAmenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/app-free-comments': {
+      id: '/api/public/app-free-comments'
+      path: '/api/public/app-free-comments'
+      fullPath: '/api/public/app-free-comments'
+      preLoaderRoute: typeof ApiPublicAppFreeCommentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/app-free-contact': {
+      id: '/api/public/app-free-contact'
+      path: '/api/public/app-free-contact'
+      fullPath: '/api/public/app-free-contact'
+      preLoaderRoute: typeof ApiPublicAppFreeContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/app-free-items': {
       id: '/api/public/app-free-items'
       path: '/api/public/app-free-items'
@@ -1517,6 +1592,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiVolunteerAvatarIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/free-giver-photo/$id': {
+      id: '/api/public/free-giver-photo/$id'
+      path: '/api/public/free-giver-photo/$id'
+      fullPath: '/api/public/free-giver-photo/$id'
+      preLoaderRoute: typeof ApiPublicFreeGiverPhotoIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/minister-photo/$id': {
       id: '/api/public/minister-photo/$id'
       path: '/api/public/minister-photo/$id'
@@ -1609,6 +1691,9 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicAppEventHostsRoute: ApiPublicAppEventHostsRoute,
   ApiPublicAppEventMediaRoute: ApiPublicAppEventMediaRoute,
   ApiPublicAppEventsRoute: ApiPublicAppEventsRoute,
+  ApiPublicAppFreeAmenRoute: ApiPublicAppFreeAmenRoute,
+  ApiPublicAppFreeCommentsRoute: ApiPublicAppFreeCommentsRoute,
+  ApiPublicAppFreeContactRoute: ApiPublicAppFreeContactRoute,
   ApiPublicAppFreeItemsRoute: ApiPublicAppFreeItemsRoute,
   ApiPublicAppFriendsRoute: ApiPublicAppFriendsRoute,
   ApiPublicAppHomeRoute: ApiPublicAppHomeRoute,
@@ -1627,6 +1712,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicMeetupRemindersRoute: ApiPublicMeetupRemindersRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
   ApiVolunteerAvatarIdRoute: ApiVolunteerAvatarIdRoute,
+  ApiPublicFreeGiverPhotoIdRoute: ApiPublicFreeGiverPhotoIdRoute,
   ApiPublicMinisterPhotoIdRoute: ApiPublicMinisterPhotoIdRoute,
 }
 export const routeTree = rootRouteImport

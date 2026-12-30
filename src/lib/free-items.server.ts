@@ -63,3 +63,40 @@ export async function signFreePhotos(
   }
   return urlById;
 }
+
+/**
+ * A listed free item, read as the caller, so it is one they may see; null when it is gone, hidden
+ * or its giver is someone the caller blocked.
+ */
+export async function openFreeItem(
+  supabase: import("@supabase/supabase-js").SupabaseClient<
+    import("@/integrations/supabase/types").Database
+  >,
+  userId: string | null,
+  id: string,
+): Promise<{ id: string; ownerId: string; title: string } | null> {
+  const { data, error } = await supabase
+    .from("church_free_items")
+    .select("id, owner_id, title")
+    .eq("id", id)
+    .eq("status", "active")
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+  const { blockedBy } = await import("@/lib/blocks.server");
+  if ((await blockedBy(supabase, userId)).includes(data.owner_id)) return null;
+  return { id: data.id, ownerId: data.owner_id, title: data.title };
+}
+
+/** Amen and comment totals only; no member's Amen is read out. */
+export async function freeCounts(
+  ids: string[],
+): Promise<Map<string, { amens: number; comments: number }>> {
+  const counts = new Map<string, { amens: number; comments: number }>();
+  if (ids.length === 0) return counts;
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data, error } = await supabaseAdmin.rpc("free_item_counts", { ids });
+  if (error) throw error;
+  for (const row of data) counts.set(row.item_id, { amens: row.amens, comments: row.comments });
+  return counts;
+}

@@ -14,7 +14,7 @@ import { useThemeColors } from "@/lib/theme";
 // A free item sits on a church's page, so it has no list of its own to return to.
 const kinds: Record<
   string,
-  { api: "ministry" | "need" | "prayer" | "free" | "comment"; feed: Kind | null }
+  { api: "ministry" | "need" | "prayer" | "free" | "comment" | "freeComment"; feed: Kind | null }
 > = {
   ministries: { api: "ministry", feed: "ministries" },
   needs: { api: "need", feed: "needs" },
@@ -22,6 +22,8 @@ const kinds: Record<
   free: { api: "free", feed: null },
   // A comment sits on an event's page.
   comment: { api: "comment", feed: null },
+  // And one on a free item's page.
+  freeComment: { api: "freeComment", feed: null },
 };
 
 type ReasonId = (typeof reportReasons)[number]["id"];

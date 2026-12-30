@@ -116,6 +116,70 @@
       }
     },
     {
+      "name": "addFreeComment",
+      "method": "POST",
+      "path": "/api/public/app-free-comments",
+      "file": "src/routes/api/public/app-free-comments.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 600
+          }
+        },
+        "required": [
+          "id",
+          "body"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "author": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+          },
+          "mine": {
+            "type": "boolean"
+          },
+          "canRemove": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "author",
+          "body",
+          "createdAt",
+          "mine",
+          "canRemove"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "answerFriendRequest",
       "method": "POST",
       "path": "/api/public/app-friends",
@@ -273,6 +337,48 @@
       "method": "POST",
       "path": "/api/public/app-event-contact",
       "file": "src/routes/api/public/app-event-contact.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "id",
+          "body"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "conversationId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "conversationId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "contactFreeGiver",
+      "method": "POST",
+      "path": "/api/public/app-free-contact",
+      "file": "src/routes/api/public/app-free-contact.ts",
       "public": false,
       "input": {
         "$schema": "http://json-schema.org/draft-07/schema#",
@@ -2379,6 +2485,76 @@
       }
     },
     {
+      "name": "listFreeComments",
+      "method": "GET",
+      "path": "/api/public/app-free-comments",
+      "file": "src/routes/api/public/app-free-comments.ts",
+      "public": true,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "comments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "author": {
+                  "type": "string"
+                },
+                "body": {
+                  "type": "string"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                },
+                "mine": {
+                  "type": "boolean"
+                },
+                "canRemove": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "author",
+                "body",
+                "createdAt",
+                "mine",
+                "canRemove"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "comments"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "listFreeItems",
       "method": "GET",
       "path": "/api/public/app-free-items",
@@ -2470,6 +2646,25 @@
                       "type": "null"
                     }
                   ]
+                },
+                "giverPhotoUrl": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "amens": {
+                  "type": "number"
+                },
+                "amened": {
+                  "type": "boolean"
+                },
+                "comments": {
+                  "type": "number"
                 }
               },
               "required": [
@@ -2480,7 +2675,11 @@
                 "mine",
                 "photoUrl",
                 "place",
-                "church"
+                "church",
+                "giverPhotoUrl",
+                "amens",
+                "amened",
+                "comments"
               ],
               "additionalProperties": false
             }
@@ -3457,6 +3656,40 @@
       }
     },
     {
+      "name": "removeFreeComment",
+      "method": "DELETE",
+      "path": "/api/public/app-free-comments",
+      "file": "src/routes/api/public/app-free-comments.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "removeFriend",
       "method": "DELETE",
       "path": "/api/public/app-friends",
@@ -3507,7 +3740,8 @@
               "need",
               "prayer",
               "free",
-              "comment"
+              "comment",
+              "freeComment"
             ]
           },
           "id": {
@@ -3836,6 +4070,48 @@
       }
     },
     {
+      "name": "setFreeAmen",
+      "method": "POST",
+      "path": "/api/public/app-free-amen",
+      "file": "src/routes/api/public/app-free-amen.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "on": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "on"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "amens": {
+            "type": "number"
+          },
+          "amened": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "amens",
+          "amened"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "setFriend",
       "method": "PATCH",
       "path": "/api/public/app-friends",
@@ -4149,31 +4425,33 @@
     "src/lib/api-auth.server.ts": "sha256:c12e6943f3a7e396340aff50f630e1f78ec789352ce58ed69c778f0b11e953cc",
     "src/lib/api-route.ts": "sha256:fabfcda897ac0e5479e85ec6c8ea0939a3d89058eb8966cede6b41ce746247c0",
     "src/lib/api-schemas/app-blocks.ts": "sha256:a854c9901fdb22c2482a6bb751ea6c7b61cf28aec10b054ae139b3079529b063",
-    "src/lib/api-schemas/app-church.ts": "sha256:9534f3d176ca68cdc46fc31875bbcf0b81a03601aa71f379abb64a980ad3c261",
+    "src/lib/api-schemas/app-church.ts": "sha256:739f6b4a9c4513323c3616ca78585711b51bfd4dd13c904e67a827f27dbe93e3",
     "src/lib/api-schemas/app-events.ts": "sha256:5dd153db22a6f6449f072870b370ee7e6069c36f0363bee09ec6a5f48a289d55",
     "src/lib/api-schemas/app-feed.ts": "sha256:fd96cf28c99de8e6ec7310fb4499f1b168dda7bf6c52b43d7e17e1f93c452d96",
+    "src/lib/api-schemas/app-free.ts": "sha256:f9d70b2bb51ccb06d22ba68e13249da4f72675656f4007cccf25b10044d2ec89",
     "src/lib/api-schemas/app-home.ts": "sha256:7de26cb2c3387f5095d6bd81b3bc9922076aa00f7e384457324b2caa5dae00a5",
     "src/lib/api-schemas/app-ministers.ts": "sha256:ffd256cdfa44f1aacf5f846ebda09c97d3d5478fe14ea2ff6e654cf369515ccf",
-    "src/lib/api-schemas/app-notifications.ts": "sha256:2b99a8db46bc85344b72f0af0045f2002841ff624f5995b118c504dadf4ebbb1",
+    "src/lib/api-schemas/app-notifications.ts": "sha256:fbb1f17ea247dbf754f7bb6933bc3d695ad85b149d4d6bb4b30be45d56a2afce",
     "src/lib/api-schemas/app-people.ts": "sha256:ebe2fe7227f244f06ce3acab48e41e9f80ca3f79a7739e75797de811ee69975f",
     "src/lib/api-schemas/app-place.ts": "sha256:2be6a5ed31fbfaa56e507e9160dfb077c0d6c89a91a67f3129ce19bfaf29bfe4",
-    "src/lib/api-schemas/app-posting.ts": "sha256:e27602d46e812a2855f70b5efe2a6c69feaa684a5e7730368cee08d76c937ba4",
+    "src/lib/api-schemas/app-posting.ts": "sha256:ffae4c215bf4bd5d5f947bc84f2134bc116305221e8d8302fe3f9901c07bcc9a",
     "src/lib/api-schemas/app-search.ts": "sha256:954dd82c1238d611d5ff1e2a5c97db5e79b9de2697bde94bf21ca0ecc8a50379",
     "src/lib/app-place.server.ts": "sha256:f54516ca089ff75d771fd3a5faf94cf0a32e182dd5110a51921bc9bce987d2c0",
+    "src/lib/avatar-photo.server.ts": "sha256:4feb55fb14a05ef57ba7f58d85bda72a83972eaaa4b6c7b6683ea9d48da854a8",
     "src/lib/blocks.server.ts": "sha256:526e22830644672a19c5b6646733511451610aca5d51bd8270dab9dcd1fd08d7",
     "src/lib/church-profile.server.ts": "sha256:499311f8eb0bcb10b904d7dfa836cf83b189c04e12fcc067bb27d4f4212214b4",
     "src/lib/church-register.server.ts": "sha256:26bd58c24eaf96293e9f4e858745e56f72ee8defac825fa4725ee65c8c373a30",
     "src/lib/cms.functions.ts": "sha256:feb7ff0698bb2c7b376e6855c6ebdf40e6e93efdf26f91cdbceec8f71bea9ec1",
-    "src/lib/conversations.server.ts": "sha256:468ddc627c9472bb92164464ac34af5730d60b2bc917b4144cfb5b283bc0ceef",
+    "src/lib/conversations.server.ts": "sha256:eaa1acc8265b71a390547791f023780790eeea11200450001eb980ec7a378e12",
     "src/lib/country.ts": "sha256:eaa328ab70307aae756b6eaef478ae353c587ff7d350750d3a8d202728870f5a",
     "src/lib/emails/ActivityAlertEmail.tsx": "sha256:025aa6d8b55df6af605ec513d370f0da577c18b1b83ddd652ef4eceeb20465f8",
     "src/lib/events.server.ts": "sha256:6c89b0e91c4beef7a12a59cd57e9906e109790d86546e73c28e08891ff905b88",
-    "src/lib/free-items.server.ts": "sha256:cbedbb46bb26577ee79698e8126fd8a141437bdda0fa94479b8267d81d1543d5",
+    "src/lib/free-items.server.ts": "sha256:b435ca1267287b652d623ffeb0133969d2aadd82bd2d9f63e1d2eae35def2e7f",
     "src/lib/friends.server.ts": "sha256:2b6b2284cdfea8be6bb380d0ac1cccf2697b83aec0ec2d2590155da2bf2b0992",
     "src/lib/geocode.server.ts": "sha256:42771d74943ac3162a5974b53212e3c94f4eb594f2546422973a7d5afc702fd4",
     "src/lib/meetup-reminders.server.ts": "sha256:4dabd4820491678065075e866618a97fa4d6a4a6534b9dc0600d5e075f3c37b6",
     "src/lib/people.server.ts": "sha256:00c17a502e1ea3edbf08db4b451f844a5a2da20fd855408ea9c6fa8bedf01921",
-    "src/lib/report.server.ts": "sha256:35eca4554c45b0003488aae2aa70f3b0060319f275ec8980ca7aad375ca7faf0",
+    "src/lib/report.server.ts": "sha256:94af99e59e3c0c63401a10e447e29e798937858fa2181293ef27ce98a47f865a",
     "src/lib/site-text.ts": "sha256:cfdedcef6d907e9fe84d249f7ab6dbc3dec65588e274d668d11e81b18f1a6dd4",
     "src/lib/social.server.ts": "sha256:31745d59ebe62fc994dc51cbd8873e4068d0165e597f0b19e417c8da52ebb6d8",
     "src/lib/supabase-auth-api.server.ts": "sha256:ef4eb2aba0cab401a98c3f07bc1e8b3a748971547d926c8e2f48db452efbd640",
@@ -4191,11 +4469,14 @@
     "src/routes/api/public/app-event-media.ts": "sha256:78795b5e08827b6431fadb7e545528fcdc5223c4be867317a79053d6e6aa0640",
     "src/routes/api/public/app-event.ts": "sha256:eeff8c5ab6dfb8fe6fe0f2576a27e65f027aea3a844e344d1547bea1e1cc4298",
     "src/routes/api/public/app-events.ts": "sha256:0739c31fe67f6f042b50229c3ca7358fd2d716bf4ac0d0f06aaf6eadd87b7ad3",
-    "src/routes/api/public/app-free-items.ts": "sha256:a70dacace99b9501f8b77ba72802efed637a2fd5f0ec62c5ad8ed4b7a3dd55e6",
+    "src/routes/api/public/app-free-amen.ts": "sha256:a2e0a9ecb969397ecf9870aba15d8500739db815b0bb2015fd4aad55045a845c",
+    "src/routes/api/public/app-free-comments.ts": "sha256:8a0a6868f4d85276074d3ec01aa4b7db59e770fea6af259ed1334fc75ec8332c",
+    "src/routes/api/public/app-free-contact.ts": "sha256:97e02b673c705bab62685397a0227ab3737a8d678c9b24ae51dd5ddd3f47c542",
+    "src/routes/api/public/app-free-items.ts": "sha256:a20d3950e381e62fa89d77f0a914d0936e93d59dc772b576bc5ddabb0621e554",
     "src/routes/api/public/app-friends.ts": "sha256:effd1180fee0191bf170b081ffb935c163d55868329d0dfc2b6546d5d232099a",
     "src/routes/api/public/app-home.ts": "sha256:020745d52e7c0857137dd2fd6d1d2b7ef2df45751281dd1734a4a0f3184c6e41",
     "src/routes/api/public/app-me.ts": "sha256:b8efc6aaeb361bbdcaebfc76df745457a501589804288fac52b70e4ae022db58",
-    "src/routes/api/public/app-messages.ts": "sha256:0f6a8e875aaf80fd62adae045499d8baa8a382447ebd3e7c006e639d400203b6",
+    "src/routes/api/public/app-messages.ts": "sha256:09c4f22df83ff5f42ac066bd677e94e47f9b421fbc08652922facb083d592bde",
     "src/routes/api/public/app-ministers.ts": "sha256:e22315cbdb1e3a9e2b154bd84bfe88b6aa35014640f22e0cbb384b2c72751d70",
     "src/routes/api/public/app-ministries.ts": "sha256:c5d78677a7989fe0feec90006bb116e5c8ec561998e2a812cf2f484a142f08cd",
     "src/routes/api/public/app-my-posts.ts": "sha256:47280875803845f9ba8206809e0bbb8a53da6ba8f6cc76d70c4b3965ce2d9f72",
@@ -4204,10 +4485,11 @@
     "src/routes/api/public/app-people.ts": "sha256:c6965037515df17c3e9048bc07fd5aa68e2849d77714e9a225390a2c9de54d12",
     "src/routes/api/public/app-place.ts": "sha256:f93d05d2784f419cb6a70184cb252bde5ec12bb3fd472875bc75ebe760961245",
     "src/routes/api/public/app-prayers.ts": "sha256:5bc1b7a471afc8600a4fabfabbc6511e5ee0ded4ed36b2b64b92fdc022288067",
-    "src/routes/api/public/app-reports.ts": "sha256:3ee19a716f0aadb37e17315217081ea987f29d12e7241bcf099b44fb5139b8f4",
+    "src/routes/api/public/app-reports.ts": "sha256:5c9c40ed0a64abc98263a8aa634b4a435d9d1cd0bbdeebe6550f31b6b9ffbc1e",
     "src/routes/api/public/app-team-messages.ts": "sha256:e93ced3c29244e3aa66a213c02ca13ac9556efb5c12a28a7cc526f0eb2a32b5c",
+    "src/routes/api/public/free-giver-photo.$id.ts": "sha256:5178105e3c8289ad079794fa7ec1e2276e559c929a305cd8ac471a199383c8ef",
     "src/routes/api/public/meetup-reminders.ts": "sha256:15dede22959b3413d50ff56059b48ae5c069bd569e12bcc56034d8f36fd89040",
-    "src/routes/api/public/minister-photo.$id.ts": "sha256:18d3222e77e36e8003ed829edb961a8b4180135f1ffc56eeaf149a3319bf90e2",
+    "src/routes/api/public/minister-photo.$id.ts": "sha256:043678ff7015cab0e3b656de993a4cac16a9d5b18617f67027ad8ead7e087f05",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b",
     "src/start.ts": "sha256:f3f07f1f6afe27708dd41bb992e3c7c470892d44a75c32eebe57abb6327ff28f"
   }

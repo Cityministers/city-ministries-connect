@@ -1,7 +1,9 @@
 import { useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 
-import { listFreeItems, type ListFreeItemsOutput } from "@/lib/api.gen";
+import { useToast } from "@/components/ui/Toast";
+import { listFreeItems, setFreeAmen, type ListFreeItemsOutput } from "@/lib/api.gen";
+import { goSignIn } from "@/lib/auth-flow";
 import { useSession } from "@/lib/supabase-auth";
 
 export type FreeListing = ListFreeItemsOutput["items"][number];
@@ -19,15 +21,22 @@ export type SampleFreeItem = {
   giver: string;
   place: string;
   source: number;
+  amens: number;
 };
+export const SAMPLE_FREE_COMMENTS = [
+  { id: "sample-free-a", author: "Naomi P.", body: "Is this still available?" },
+  { id: "sample-free-b", author: "Caleb W.", body: "What a blessing. Thank you for sharing!" },
+];
 export const SAMPLE_FREE_ITEMS: readonly SampleFreeItem[] = [
   {
     id: "sample-coat",
     title: "Warm winter coat (size L)",
-    description: "Clean, gently worn insulated coat with a working zipper and hood. Ready for pickup.",
+    description:
+      "Clean, gently worn insulated coat with a working zipper and hood. Ready for pickup.",
     giver: "Hannah M.",
     place: "Portland, OR 97205",
     source: require("../assets/free-samples/coat.jpg"),
+    amens: 12,
   },
   {
     id: "sample-chair",
@@ -36,6 +45,7 @@ export const SAMPLE_FREE_ITEMS: readonly SampleFreeItem[] = [
     giver: "David K.",
     place: "Portland, OR 97209",
     source: require("../assets/free-samples/chair.jpg"),
+    amens: 5,
   },
   {
     id: "sample-food",
@@ -44,6 +54,7 @@ export const SAMPLE_FREE_ITEMS: readonly SampleFreeItem[] = [
     giver: "Grace O.",
     place: "Portland, OR 97214",
     source: require("../assets/free-samples/food.jpg"),
+    amens: 21,
   },
   {
     id: "sample-bike",
@@ -52,6 +63,7 @@ export const SAMPLE_FREE_ITEMS: readonly SampleFreeItem[] = [
     giver: "Marcus T.",
     place: "Portland, OR 97205",
     source: require("../assets/free-samples/bike.jpg"),
+    amens: 9,
   },
   {
     id: "sample-books",
@@ -60,6 +72,7 @@ export const SAMPLE_FREE_ITEMS: readonly SampleFreeItem[] = [
     giver: "Ruth S.",
     place: "Portland, OR 97212",
     source: require("../assets/free-samples/books.jpg"),
+    amens: 4,
   },
   {
     id: "sample-lamp",
@@ -68,6 +81,7 @@ export const SAMPLE_FREE_ITEMS: readonly SampleFreeItem[] = [
     giver: "Samuel R.",
     place: "Portland, OR 97204",
     source: require("../assets/free-samples/lamp.jpg"),
+    amens: 7,
   },
 ];
 
@@ -151,4 +165,41 @@ export function useFreeItems(zip = "", id = "") {
     status: items ? ("ready" as const) : broke ? ("failed" as const) : ("loading" as const),
     reload,
   };
+}
+
+/**
+ * A free item's Amen: the tap shows at once and goes back when the server refuses. A sample keeps
+ * its Amen on the screen only.
+ */
+export function useFreeAmen(item: { id: string; amens: number; amened: boolean; sample: boolean }) {
+  const { session } = useSession();
+  const toast = useToast();
+  const [state, setState] = useState({ amens: item.amens, amened: item.amened });
+  const ticket = useRef(0);
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
+  useEffect(() => {
+    ticket.current++;
+    setState({ amens: item.amens, amened: item.amened });
+  }, [item.id, item.amens, item.amened]);
+
+  function toggle() {
+    if (!item.sample && !session) return goSignIn(`/free-item/${item.id}`);
+    const before = state;
+    const on = !before.amened;
+    setState({ amened: on, amens: Math.max(0, before.amens + (on ? 1 : -1)) });
+    if (item.sample) return;
+    const mine = ++ticket.current;
+    // One after another: a quick on-then-off must not reach the server out of order.
+    const sent = queue.current.then(() => setFreeAmen({ id: item.id, on }));
+    queue.current = sent.catch(() => undefined);
+    sent
+      .then((answer) => {
+        if (mine === ticket.current) setState(answer);
+      })
+      .catch(() => {
+        if (mine === ticket.current) setState(before);
+        toast.show({ message: "That didn't go through. Check your connection and try again." });
+      });
+  }
+  return { ...state, toggle };
 }

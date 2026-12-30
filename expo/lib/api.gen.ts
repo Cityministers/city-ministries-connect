@@ -64,6 +64,22 @@ export function addEventPhoto(input: AddEventPhotoInput): Promise<AddEventPhotoO
   return api.post<AddEventPhotoOutput>(`/api/public/app-event-media`, input);
 }
 
+export interface AddFreeCommentInput {
+  id: string;
+  body: string;
+}
+export interface AddFreeCommentOutput {
+  id: string;
+  author: string;
+  body: string;
+  createdAt: string;
+  mine: boolean;
+  canRemove: boolean;
+}
+export function addFreeComment(input: AddFreeCommentInput): Promise<AddFreeCommentOutput> {
+  return api.post<AddFreeCommentOutput>(`/api/public/app-free-comments`, input);
+}
+
 export interface AnswerFriendRequestInput {
   id: string;
   accept: boolean;
@@ -116,6 +132,17 @@ export interface ContactEventHostOutput {
 }
 export function contactEventHost(input: ContactEventHostInput): Promise<ContactEventHostOutput> {
   return api.post<ContactEventHostOutput>(`/api/public/app-event-contact`, input);
+}
+
+export interface ContactFreeGiverInput {
+  id: string;
+  body: string;
+}
+export interface ContactFreeGiverOutput {
+  conversationId: string;
+}
+export function contactFreeGiver(input: ContactFreeGiverInput): Promise<ContactFreeGiverOutput> {
+  return api.post<ContactFreeGiverOutput>(`/api/public/app-free-contact`, input);
 }
 
 export interface ContactMinisterInput {
@@ -587,6 +614,23 @@ export function listEventHosts(): Promise<ListEventHostsOutput> {
   return api.get<ListEventHostsOutput>(`/api/public/app-event-hosts`);
 }
 
+export interface ListFreeCommentsInput {
+  id: string;
+}
+export interface ListFreeCommentsOutput {
+  comments: {
+    id: string;
+    author: string;
+    body: string;
+    createdAt: string;
+    mine: boolean;
+    canRemove: boolean;
+  }[];
+}
+export function listFreeComments(input: ListFreeCommentsInput): Promise<ListFreeCommentsOutput> {
+  return api.get<ListFreeCommentsOutput>(`/api/public/app-free-comments` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface ListFreeItemsInput {
   zip?: string;
   id?: string;
@@ -604,6 +648,10 @@ export interface ListFreeItemsOutput {
       id: string;
       name: string;
     } | null;
+    giverPhotoUrl: string | null;
+    amens: number;
+    amened: boolean;
+    comments: number;
   }[];
 }
 /** The community free board: the newest things members are giving away to everyone. */
@@ -813,6 +861,16 @@ export function removeEventMedia(input: RemoveEventMediaInput): Promise<RemoveEv
   return api.delete<RemoveEventMediaOutput>(`/api/public/app-event-media` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface RemoveFreeCommentInput {
+  id: string;
+}
+export interface RemoveFreeCommentOutput {
+  ok: boolean;
+}
+export function removeFreeComment(input: RemoveFreeCommentInput): Promise<RemoveFreeCommentOutput> {
+  return api.delete<RemoveFreeCommentOutput>(`/api/public/app-free-comments` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface RemoveFriendInput {
   id: string;
 }
@@ -824,7 +882,7 @@ export function removeFriend(input: RemoveFriendInput): Promise<RemoveFriendOutp
 }
 
 export interface ReportPostInput {
-  kind: "ministry" | "need" | "prayer" | "free" | "comment";
+  kind: "ministry" | "need" | "prayer" | "free" | "comment" | "freeComment";
   id: string;
   reason: "unsafe" | "harassment" | "scam" | "spam" | "other";
   details: string;
@@ -908,6 +966,18 @@ export interface SetFollowOutput {
 }
 export function setFollow(input: SetFollowInput): Promise<SetFollowOutput> {
   return api.patch<SetFollowOutput>(`/api/public/app-people`, input).then((data) => _knownEnums(data, {"props":{"friend":{"enum":["none","requested","incoming","friends"]}}}) as SetFollowOutput);
+}
+
+export interface SetFreeAmenInput {
+  id: string;
+  on: boolean;
+}
+export interface SetFreeAmenOutput {
+  amens: number;
+  amened: boolean;
+}
+export function setFreeAmen(input: SetFreeAmenInput): Promise<SetFreeAmenOutput> {
+  return api.post<SetFreeAmenOutput>(`/api/public/app-free-amen`, input);
 }
 
 export interface SetFriendInput {

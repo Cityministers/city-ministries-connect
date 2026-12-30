@@ -1,23 +1,212 @@
 import { router, useLocalSearchParams } from "expo-router";
-import { useEffect, useRef } from "react";
-import { ScrollView, Text, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useEffect, useRef, useState } from "react";
+import { Share, Text, View, type TextInputInstance } from "react-native";
 
-import { TextLink } from "@/components/Form";
+import { Comments } from "@/components/Comments";
+import { Action, FormScreen, Note, TextLink } from "@/components/Form";
 import { FreePhoto } from "@/components/FreeShelf";
+import { KindIcon } from "@/components/KindIcon";
+import { MinisterFace } from "@/components/MinisterShelf";
+import { Choice, symbol } from "@/components/PersonActions";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
-import { closeFreeItem } from "@/lib/api.gen";
-import { dropFree, sampleFreeItem, useFreeItems } from "@/lib/free";
+import { addFreeComment, closeFreeItem, listFreeComments, removeFreeComment } from "@/lib/api.gen";
+import {
+  dropFree,
+  SAMPLE_FREE_COMMENTS,
+  sampleFreeItem,
+  useFreeAmen,
+  useFreeItems,
+} from "@/lib/free";
+import { useHome } from "@/lib/home";
 import { fonts } from "@/lib/kinds";
-import { readable } from "@/lib/layout";
+import { eventLimits } from "@/lib/limits";
 import { useThemeColors } from "@/lib/theme";
 
-/** One free item: its photo, what it is, who is giving it away and where. */
+/** A free item as the page shows it, whether it is a real one or a sample. */
+type Shown = {
+  id: string;
+  sample: boolean;
+  title: string;
+  description: string;
+  giver: string;
+  place: string;
+  mine: boolean;
+  photoUrl: string | null;
+  source?: number;
+  giverPhotoUrl: string | null;
+  church: { id: string; name: string } | null;
+  amens: number;
+  amened: boolean;
+  comments: number;
+};
+
+/**
+ * One free item, laid out like a post on the website: photo, who is giving it, what it is, then
+ * Message, Amen, Comment and Share, the comments, and Report and Block last.
+ */
+function FreeItem({ item, onTaken }: { item: Shown; onTaken: () => void }) {
+  const colors = useThemeColors();
+  const toast = useToast();
+  const home = useHome();
+  const amen = useFreeAmen(item);
+  const commentBox = useRef<TextInputInstance>(null);
+  const [comments, setComments] = useState(item.comments);
+  const [more, setMore] = useState(false);
+  const line = { fontFamily: fonts.body, fontSize: 17, lineHeight: 24 } as const;
+  const sampleOnly = (what: string) =>
+    toast.show({ message: `This is a sample item. ${what} on real items.` });
+
+  async function share() {
+    try {
+      await Share.share({
+        message: [
+          `Free on City Ministers: ${item.title}${item.place ? ` (${item.place})` : ""}.`,
+          home.data?.siteUrl,
+        ]
+          .filter(Boolean)
+          .join(" "),
+      });
+    } catch {
+      toast.show({ message: "Sharing isn't available on this device" });
+    }
+  }
+
+  return (
+    <>
+      <FreePhoto
+        url={item.photoUrl}
+        source={item.source}
+        label={`Photo of ${item.title}`}
+        height={item.photoUrl || item.source ? 260 : 140}
+      />
+      <View className="gap-stack">
+        <Text
+          style={{
+            fontFamily: fonts.bodyBold,
+            fontSize: 15,
+            lineHeight: 20,
+            letterSpacing: 1.5,
+            color: colors.primary,
+          }}
+        >
+          {`FREE${item.place ? ` · ${item.place.toUpperCase()}` : ""}`}
+        </Text>
+        <Text
+          accessibilityRole="header"
+          style={{
+            fontFamily: fonts.display,
+            fontSize: 30,
+            lineHeight: 37,
+            color: colors.foreground,
+          }}
+        >
+          {item.title}
+        </Text>
+      </View>
+      <View className="flex-row items-center gap-item">
+        <MinisterFace url={item.giverPhotoUrl} size={52} />
+        <View className="flex-1">
+          <Text style={{ ...line, color: colors.mutedForeground }}>Offered by</Text>
+          <Text
+            style={{
+              fontFamily: fonts.bodyBold,
+              fontSize: 19,
+              lineHeight: 25,
+              color: colors.foreground,
+            }}
+          >
+            {item.mine ? "You" : item.giver}
+          </Text>
+        </View>
+      </View>
+      {item.description ? (
+        <Text style={{ ...line, fontSize: 19, lineHeight: 28, color: colors.foreground }}>
+          {item.description}
+        </Text>
+      ) : null}
+      {item.sample ? (
+        <Note>Sample item with made-up details, for trying out this page.</Note>
+      ) : null}
+      <View className="gap-stack">
+        {item.mine ? (
+          <Button className="min-h-[56px]" onPress={onTaken}>
+            Mark as taken
+          </Button>
+        ) : (
+          <Action
+            label={`Message ${item.giver}`}
+            onPress={() =>
+              item.sample
+                ? sampleOnly("Messages work")
+                : router.push({ pathname: "/free-item/contact/[id]", params: { id: item.id } })
+            }
+          />
+        )}
+        <View className="flex-row flex-wrap gap-stack">
+          <Choice
+            label={amen.amens > 0 ? `Amen · ${amen.amens}` : "Amen"}
+            hint={amen.amened ? "You said Amen. Tap to take it back" : undefined}
+            on={amen.amened}
+            icon={(color) => <KindIcon kind="prayers" size={22} color={color} />}
+            onPress={amen.toggle}
+          />
+          <Choice
+            label={comments > 0 ? `Comment · ${comments}` : "Comment"}
+            icon={symbol("bubble.left")}
+            onPress={() => commentBox.current?.focus()}
+          />
+          <Choice label="Share" icon={symbol("square.and.arrow.up")} onPress={() => void share()} />
+        </View>
+        <Note>Free means free. Nobody should ask you for money.</Note>
+      </View>
+      {item.church ? (
+        <TextLink
+          label={`See ${item.church.name}`}
+          onPress={() => router.push({ pathname: "/church/[id]", params: { id: item.church!.id } })}
+        />
+      ) : null}
+      <Comments
+        inputRef={commentBox}
+        onCount={setComments}
+        of={{
+          id: item.id,
+          sample: item.sample,
+          noun: "item",
+          path: `/free-item/${item.id}`,
+          reportKind: "freeComment",
+          samples: SAMPLE_FREE_COMMENTS,
+          max: eventLimits.comment.max,
+          list: (id) => listFreeComments({ id }).then((r) => r.comments),
+          add: (id, body) => addFreeComment({ id, body }),
+          remove: (id) => removeFreeComment({ id }),
+        }}
+      />
+      {item.mine ? null : more ? (
+        <View className="flex-row flex-wrap gap-x-group">
+          <TextLink
+            label="Report this item"
+            onPress={() =>
+              item.sample ? sampleOnly("Reporting works") : router.push(`/report/free/${item.id}`)
+            }
+          />
+          <TextLink
+            label="Block this member"
+            onPress={() =>
+              item.sample ? sampleOnly("Blocking works") : router.push(`/block/free/${item.id}`)
+            }
+          />
+        </View>
+      ) : (
+        <TextLink label="More options" onPress={() => setMore(true)} />
+      )}
+    </>
+  );
+}
+
 export default function FreeItemScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const colors = useThemeColors();
-  const insets = useSafeAreaInsets();
   const toast = useToast();
   const sample = sampleFreeItem(id);
   const free = useFreeItems("", id);
@@ -42,127 +231,25 @@ export default function FreeItemScreen() {
     }
   }
 
-  const line = { fontFamily: fonts.body, fontSize: 17, lineHeight: 24 } as const;
+  const view: Shown | undefined = sample
+    ? {
+        ...sample,
+        sample: true,
+        mine: false,
+        photoUrl: null,
+        giverPhotoUrl: null,
+        church: null,
+        amened: false,
+        comments: SAMPLE_FREE_COMMENTS.length,
+      }
+    : item
+      ? { ...item, sample: false, giver: item.giver?.trim() || "a member" }
+      : undefined;
 
   return (
-    <ScrollView
-      className="flex-1 bg-background"
-      contentInsetAdjustmentBehavior="automatic"
-      contentContainerStyle={{
-        ...readable,
-        padding: 20,
-        paddingBottom: insets.bottom + 32,
-        gap: 16,
-      }}
-    >
-      {sample ? (
-        <>
-          <FreePhoto
-            source={sample.source}
-            label={`Photo of ${sample.title}`}
-            height={260}
-          />
-          <Text
-            accessibilityRole="header"
-            style={{
-              fontFamily: fonts.display,
-              fontSize: 30,
-              lineHeight: 37,
-              color: colors.foreground,
-            }}
-          >
-            {sample.title}
-          </Text>
-          <Text style={{ ...line, color: colors.mutedForeground }}>
-            Sample free item — fictional details for testing.
-          </Text>
-          <Text style={{ ...line, fontSize: 18, lineHeight: 26, color: colors.foreground }}>
-            {sample.description}
-          </Text>
-          <View className="gap-inline">
-            <Text style={{ ...line, color: colors.mutedForeground }}>
-              {`Offered by ${sample.giver} · ${sample.place}`}
-            </Text>
-            <Text style={{ ...line, color: colors.mutedForeground }}>
-              Free — nobody should ask you for money.
-            </Text>
-          </View>
-          <View className="flex-row flex-wrap gap-x-group">
-            <TextLink
-              label="Report this item"
-              onPress={() =>
-                toast.show({ message: "This is a sample item. Reporting works on real items." })
-              }
-            />
-            <TextLink
-              label="Block this member"
-              onPress={() =>
-                toast.show({ message: "This is a sample item. Blocking works on real items." })
-              }
-            />
-          </View>
-        </>
-      ) : item ? (
-        <>
-          <FreePhoto
-            url={item.photoUrl}
-            label={`Photo of ${item.title}`}
-            height={item.photoUrl ? 260 : 140}
-          />
-          <Text
-            accessibilityRole="header"
-            style={{
-              fontFamily: fonts.display,
-              fontSize: 30,
-              lineHeight: 37,
-              color: colors.foreground,
-            }}
-          >
-            {item.title}
-          </Text>
-          {item.description ? (
-            <Text style={{ ...line, fontSize: 18, lineHeight: 26, color: colors.foreground }}>
-              {item.description}
-            </Text>
-          ) : null}
-          <View className="gap-inline">
-            <Text style={{ ...line, color: colors.mutedForeground }}>
-              {item.mine
-                ? "Offered by you"
-                : item.giver
-                  ? `Offered by ${item.giver}`
-                  : "Offered by a member"}
-              {item.place ? ` · ${item.place}` : ""}
-            </Text>
-            <Text style={{ ...line, color: colors.mutedForeground }}>
-              Free — nobody should ask you for money.
-            </Text>
-          </View>
-          {item.church ? (
-            <TextLink
-              label={`See ${item.church.name}`}
-              onPress={() =>
-                router.push({ pathname: "/church/[id]", params: { id: item.church!.id } })
-              }
-            />
-          ) : null}
-          {item.mine ? (
-            <Button className="min-h-[56px]" onPress={() => void taken()}>
-              Mark as taken
-            </Button>
-          ) : (
-            <View className="flex-row flex-wrap gap-x-group">
-              <TextLink
-                label="Report this item"
-                onPress={() => router.push(`/report/free/${item.id}`)}
-              />
-              <TextLink
-                label="Block this member"
-                onPress={() => router.push(`/block/free/${item.id}`)}
-              />
-            </View>
-          )}
-        </>
+    <FormScreen>
+      {view ? (
+        <FreeItem item={view} onTaken={() => void taken()} />
       ) : free.status === "loading" ? (
         <View className="gap-item" accessibilityLabel="Loading">
           <View className="h-[260px] rounded-card bg-muted" />
@@ -171,7 +258,14 @@ export default function FreeItemScreen() {
         </View>
       ) : (
         <View className="items-start gap-item">
-          <Text style={{ ...line, color: colors.foreground }}>
+          <Text
+            style={{
+              fontFamily: fonts.body,
+              fontSize: 17,
+              lineHeight: 24,
+              color: colors.foreground,
+            }}
+          >
             {free.status === "failed"
               ? "We couldn't load this item. Check your connection and try again."
               : "This item is no longer listed."}
@@ -183,6 +277,6 @@ export default function FreeItemScreen() {
           )}
         </View>
       )}
-    </ScrollView>
+    </FormScreen>
   );
 }

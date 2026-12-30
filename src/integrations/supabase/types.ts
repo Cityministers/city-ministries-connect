@@ -536,6 +536,7 @@ export type Database = {
         Row: {
           created_at: string
           event_id: string | null
+          free_item_id: string | null
           id: string
           last_message_at: string
           post_id: string | null
@@ -546,6 +547,7 @@ export type Database = {
         Insert: {
           created_at?: string
           event_id?: string | null
+          free_item_id?: string | null
           id?: string
           last_message_at?: string
           post_id?: string | null
@@ -555,6 +557,7 @@ export type Database = {
         Update: {
           created_at?: string
           event_id?: string | null
+          free_item_id?: string | null
           id?: string
           last_message_at?: string
           post_id?: string | null
@@ -567,6 +570,13 @@ export type Database = {
             columns: ["event_id"]
             isOneToOne: false
             referencedRelation: "community_events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversations_free_item_id_fkey"
+            columns: ["free_item_id"]
+            isOneToOne: false
+            referencedRelation: "church_free_items"
             referencedColumns: ["id"]
           },
         ]
@@ -731,6 +741,72 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      free_item_amens: {
+        Row: {
+          created_at: string
+          giver_id: string
+          id: string
+          item_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          giver_id: string
+          id?: string
+          item_id: string
+        }
+        Update: {
+          created_at?: string
+          giver_id?: string
+          id?: string
+          item_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "free_item_amens_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "church_free_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      free_item_comments: {
+        Row: {
+          author_id: string
+          body: string
+          created_at: string
+          id: string
+          item_id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_id: string
+          body: string
+          created_at?: string
+          id?: string
+          item_id: string
+          status?: string
+        }
+        Update: {
+          author_id?: string
+          body?: string
+          created_at?: string
+          id?: string
+          item_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "free_item_comments_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "church_free_items"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       friend_requests: {
         Row: {
@@ -1984,6 +2060,14 @@ export type Database = {
         }[]
       }
       follower_count: { Args: { _id: string; _type: string }; Returns: number }
+      free_item_counts: {
+        Args: { ids: string[] }
+        Returns: {
+          amens: number
+          comments: number
+          item_id: string
+        }[]
+      }
       get_site_activity_stats: {
         Args: Record<PropertyKey, never>
         Returns: Json

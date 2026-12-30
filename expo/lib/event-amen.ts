@@ -15,6 +15,7 @@ export function useEventAmen(event: EventItem) {
   const toast = useToast();
   const [state, setState] = useState({ amens: event.amens, amened: event.amened });
   const latest = useRef(0);
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
   useEffect(() => {
     latest.current++;
     setState({ amens: event.amens, amened: event.amened });
@@ -27,7 +28,10 @@ export function useEventAmen(event: EventItem) {
     setState({ amened: on, amens: Math.max(0, before.amens + (on ? 1 : -1)) });
     if (event.sample) return;
     const ticket = ++latest.current;
-    setEventAmen({ id: event.id, on })
+    // One after another: a quick on-then-off must not reach the server out of order.
+    const sent = queue.current.then(() => setEventAmen({ id: event.id, on }));
+    queue.current = sent.catch(() => undefined);
+    sent
       .then((answer) => {
         if (ticket === latest.current) setState(answer);
       })

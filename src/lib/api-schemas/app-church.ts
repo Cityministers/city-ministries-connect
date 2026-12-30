@@ -32,6 +32,12 @@ export const FreeItem = z.object({
 export const FreeListing = FreeItem.extend({
   place: z.string(),
   church: z.object({ id: z.uuid(), name: z.string() }).nullable(),
+  /** The giver's profile picture, for signed-in members when the giver has one. */
+  giverPhotoUrl: z.string().nullable(),
+  amens: z.number(),
+  /** The caller said Amen to it. */
+  amened: z.boolean(),
+  comments: z.number(),
 });
 
 /** A part of a church's page that the church opens to everyone or keeps for its members. */
