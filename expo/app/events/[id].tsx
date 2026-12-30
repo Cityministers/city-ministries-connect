@@ -36,7 +36,7 @@ function EventButtons({
     <View className="gap-stack">
       {event.mine ? null : (
         <Action
-          label={`Message ${event.host}`}
+          label="Message"
           onPress={() =>
             event.sample
               ? toast.show({ message: "This is a sample event. Messages work on real events." })
@@ -127,16 +127,16 @@ export default function EventDetails() {
           <Heading>{event.title}</Heading>
           {event.sample ? <Note>Sample event — fictional details for testing.</Note> : null}
           {event.canceled ? <Note>This event has been canceled.</Note> : null}
+          <Note tone="plain">{event.description}</Note>
+          <Note tone="plain">{eventWhen(event)}</Note>
+          <Note tone="plain">{event.venue}</Note>
+          <Note>{[event.city, event.zip].filter(Boolean).join(", ")}</Note>
           <View className="flex-row items-center gap-item">
             <HostFace event={event} size={48} />
             <View className="flex-1">
               <Note tone="plain">{event.host}</Note>
             </View>
           </View>
-          <Note tone="plain">{event.description}</Note>
-          <Note tone="plain">{eventWhen(event)}</Note>
-          <Note tone="plain">{event.venue}</Note>
-          <Note>{[event.city, event.zip].filter(Boolean).join(", ")}</Note>
           {!event.canceled ? (
             <EventButtons
               event={event}

@@ -104,6 +104,14 @@ function FreeItem({ item, onTaken }: { item: Shown; onTaken: () => void }) {
           {item.title}
         </Text>
       </View>
+      {item.description ? (
+        <Text style={{ ...line, fontSize: 19, lineHeight: 28, color: colors.foreground }}>
+          {item.description}
+        </Text>
+      ) : null}
+      {item.sample ? (
+        <Note>Sample item with made-up details, for trying out this page.</Note>
+      ) : null}
       <View className="flex-row items-center gap-item">
         <MinisterFace url={item.giverPhotoUrl} size={52} />
         <View className="flex-1">
@@ -120,14 +128,6 @@ function FreeItem({ item, onTaken }: { item: Shown; onTaken: () => void }) {
           </Text>
         </View>
       </View>
-      {item.description ? (
-        <Text style={{ ...line, fontSize: 19, lineHeight: 28, color: colors.foreground }}>
-          {item.description}
-        </Text>
-      ) : null}
-      {item.sample ? (
-        <Note>Sample item with made-up details, for trying out this page.</Note>
-      ) : null}
       <View className="gap-stack">
         {item.mine ? (
           <Button className="min-h-[56px]" onPress={onTaken}>
@@ -135,7 +135,7 @@ function FreeItem({ item, onTaken }: { item: Shown; onTaken: () => void }) {
           </Button>
         ) : (
           <Action
-            label={`Message ${item.giver}`}
+            label="Message"
             onPress={() =>
               item.sample
                 ? sampleOnly("Messages work")

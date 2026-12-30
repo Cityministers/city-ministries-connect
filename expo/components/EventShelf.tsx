@@ -117,20 +117,6 @@ function EventCard({ item }: { item: EventItem }) {
           >
             {item.title}
           </Text>
-          <View className="flex-row items-center gap-stack">
-            <HostFace event={item} />
-            <Text
-              className="flex-1"
-              style={{
-                fontFamily: fonts.bodyBold,
-                fontSize: 17,
-                lineHeight: 22,
-                color: colors.foreground,
-              }}
-            >
-              {item.host}
-            </Text>
-          </View>
           {item.description ? (
             <Text
               numberOfLines={2}
@@ -176,6 +162,20 @@ function EventCard({ item }: { item: EventItem }) {
               Sample event
             </Text>
           ) : null}
+          <View className="flex-row items-center gap-stack">
+            <HostFace event={item} />
+            <Text
+              className="flex-1"
+              style={{
+                fontFamily: fonts.bodyBold,
+                fontSize: 17,
+                lineHeight: 22,
+                color: colors.foreground,
+              }}
+            >
+              {item.host}
+            </Text>
+          </View>
         </View>
       </Pressable>
       <View className="flex-row gap-stack px-inset pb-inset">
