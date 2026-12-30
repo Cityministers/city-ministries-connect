@@ -21,7 +21,10 @@
             "type": "boolean"
           }
         },
-        "required": ["id", "accept"]
+        "required": [
+          "id",
+          "accept"
+        ]
       },
       "output": {
         "$schema": "http://json-schema.org/draft-07/schema#",
@@ -31,7 +34,9 @@
             "type": "boolean"
           }
         },
-        "required": ["ok"],
+        "required": [
+          "ok"
+        ],
         "additionalProperties": false
       }
     },
@@ -47,7 +52,12 @@
         "properties": {
           "kind": {
             "type": "string",
-            "enum": ["ministry", "need", "prayer", "free"]
+            "enum": [
+              "ministry",
+              "need",
+              "prayer",
+              "free"
+            ]
           },
           "id": {
             "type": "string",
@@ -55,7 +65,10 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
           }
         },
-        "required": ["kind", "id"]
+        "required": [
+          "kind",
+          "id"
+        ]
       },
       "output": {
         "$schema": "http://json-schema.org/draft-07/schema#",
@@ -67,7 +80,9 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
           }
         },
-        "required": ["id"],
+        "required": [
+          "id"
+        ],
         "additionalProperties": false
       }
     },
@@ -88,7 +103,9 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
           }
         },
-        "required": ["id"]
+        "required": [
+          "id"
+        ]
       },
       "output": {
         "$schema": "http://json-schema.org/draft-07/schema#",
@@ -98,7 +115,9 @@
             "type": "boolean"
           }
         },
-        "required": ["ok"],
+        "required": [
+          "ok"
+        ],
         "additionalProperties": false
       }
     },
@@ -123,7 +142,10 @@
             "maxLength": 1000
           }
         },
-        "required": ["id", "body"]
+        "required": [
+          "id",
+          "body"
+        ]
       },
       "output": {
         "$schema": "http://json-schema.org/draft-07/schema#",
@@ -135,7 +157,9 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
           }
         },
-        "required": ["conversationId"],
+        "required": [
+          "conversationId"
+        ],
         "additionalProperties": false
       }
     },
@@ -190,7 +214,9 @@
             "maxLength": 200
           }
         },
-        "required": ["name"]
+        "required": [
+          "name"
+        ]
       },
       "output": {
         "$schema": "http://json-schema.org/draft-07/schema#",
@@ -206,7 +232,11 @@
             "type": "boolean"
           }
         },
-        "required": ["id", "pending", "located"],
+        "required": [
+          "id",
+          "pending",
+          "located"
+        ],
         "additionalProperties": false
       }
     },
@@ -253,7 +283,10 @@
             "maxLength": 600
           }
         },
-        "required": ["title", "description"]
+        "required": [
+          "title",
+          "description"
+        ]
       },
       "output": {
         "$schema": "http://json-schema.org/draft-07/schema#",
@@ -266,7 +299,10 @@
             "type": "boolean"
           }
         },
-        "required": ["id", "pending"],
+        "required": [
+          "id",
+          "pending"
+        ],
         "additionalProperties": false
       }
     },
@@ -305,7 +341,10 @@
             "maxLength": 80
           }
         },
-        "required": ["title", "description"]
+        "required": [
+          "title",
+          "description"
+        ]
       },
       "output": {
         "$schema": "http://json-schema.org/draft-07/schema#",
@@ -318,7 +357,10 @@
             "type": "boolean"
           }
         },
-        "required": ["id", "pending"],
+        "required": [
+          "id",
+          "pending"
+        ],
         "additionalProperties": false
       }
     },
@@ -362,7 +404,10 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
           }
         },
-        "required": ["title", "body"]
+        "required": [
+          "title",
+          "body"
+        ]
       },
       "output": {
         "$schema": "http://json-schema.org/draft-07/schema#",
@@ -375,7 +420,10 @@
             "type": "boolean"
           }
         },
-        "required": ["id", "pending"],
+        "required": [
+          "id",
+          "pending"
+        ],
         "additionalProperties": false
       }
     },
@@ -397,10 +445,16 @@
           },
           "decision": {
             "type": "string",
-            "enum": ["approve", "decline"]
+            "enum": [
+              "approve",
+              "decline"
+            ]
           }
         },
-        "required": ["id", "decision"]
+        "required": [
+          "id",
+          "decision"
+        ]
       },
       "output": {
         "$schema": "http://json-schema.org/draft-07/schema#",
@@ -410,7 +464,9 @@
             "type": "boolean"
           }
         },
-        "required": ["ok"],
+        "required": [
+          "ok"
+        ],
         "additionalProperties": false
       }
     },
@@ -436,10 +492,17 @@
           },
           "decision": {
             "type": "string",
-            "enum": ["approve", "decline"]
+            "enum": [
+              "approve",
+              "decline"
+            ]
           }
         },
-        "required": ["churchId", "requestId", "decision"]
+        "required": [
+          "churchId",
+          "requestId",
+          "decision"
+        ]
       },
       "output": {
         "$schema": "http://json-schema.org/draft-07/schema#",
@@ -449,7 +512,9 @@
             "type": "boolean"
           }
         },
-        "required": ["ok"],
+        "required": [
+          "ok"
+        ],
         "additionalProperties": false
       }
     },
@@ -468,7 +533,9 @@
             "type": "boolean"
           }
         },
-        "required": ["ok"],
+        "required": [
+          "ok"
+        ],
         "additionalProperties": false
       }
     },
@@ -484,7 +551,11 @@
         "properties": {
           "kind": {
             "type": "string",
-            "enum": ["ministry", "need", "prayer"]
+            "enum": [
+              "ministry",
+              "need",
+              "prayer"
+            ]
           },
           "id": {
             "type": "string",
@@ -492,7 +563,10 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
           }
         },
-        "required": ["kind", "id"]
+        "required": [
+          "kind",
+          "id"
+        ]
       },
       "output": {
         "$schema": "http://json-schema.org/draft-07/schema#",
@@ -502,7 +576,9 @@
             "type": "boolean"
           }
         },
-        "required": ["ok"],
+        "required": [
+          "ok"
+        ],
         "additionalProperties": false
       }
     },
@@ -522,7 +598,9 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
           }
         },
-        "required": ["id"]
+        "required": [
+          "id"
+        ]
       },
       "output": {
         "$schema": "http://json-schema.org/draft-07/schema#",
@@ -640,16 +718,27 @@
                 },
                 "kind": {
                   "type": "string",
-                  "enum": ["image", "video"]
+                  "enum": [
+                    "image",
+                    "video"
+                  ]
                 }
               },
-              "required": ["url", "kind"],
+              "required": [
+                "url",
+                "kind"
+              ],
               "additionalProperties": false
             }
           },
           "membership": {
             "type": "string",
-            "enum": ["none", "pending", "member", "owner"]
+            "enum": [
+              "none",
+              "pending",
+              "member",
+              "owner"
+            ]
           },
           "board": {
             "type": "object",
@@ -667,7 +756,10 @@
                   "properties": {
                     "kind": {
                       "type": "string",
-                      "enum": ["ministry", "need"]
+                      "enum": [
+                        "ministry",
+                        "need"
+                      ]
                     },
                     "id": {
                       "type": "string",
@@ -701,12 +793,23 @@
                       ]
                     }
                   },
-                  "required": ["kind", "id", "title", "body", "author", "wayId"],
+                  "required": [
+                    "kind",
+                    "id",
+                    "title",
+                    "body",
+                    "author",
+                    "wayId"
+                  ],
                   "additionalProperties": false
                 }
               }
             },
-            "required": ["open", "visible", "posts"],
+            "required": [
+              "open",
+              "visible",
+              "posts"
+            ],
             "additionalProperties": false
           },
           "free": {
@@ -761,7 +864,14 @@
                       ]
                     }
                   },
-                  "required": ["id", "title", "description", "giver", "mine", "photoUrl"],
+                  "required": [
+                    "id",
+                    "title",
+                    "description",
+                    "giver",
+                    "mine",
+                    "photoUrl"
+                  ],
                   "additionalProperties": false
                 }
               },
@@ -808,19 +918,40 @@
                       ]
                     }
                   },
-                  "required": ["id", "title", "description", "giver", "mine", "photoUrl"],
+                  "required": [
+                    "id",
+                    "title",
+                    "description",
+                    "giver",
+                    "mine",
+                    "photoUrl"
+                  ],
                   "additionalProperties": false
                 }
               }
             },
-            "required": ["open", "visible", "canAdd", "items", "canApprove", "waiting"],
+            "required": [
+              "open",
+              "visible",
+              "canAdd",
+              "items",
+              "canApprove",
+              "waiting"
+            ],
             "additionalProperties": false
           },
           "requests": {
             "type": "number"
           }
         },
-        "required": ["church", "media", "membership", "board", "free", "requests"],
+        "required": [
+          "church",
+          "media",
+          "membership",
+          "board",
+          "free",
+          "requests"
+        ],
         "additionalProperties": false
       }
     },
@@ -840,7 +971,9 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
           }
         },
-        "required": ["id"]
+        "required": [
+          "id"
+        ]
       },
       "output": {
         "$schema": "http://json-schema.org/draft-07/schema#",
@@ -874,12 +1007,21 @@
                   "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
                 }
               },
-              "required": ["id", "body", "mine", "createdAt"],
+              "required": [
+                "id",
+                "body",
+                "mine",
+                "createdAt"
+              ],
               "additionalProperties": false
             }
           }
         },
-        "required": ["otherName", "subject", "messages"],
+        "required": [
+          "otherName",
+          "subject",
+          "messages"
+        ],
         "additionalProperties": false
       }
     },
@@ -935,7 +1077,10 @@
                         "type": "string"
                       }
                     },
-                    "required": ["reference", "text"],
+                    "required": [
+                      "reference",
+                      "text"
+                    ],
                     "additionalProperties": false
                   }
                 },
@@ -947,7 +1092,15 @@
                   }
                 }
               },
-              "required": ["id", "label", "tagline", "tone", "reflection", "scriptures", "caution"],
+              "required": [
+                "id",
+                "label",
+                "tagline",
+                "tone",
+                "reflection",
+                "scriptures",
+                "caution"
+              ],
               "additionalProperties": false
             }
           },
@@ -983,7 +1136,12 @@
                 "type": "string"
               }
             },
-            "required": ["heading", "intro", "mission", "vision"],
+            "required": [
+              "heading",
+              "intro",
+              "mission",
+              "vision"
+            ],
             "additionalProperties": false
           }
         },
@@ -1032,7 +1190,15 @@
             "type": "boolean"
           }
         },
-        "required": ["id", "email", "emailConfirmed", "name", "city", "zip", "onboarded"],
+        "required": [
+          "id",
+          "email",
+          "emailConfirmed",
+          "name",
+          "city",
+          "zip",
+          "onboarded"
+        ],
         "additionalProperties": false
       }
     },
@@ -1052,7 +1218,9 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
           }
         },
-        "required": ["id"]
+        "required": [
+          "id"
+        ]
       },
       "output": {
         "$schema": "http://json-schema.org/draft-07/schema#",
@@ -1069,13 +1237,24 @@
           },
           "friend": {
             "type": "string",
-            "enum": ["none", "requested", "incoming", "friends"]
+            "enum": [
+              "none",
+              "requested",
+              "incoming",
+              "friends"
+            ]
           },
           "self": {
             "type": "boolean"
           }
         },
-        "required": ["amens", "amened", "following", "friend", "self"],
+        "required": [
+          "amens",
+          "amened",
+          "following",
+          "friend",
+          "self"
+        ],
         "additionalProperties": false
       }
     },
@@ -1096,7 +1275,9 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
           }
         },
-        "required": ["churchId"]
+        "required": [
+          "churchId"
+        ]
       },
       "output": {
         "$schema": "http://json-schema.org/draft-07/schema#",
@@ -1106,7 +1287,9 @@
             "type": "boolean"
           }
         },
-        "required": ["ok"],
+        "required": [
+          "ok"
+        ],
         "additionalProperties": false
       }
     },
@@ -1140,12 +1323,18 @@
                   "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
                 }
               },
-              "required": ["id", "name", "blockedAt"],
+              "required": [
+                "id",
+                "name",
+                "blockedAt"
+              ],
               "additionalProperties": false
             }
           }
         },
-        "required": ["members"],
+        "required": [
+          "members"
+        ],
         "additionalProperties": false
       }
     },
@@ -1165,7 +1354,13 @@
           },
           "by": {
             "type": "string",
-            "enum": ["any", "zip", "city", "name", "church"]
+            "enum": [
+              "any",
+              "zip",
+              "city",
+              "name",
+              "church"
+            ]
           }
         }
       },
@@ -1279,7 +1474,9 @@
             }
           }
         },
-        "required": ["churches"],
+        "required": [
+          "churches"
+        ],
         "additionalProperties": false
       }
     },
@@ -1322,12 +1519,21 @@
                   "type": "boolean"
                 }
               },
-              "required": ["id", "otherName", "subject", "lastMessage", "lastMessageAt", "unread"],
+              "required": [
+                "id",
+                "otherName",
+                "subject",
+                "lastMessage",
+                "lastMessageAt",
+                "unread"
+              ],
               "additionalProperties": false
             }
           }
         },
-        "required": ["conversations"],
+        "required": [
+          "conversations"
+        ],
         "additionalProperties": false
       }
     },
@@ -1399,7 +1605,10 @@
                           "type": "string"
                         }
                       },
-                      "required": ["id", "name"],
+                      "required": [
+                        "id",
+                        "name"
+                      ],
                       "additionalProperties": false
                     },
                     {
@@ -1422,7 +1631,9 @@
             }
           }
         },
-        "required": ["items"],
+        "required": [
+          "items"
+        ],
         "additionalProperties": false
       }
     },
@@ -1451,7 +1662,10 @@
                   "type": "string"
                 }
               },
-              "required": ["id", "name"],
+              "required": [
+                "id",
+                "name"
+              ],
               "additionalProperties": false
             }
           },
@@ -1469,7 +1683,10 @@
                   "type": "string"
                 }
               },
-              "required": ["id", "name"],
+              "required": [
+                "id",
+                "name"
+              ],
               "additionalProperties": false
             }
           },
@@ -1487,12 +1704,19 @@
                   "type": "string"
                 }
               },
-              "required": ["id", "name"],
+              "required": [
+                "id",
+                "name"
+              ],
               "additionalProperties": false
             }
           }
         },
-        "required": ["requests", "friends", "sent"],
+        "required": [
+          "requests",
+          "friends",
+          "sent"
+        ],
         "additionalProperties": false
       }
     },
@@ -1513,7 +1737,9 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
           }
         },
-        "required": ["churchId"]
+        "required": [
+          "churchId"
+        ]
       },
       "output": {
         "$schema": "http://json-schema.org/draft-07/schema#",
@@ -1538,12 +1764,18 @@
                   "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
                 }
               },
-              "required": ["id", "name", "askedAt"],
+              "required": [
+                "id",
+                "name",
+                "askedAt"
+              ],
               "additionalProperties": false
             }
           }
         },
-        "required": ["requests"],
+        "required": [
+          "requests"
+        ],
         "additionalProperties": false
       }
     },
@@ -1615,17 +1847,29 @@
                         ]
                       }
                     },
-                    "required": ["id", "title", "wayId"],
+                    "required": [
+                      "id",
+                      "title",
+                      "wayId"
+                    ],
                     "additionalProperties": false
                   }
                 }
               },
-              "required": ["id", "name", "photoUrl", "place", "offers"],
+              "required": [
+                "id",
+                "name",
+                "photoUrl",
+                "place",
+                "offers"
+              ],
               "additionalProperties": false
             }
           }
         },
-        "required": ["people"],
+        "required": [
+          "people"
+        ],
         "additionalProperties": false
       }
     },
@@ -1735,7 +1979,9 @@
             }
           }
         },
-        "required": ["posts"],
+        "required": [
+          "posts"
+        ],
         "additionalProperties": false
       }
     },
@@ -1760,7 +2006,11 @@
                 },
                 "kind": {
                   "type": "string",
-                  "enum": ["ministry", "need", "prayer"]
+                  "enum": [
+                    "ministry",
+                    "need",
+                    "prayer"
+                  ]
                 },
                 "title": {
                   "type": "string"
@@ -1824,7 +2074,9 @@
             }
           }
         },
-        "required": ["posts"],
+        "required": [
+          "posts"
+        ],
         "additionalProperties": false
       }
     },
@@ -1844,7 +2096,13 @@
           },
           "by": {
             "type": "string",
-            "enum": ["any", "zip", "city", "name", "church"]
+            "enum": [
+              "any",
+              "zip",
+              "city",
+              "name",
+              "church"
+            ]
           }
         }
       },
@@ -1947,7 +2205,9 @@
             }
           }
         },
-        "required": ["posts"],
+        "required": [
+          "posts"
+        ],
         "additionalProperties": false
       }
     },
@@ -1990,7 +2250,14 @@
                   "type": "string"
                 }
               },
-              "required": ["id", "title", "body", "createdAt", "read", "opens"],
+              "required": [
+                "id",
+                "title",
+                "body",
+                "createdAt",
+                "read",
+                "opens"
+              ],
               "additionalProperties": false
             }
           },
@@ -1998,7 +2265,10 @@
             "type": "number"
           }
         },
-        "required": ["notifications", "unread"],
+        "required": [
+          "notifications",
+          "unread"
+        ],
         "additionalProperties": false
       }
     },
@@ -2018,7 +2288,13 @@
           },
           "by": {
             "type": "string",
-            "enum": ["any", "zip", "city", "name", "church"]
+            "enum": [
+              "any",
+              "zip",
+              "city",
+              "name",
+              "church"
+            ]
           }
         }
       },
@@ -2121,7 +2397,9 @@
             }
           }
         },
-        "required": ["posts"],
+        "required": [
+          "posts"
+        ],
         "additionalProperties": false
       }
     },
@@ -2141,7 +2419,9 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
           }
         },
-        "required": ["id"]
+        "required": [
+          "id"
+        ]
       },
       "output": {
         "$schema": "http://json-schema.org/draft-07/schema#",
@@ -2151,7 +2431,9 @@
             "type": "boolean"
           }
         },
-        "required": ["ok"],
+        "required": [
+          "ok"
+        ],
         "additionalProperties": false
       }
     },
@@ -2170,7 +2452,9 @@
             "type": "boolean"
           }
         },
-        "required": ["ok"],
+        "required": [
+          "ok"
+        ],
         "additionalProperties": false
       }
     },
@@ -2205,7 +2489,9 @@
             "maxLength": 933336
           }
         },
-        "required": ["title"]
+        "required": [
+          "title"
+        ]
       },
       "output": {
         "$schema": "http://json-schema.org/draft-07/schema#",
@@ -2220,7 +2506,10 @@
             "type": "boolean"
           }
         },
-        "required": ["id", "pending"],
+        "required": [
+          "id",
+          "pending"
+        ],
         "additionalProperties": false
       }
     },
@@ -2240,7 +2529,9 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
           }
         },
-        "required": ["id"]
+        "required": [
+          "id"
+        ]
       },
       "output": {
         "$schema": "http://json-schema.org/draft-07/schema#",
@@ -2250,7 +2541,9 @@
             "type": "boolean"
           }
         },
-        "required": ["ok"],
+        "required": [
+          "ok"
+        ],
         "additionalProperties": false
       }
     },
@@ -2266,7 +2559,12 @@
         "properties": {
           "kind": {
             "type": "string",
-            "enum": ["ministry", "need", "prayer", "free"]
+            "enum": [
+              "ministry",
+              "need",
+              "prayer",
+              "free"
+            ]
           },
           "id": {
             "type": "string",
@@ -2275,7 +2573,13 @@
           },
           "reason": {
             "type": "string",
-            "enum": ["unsafe", "harassment", "scam", "spam", "other"]
+            "enum": [
+              "unsafe",
+              "harassment",
+              "scam",
+              "spam",
+              "other"
+            ]
           },
           "details": {
             "type": "string",
@@ -2283,7 +2587,12 @@
             "maxLength": 2000
           }
         },
-        "required": ["kind", "id", "reason", "details"]
+        "required": [
+          "kind",
+          "id",
+          "reason",
+          "details"
+        ]
       },
       "output": {
         "$schema": "http://json-schema.org/draft-07/schema#",
@@ -2293,7 +2602,9 @@
             "type": "string"
           }
         },
-        "required": ["trackingCode"],
+        "required": [
+          "trackingCode"
+        ],
         "additionalProperties": false
       }
     },
@@ -2313,7 +2624,9 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
           }
         },
-        "required": ["churchId"]
+        "required": [
+          "churchId"
+        ]
       },
       "output": {
         "$schema": "http://json-schema.org/draft-07/schema#",
@@ -2321,10 +2634,16 @@
         "properties": {
           "membership": {
             "type": "string",
-            "enum": ["pending", "member", "owner"]
+            "enum": [
+              "pending",
+              "member",
+              "owner"
+            ]
           }
         },
-        "required": ["membership"],
+        "required": [
+          "membership"
+        ],
         "additionalProperties": false
       }
     },
@@ -2349,7 +2668,10 @@
             "maxLength": 1000
           }
         },
-        "required": ["conversationId", "body"]
+        "required": [
+          "conversationId",
+          "body"
+        ]
       },
       "output": {
         "$schema": "http://json-schema.org/draft-07/schema#",
@@ -2359,7 +2681,9 @@
             "type": "boolean"
           }
         },
-        "required": ["ok"],
+        "required": [
+          "ok"
+        ],
         "additionalProperties": false
       }
     },
@@ -2375,7 +2699,10 @@
         "properties": {
           "topic": {
             "type": "string",
-            "enum": ["contact", "problem"]
+            "enum": [
+              "contact",
+              "problem"
+            ]
           },
           "message": {
             "type": "string",
@@ -2383,7 +2710,10 @@
             "maxLength": 2000
           }
         },
-        "required": ["topic", "message"]
+        "required": [
+          "topic",
+          "message"
+        ]
       },
       "output": {
         "$schema": "http://json-schema.org/draft-07/schema#",
@@ -2393,7 +2723,9 @@
             "type": "string"
           }
         },
-        "required": ["trackingCode"],
+        "required": [
+          "trackingCode"
+        ],
         "additionalProperties": false
       }
     },
@@ -2416,7 +2748,10 @@
             "type": "boolean"
           }
         },
-        "required": ["id", "on"]
+        "required": [
+          "id",
+          "on"
+        ]
       },
       "output": {
         "$schema": "http://json-schema.org/draft-07/schema#",
@@ -2433,13 +2768,24 @@
           },
           "friend": {
             "type": "string",
-            "enum": ["none", "requested", "incoming", "friends"]
+            "enum": [
+              "none",
+              "requested",
+              "incoming",
+              "friends"
+            ]
           },
           "self": {
             "type": "boolean"
           }
         },
-        "required": ["amens", "amened", "following", "friend", "self"],
+        "required": [
+          "amens",
+          "amened",
+          "following",
+          "friend",
+          "self"
+        ],
         "additionalProperties": false
       }
     },
@@ -2462,7 +2808,10 @@
             "type": "boolean"
           }
         },
-        "required": ["id", "on"]
+        "required": [
+          "id",
+          "on"
+        ]
       },
       "output": {
         "$schema": "http://json-schema.org/draft-07/schema#",
@@ -2479,13 +2828,24 @@
           },
           "friend": {
             "type": "string",
-            "enum": ["none", "requested", "incoming", "friends"]
+            "enum": [
+              "none",
+              "requested",
+              "incoming",
+              "friends"
+            ]
           },
           "self": {
             "type": "boolean"
           }
         },
-        "required": ["amens", "amened", "following", "friend", "self"],
+        "required": [
+          "amens",
+          "amened",
+          "following",
+          "friend",
+          "self"
+        ],
         "additionalProperties": false
       }
     },
@@ -2508,7 +2868,10 @@
             "type": "boolean"
           }
         },
-        "required": ["id", "want"]
+        "required": [
+          "id",
+          "want"
+        ]
       },
       "output": {
         "$schema": "http://json-schema.org/draft-07/schema#",
@@ -2525,13 +2888,24 @@
           },
           "friend": {
             "type": "string",
-            "enum": ["none", "requested", "incoming", "friends"]
+            "enum": [
+              "none",
+              "requested",
+              "incoming",
+              "friends"
+            ]
           },
           "self": {
             "type": "boolean"
           }
         },
-        "required": ["amens", "amened", "following", "friend", "self"],
+        "required": [
+          "amens",
+          "amened",
+          "following",
+          "friend",
+          "self"
+        ],
         "additionalProperties": false
       }
     },
@@ -2551,7 +2925,9 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
           }
         },
-        "required": ["id"]
+        "required": [
+          "id"
+        ]
       },
       "output": {
         "$schema": "http://json-schema.org/draft-07/schema#",
@@ -2561,7 +2937,9 @@
             "type": "boolean"
           }
         },
-        "required": ["ok"],
+        "required": [
+          "ok"
+        ],
         "additionalProperties": false
       }
     },
@@ -2588,7 +2966,9 @@
             "type": "boolean"
           }
         },
-        "required": ["churchId"]
+        "required": [
+          "churchId"
+        ]
       },
       "output": {
         "$schema": "http://json-schema.org/draft-07/schema#",
@@ -2601,7 +2981,10 @@
             "type": "boolean"
           }
         },
-        "required": ["boardPublic", "freePublic"],
+        "required": [
+          "boardPublic",
+          "freePublic"
+        ],
         "additionalProperties": false
       }
     },
@@ -2631,7 +3014,9 @@
             "maxLength": 20
           }
         },
-        "required": ["name"]
+        "required": [
+          "name"
+        ]
       },
       "output": {
         "$schema": "http://json-schema.org/draft-07/schema#",
@@ -2641,7 +3026,9 @@
             "type": "boolean"
           }
         },
-        "required": ["ok"],
+        "required": [
+          "ok"
+        ],
         "additionalProperties": false
       }
     },
@@ -2657,7 +3044,10 @@
         "properties": {
           "kind": {
             "type": "string",
-            "enum": ["ministry", "need"]
+            "enum": [
+              "ministry",
+              "need"
+            ]
           },
           "id": {
             "type": "string",
@@ -2685,7 +3075,12 @@
             "maxLength": 20
           }
         },
-        "required": ["kind", "id", "title", "description"]
+        "required": [
+          "kind",
+          "id",
+          "title",
+          "description"
+        ]
       },
       "output": {
         "$schema": "http://json-schema.org/draft-07/schema#",
@@ -2695,7 +3090,9 @@
             "type": "boolean"
           }
         },
-        "required": ["ok"],
+        "required": [
+          "ok"
+        ],
         "additionalProperties": false
       }
     }
@@ -2751,16 +3148,16 @@
     "src/routes/api/public/app-churches.ts": "sha256:a6d5238b4199fd13bec7d6840b5385d0e5f3294042c2fbe216572ed6f614334b",
     "src/routes/api/public/app-conversation.ts": "sha256:656d990110ebef7f4dc46aab022478d6b6347d1e42bd155ab12861ace426f53c",
     "src/routes/api/public/app-free-items.ts": "sha256:6774ea9a73690d6a6c342ea07813c6fce6b64ca548d15b7c37df31e9f385a1ea",
-    "src/routes/api/public/app-friends.ts": "sha256:229ca152741cb2d71e83971335678f88a7c6d42db95b88881eeafca18356dfb6",
+    "src/routes/api/public/app-friends.ts": "sha256:effd1180fee0191bf170b081ffb935c163d55868329d0dfc2b6546d5d232099a",
     "src/routes/api/public/app-home.ts": "sha256:020745d52e7c0857137dd2fd6d1d2b7ef2df45751281dd1734a4a0f3184c6e41",
     "src/routes/api/public/app-me.ts": "sha256:b8efc6aaeb361bbdcaebfc76df745457a501589804288fac52b70e4ae022db58",
-    "src/routes/api/public/app-messages.ts": "sha256:bd00644fc76f3a6dc07b008e61ae045808dbb7c54a8aab839c4bbff498704317",
+    "src/routes/api/public/app-messages.ts": "sha256:e5f641671de79bc523ed894c362b953d88d3cd75d688b76d2d667b8fa05aa6b1",
     "src/routes/api/public/app-ministers.ts": "sha256:f10f29561c7c5437cbbab8bf951ff0131dd2b8a2a31957a7901482e50a6b1890",
     "src/routes/api/public/app-ministries.ts": "sha256:c5d78677a7989fe0feec90006bb116e5c8ec561998e2a812cf2f484a142f08cd",
     "src/routes/api/public/app-my-posts.ts": "sha256:47280875803845f9ba8206809e0bbb8a53da6ba8f6cc76d70c4b3965ce2d9f72",
     "src/routes/api/public/app-needs.ts": "sha256:ea4765d2a81c09c9946ebc17fa6bbaddb9f33541421ff195b110fef5719c40a1",
     "src/routes/api/public/app-notifications.ts": "sha256:41a0cc8d9a3ebf7325eb5672fdcba8a4b744ff23dc9b5c8e2f2dcf49c46a6157",
-    "src/routes/api/public/app-people.ts": "sha256:409f9c8b896834671a311a10e006b4b82833f1935b8dc8426f8b8799985cbf8d",
+    "src/routes/api/public/app-people.ts": "sha256:c6965037515df17c3e9048bc07fd5aa68e2849d77714e9a225390a2c9de54d12",
     "src/routes/api/public/app-prayers.ts": "sha256:5bc1b7a471afc8600a4fabfabbc6511e5ee0ded4ed36b2b64b92fdc022288067",
     "src/routes/api/public/app-reports.ts": "sha256:fc65e752b0190669a148c95c22454dcc0ed1d7d0299bc37504a1189c99d48b9f",
     "src/routes/api/public/app-team-messages.ts": "sha256:e93ced3c29244e3aa66a213c02ca13ac9556efb5c12a28a7cc526f0eb2a32b5c",

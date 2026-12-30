@@ -19,8 +19,7 @@ interface EnumShape {
 function _knownEnums(value: unknown, shape: EnumShape): unknown {
   if (shape.enum) return shape.enum.includes(value) ? value : UNKNOWN_ENUM_VALUE;
   if (shape.anyOf) {
-    const branch =
-      shape.anyOf[value === null ? "null" : Array.isArray(value) ? "array" : typeof value];
+    const branch = shape.anyOf[value === null ? "null" : Array.isArray(value) ? "array" : typeof value];
     return branch ? _knownEnums(value, branch) : value;
   }
   if (Array.isArray(value)) {
@@ -30,8 +29,7 @@ function _knownEnums(value: unknown, shape: EnumShape): unknown {
   if (value !== null && typeof value === "object" && shape.props) {
     const record = value as Record<string, unknown>;
     for (const [key, prop] of Object.entries(shape.props)) {
-      if (Object.prototype.hasOwnProperty.call(record, key))
-        record[key] = _knownEnums(record[key], prop);
+      if (Object.prototype.hasOwnProperty.call(record, key)) record[key] = _knownEnums(record[key], prop);
     }
   }
   return value;
@@ -44,9 +42,7 @@ export interface AnswerFriendRequestInput {
 export interface AnswerFriendRequestOutput {
   ok: boolean;
 }
-export function answerFriendRequest(
-  input: AnswerFriendRequestInput,
-): Promise<AnswerFriendRequestOutput> {
+export function answerFriendRequest(input: AnswerFriendRequestInput): Promise<AnswerFriendRequestOutput> {
   return api.post<AnswerFriendRequestOutput>(`/api/public/app-friends`, input);
 }
 
@@ -69,9 +65,7 @@ export interface CloseFreeItemOutput {
 }
 /** Takes an item off a board: its giver marks it as taken or withdraws it while it waits, or the church removes it. */
 export function closeFreeItem(input: CloseFreeItemInput): Promise<CloseFreeItemOutput> {
-  return api.delete<CloseFreeItemOutput>(
-    `/api/public/app-free-items` + "?input=" + encodeURIComponent(JSON.stringify(input)),
-  );
+  return api.delete<CloseFreeItemOutput>(`/api/public/app-free-items` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
 export interface ContactMinisterInput {
@@ -191,9 +185,7 @@ export interface DeleteMyPostOutput {
   ok: boolean;
 }
 export function deleteMyPost(input: DeleteMyPostInput): Promise<DeleteMyPostOutput> {
-  return api.delete<DeleteMyPostOutput>(
-    `/api/public/app-my-posts` + "?input=" + encodeURIComponent(JSON.stringify(input)),
-  );
+  return api.delete<DeleteMyPostOutput>(`/api/public/app-my-posts` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
 export interface GetChurchInput {
@@ -255,22 +247,7 @@ export interface GetChurchOutput {
   requests: number;
 }
 export function getChurch(input: GetChurchInput): Promise<GetChurchOutput> {
-  return api
-    .get<GetChurchOutput>(
-      `/api/public/app-church` + "?input=" + encodeURIComponent(JSON.stringify(input)),
-    )
-    .then(
-      (data) =>
-        _knownEnums(data, {
-          props: {
-            media: { items: { props: { kind: { enum: ["image", "video"] } } } },
-            membership: { enum: ["none", "pending", "member", "owner"] },
-            board: {
-              props: { posts: { items: { props: { kind: { enum: ["ministry", "need"] } } } } },
-            },
-          },
-        }) as GetChurchOutput,
-    );
+  return api.get<GetChurchOutput>(`/api/public/app-church` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"media":{"items":{"props":{"kind":{"enum":["image","video"]}}}},"membership":{"enum":["none","pending","member","owner"]},"board":{"props":{"posts":{"items":{"props":{"kind":{"enum":["ministry","need"]}}}}}}}}) as GetChurchOutput);
 }
 
 export interface GetConversationInput {
@@ -287,9 +264,7 @@ export interface GetConversationOutput {
   }[];
 }
 export function getConversation(input: GetConversationInput): Promise<GetConversationOutput> {
-  return api.get<GetConversationOutput>(
-    `/api/public/app-conversation` + "?input=" + encodeURIComponent(JSON.stringify(input)),
-  );
+  return api.get<GetConversationOutput>(`/api/public/app-conversation` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
 export interface GetHomeOutput {
@@ -346,16 +321,7 @@ export interface GetMinisterTiesOutput {
   self: boolean;
 }
 export function getMinisterTies(input: GetMinisterTiesInput): Promise<GetMinisterTiesOutput> {
-  return api
-    .get<GetMinisterTiesOutput>(
-      `/api/public/app-people` + "?input=" + encodeURIComponent(JSON.stringify(input)),
-    )
-    .then(
-      (data) =>
-        _knownEnums(data, {
-          props: { friend: { enum: ["none", "requested", "incoming", "friends"] } },
-        }) as GetMinisterTiesOutput,
-    );
+  return api.get<GetMinisterTiesOutput>(`/api/public/app-people` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"friend":{"enum":["none","requested","incoming","friends"]}}}) as GetMinisterTiesOutput);
 }
 
 export interface LeaveChurchInput {
@@ -366,9 +332,7 @@ export interface LeaveChurchOutput {
 }
 /** Withdraws a request to join, or leaves a church the member belongs to. */
 export function leaveChurch(input: LeaveChurchInput): Promise<LeaveChurchOutput> {
-  return api.delete<LeaveChurchOutput>(
-    `/api/public/app-church` + "?input=" + encodeURIComponent(JSON.stringify(input)),
-  );
+  return api.delete<LeaveChurchOutput>(`/api/public/app-church` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
 export interface ListBlockedMembersOutput {
@@ -402,9 +366,7 @@ export interface ListChurchesOutput {
   }[];
 }
 export function listChurches(input: ListChurchesInput = {}): Promise<ListChurchesOutput> {
-  return api.get<ListChurchesOutput>(
-    `/api/public/app-churches` + "?input=" + encodeURIComponent(JSON.stringify(input)),
-  );
+  return api.get<ListChurchesOutput>(`/api/public/app-churches` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
 export interface ListConversationsOutput {
@@ -471,9 +433,7 @@ export interface ListJoinRequestsOutput {
 }
 /** The people waiting for a church's answer; only the church itself may read them. */
 export function listJoinRequests(input: ListJoinRequestsInput): Promise<ListJoinRequestsOutput> {
-  return api.get<ListJoinRequestsOutput>(
-    `/api/public/app-church-requests` + "?input=" + encodeURIComponent(JSON.stringify(input)),
-  );
+  return api.get<ListJoinRequestsOutput>(`/api/public/app-church-requests` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
 export interface ListMinistersOutput {
@@ -526,16 +486,7 @@ export interface ListMyPostsOutput {
   }[];
 }
 export function listMyPosts(): Promise<ListMyPostsOutput> {
-  return api
-    .get<ListMyPostsOutput>(`/api/public/app-my-posts`)
-    .then(
-      (data) =>
-        _knownEnums(data, {
-          props: {
-            posts: { items: { props: { kind: { enum: ["ministry", "need", "prayer"] } } } },
-          },
-        }) as ListMyPostsOutput,
-    );
+  return api.get<ListMyPostsOutput>(`/api/public/app-my-posts`).then((data) => _knownEnums(data, {"props":{"posts":{"items":{"props":{"kind":{"enum":["ministry","need","prayer"]}}}}}}) as ListMyPostsOutput);
 }
 
 export interface ListNeedsInput {
@@ -557,9 +508,7 @@ export interface ListNeedsOutput {
   }[];
 }
 export function listNeeds(input: ListNeedsInput = {}): Promise<ListNeedsOutput> {
-  return api.get<ListNeedsOutput>(
-    `/api/public/app-needs` + "?input=" + encodeURIComponent(JSON.stringify(input)),
-  );
+  return api.get<ListNeedsOutput>(`/api/public/app-needs` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
 export interface ListNotificationsOutput {
@@ -596,9 +545,7 @@ export interface ListPrayersOutput {
   }[];
 }
 export function listPrayers(input: ListPrayersInput = {}): Promise<ListPrayersOutput> {
-  return api.get<ListPrayersOutput>(
-    `/api/public/app-prayers` + "?input=" + encodeURIComponent(JSON.stringify(input)),
-  );
+  return api.get<ListPrayersOutput>(`/api/public/app-prayers` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
 export interface MarkConversationReadInput {
@@ -607,9 +554,7 @@ export interface MarkConversationReadInput {
 export interface MarkConversationReadOutput {
   ok: boolean;
 }
-export function markConversationRead(
-  input: MarkConversationReadInput,
-): Promise<MarkConversationReadOutput> {
+export function markConversationRead(input: MarkConversationReadInput): Promise<MarkConversationReadOutput> {
   return api.patch<MarkConversationReadOutput>(`/api/public/app-conversation`, input);
 }
 
@@ -642,9 +587,7 @@ export interface RemoveFriendOutput {
   ok: boolean;
 }
 export function removeFriend(input: RemoveFriendInput): Promise<RemoveFriendOutput> {
-  return api.delete<RemoveFriendOutput>(
-    `/api/public/app-friends` + "?input=" + encodeURIComponent(JSON.stringify(input)),
-  );
+  return api.delete<RemoveFriendOutput>(`/api/public/app-friends` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
 export interface ReportPostInput {
@@ -666,17 +609,8 @@ export interface RequestToJoinChurchInput {
 export interface RequestToJoinChurchOutput {
   membership: "pending" | "member" | "owner" | "__unknown__";
 }
-export function requestToJoinChurch(
-  input: RequestToJoinChurchInput,
-): Promise<RequestToJoinChurchOutput> {
-  return api
-    .post<RequestToJoinChurchOutput>(`/api/public/app-church`, input)
-    .then(
-      (data) =>
-        _knownEnums(data, {
-          props: { membership: { enum: ["pending", "member", "owner"] } },
-        }) as RequestToJoinChurchOutput,
-    );
+export function requestToJoinChurch(input: RequestToJoinChurchInput): Promise<RequestToJoinChurchOutput> {
+  return api.post<RequestToJoinChurchOutput>(`/api/public/app-church`, input).then((data) => _knownEnums(data, {"props":{"membership":{"enum":["pending","member","owner"]}}}) as RequestToJoinChurchOutput);
 }
 
 export interface SendMessageInput {
@@ -713,14 +647,7 @@ export interface SetAmenOutput {
   self: boolean;
 }
 export function setAmen(input: SetAmenInput): Promise<SetAmenOutput> {
-  return api
-    .post<SetAmenOutput>(`/api/public/app-people`, input)
-    .then(
-      (data) =>
-        _knownEnums(data, {
-          props: { friend: { enum: ["none", "requested", "incoming", "friends"] } },
-        }) as SetAmenOutput,
-    );
+  return api.post<SetAmenOutput>(`/api/public/app-people`, input).then((data) => _knownEnums(data, {"props":{"friend":{"enum":["none","requested","incoming","friends"]}}}) as SetAmenOutput);
 }
 
 export interface SetFollowInput {
@@ -735,14 +662,7 @@ export interface SetFollowOutput {
   self: boolean;
 }
 export function setFollow(input: SetFollowInput): Promise<SetFollowOutput> {
-  return api
-    .patch<SetFollowOutput>(`/api/public/app-people`, input)
-    .then(
-      (data) =>
-        _knownEnums(data, {
-          props: { friend: { enum: ["none", "requested", "incoming", "friends"] } },
-        }) as SetFollowOutput,
-    );
+  return api.patch<SetFollowOutput>(`/api/public/app-people`, input).then((data) => _knownEnums(data, {"props":{"friend":{"enum":["none","requested","incoming","friends"]}}}) as SetFollowOutput);
 }
 
 export interface SetFriendInput {
@@ -757,14 +677,7 @@ export interface SetFriendOutput {
   self: boolean;
 }
 export function setFriend(input: SetFriendInput): Promise<SetFriendOutput> {
-  return api
-    .patch<SetFriendOutput>(`/api/public/app-friends`, input)
-    .then(
-      (data) =>
-        _knownEnums(data, {
-          props: { friend: { enum: ["none", "requested", "incoming", "friends"] } },
-        }) as SetFriendOutput,
-    );
+  return api.patch<SetFriendOutput>(`/api/public/app-friends`, input).then((data) => _knownEnums(data, {"props":{"friend":{"enum":["none","requested","incoming","friends"]}}}) as SetFriendOutput);
 }
 
 export interface UnblockMemberInput {
@@ -774,9 +687,7 @@ export interface UnblockMemberOutput {
   ok: boolean;
 }
 export function unblockMember(input: UnblockMemberInput): Promise<UnblockMemberOutput> {
-  return api.delete<UnblockMemberOutput>(
-    `/api/public/app-blocks` + "?input=" + encodeURIComponent(JSON.stringify(input)),
-  );
+  return api.delete<UnblockMemberOutput>(`/api/public/app-blocks` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
 export interface UpdateChurchSectionsInput {
@@ -789,9 +700,7 @@ export interface UpdateChurchSectionsOutput {
   freePublic: boolean;
 }
 /** The church chooses whether its Ministry Board and Free section are open to everyone. */
-export function updateChurchSections(
-  input: UpdateChurchSectionsInput,
-): Promise<UpdateChurchSectionsOutput> {
+export function updateChurchSections(input: UpdateChurchSectionsInput): Promise<UpdateChurchSectionsOutput> {
   return api.patch<UpdateChurchSectionsOutput>(`/api/public/app-church`, input);
 }
 
