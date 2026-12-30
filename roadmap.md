@@ -57,3 +57,7 @@
 - [x] App: separate church sign-up (account first, then the church's details) and a Register a church button on Churches
 - [ ] App: church owners edit their church, choose its icon and add photos from the app (website only for now)
 - [ ] Not checked: a member reporting someone else's post end to end (needs two members)
+- [x] App: menu at the top right of home (account, Notifications, About, Contact, Report a problem, Privacy, Terms), bell with a dot for new notices, smaller City Ministers title
+- [ ] App: notices about messages, meetups, volunteering and church boards show in the bell list but open nothing, because the app has no pages for them yet
+- [ ] App: push notifications to the phone (the bell only updates while the app is open)
+- [ ] Website: the Contact page's form does not send its message anywhere; the app's Contact files into the Review Center

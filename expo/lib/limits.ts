@@ -34,3 +34,6 @@ export const reportReasons = [
   { id: "spam", label: "Spam or not a real post" },
   { id: "other", label: "Something else" },
 ] as const;
+
+/** A note to the City Ministers team from the menu (Contact, Report a problem). */
+export const messageLimits = { message: { min: 10, max: 2000 } } as const;

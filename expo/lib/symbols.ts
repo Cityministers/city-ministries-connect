@@ -35,6 +35,7 @@ const material: Partial<Record<string, AndroidSymbol>> = {
   gearshape: "settings",
   slider: "tune",
   "slider.horizontal.3": "tune",
+  "line.3.horizontal": "menu",
   "line.3.horizontal.decrease": "filter_list",
   "arrow.up.arrow.down.circle": "sort",
   magnifyingglass: "search",

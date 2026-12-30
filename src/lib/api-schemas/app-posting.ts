@@ -153,3 +153,16 @@ export const NewReport = z.object({
 export function reportTarget(kind: "ministry" | "need" | "prayer"): "ministry" | "need" | "other" {
   return kind === "prayer" ? "other" : kind;
 }
+
+export const MESSAGE_LIMITS = { message: { min: 10, max: 2000 } } as const;
+
+/** A note to the City Ministers team from the app's menu; the label is what the review team reads. */
+export const MESSAGE_TOPICS = {
+  contact: "Contact message from the app",
+  problem: "Problem reported from the app",
+} as const;
+
+export const NewTeamMessage = z.object({
+  topic: z.enum(["contact", "problem"]),
+  message: z.string().trim().min(MESSAGE_LIMITS.message.min).max(MESSAGE_LIMITS.message.max),
+});

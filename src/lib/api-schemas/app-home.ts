@@ -23,4 +23,8 @@ export const AppHome = z.object({
   /** Where an emailed link lands: the website itself, and its page for choosing a new password. */
   siteUrl: z.string().default(""),
   resetPasswordUrl: z.string().default(""),
+  /** The website's About Us wording, as the owner edits it in the CMS. */
+  about: z
+    .object({ heading: z.string(), intro: z.string(), mission: z.string(), vision: z.string() })
+    .optional(),
 });

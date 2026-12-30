@@ -1,5 +1,6 @@
 import { router } from "expo-router";
-import { FlatList, Platform, Pressable, Text, View } from "react-native";
+import { SymbolView } from "expo-symbols";
+import { FlatList, Platform, Pressable, Text, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useTabBarClearance } from "@/components/floating-tab-bar";
@@ -13,6 +14,8 @@ import { useHome } from "@/lib/home";
 import { fonts, kinds, type Kind, type Post } from "@/lib/kinds";
 import { readable } from "@/lib/layout";
 import { useMe } from "@/lib/me";
+import { useNotices } from "@/lib/notices";
+import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
 import type { Way } from "@/lib/ways";
 
@@ -82,47 +85,67 @@ function MinistryCard({ post }: { post: Post }) {
 export default function HomeScreen() {
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
   const clearance = useTabBarClearance();
   const home = useHome();
-  const { signedIn, me, loading: meLoading } = useMe();
+  const { signedIn, loading: meLoading } = useMe();
+  const notices = useNotices();
   const ministries = useFeed("ministries");
   const newest = (ministries.data?.posts ?? []).slice(0, 8);
   const ways: Way[] = home.data?.ways ?? [];
 
   const header = (
     <View>
-      {signedIn ? (
-        <View className="items-end px-margin pb-stack">
-          <Pressable
-            onPress={() => router.push("/you")}
-            accessibilityRole="button"
-            className="min-h-[44px] items-center justify-center rounded-control bg-secondary px-inset active:opacity-80"
-          >
-            <Text
-              style={{
-                fontFamily: fonts.bodyBold,
-                fontSize: 17,
-                lineHeight: 22,
-                color: colors.foreground,
-              }}
-            >
-              {me?.name ? `${me.name.split(" ")[0]}'s account` : "Your account"}
-            </Text>
-          </Pressable>
-        </View>
-      ) : null}
-      <Text
-        className="px-margin"
-        accessibilityRole="header"
-        style={{
-          fontFamily: fonts.display,
-          fontSize: 34,
-          lineHeight: 41,
-          color: colors.foreground,
-        }}
-      >
-        City Ministers
-      </Text>
+      <View className="flex-row items-center gap-stack pl-margin pr-item">
+        <Text
+          className="flex-1"
+          accessibilityRole="header"
+          numberOfLines={1}
+          style={{
+            fontFamily: fonts.display,
+            // The smallest phones give the title less room beside the bell and the menu.
+            fontSize: width < 360 ? 21 : 26,
+            lineHeight: width < 360 ? 28 : 32,
+            color: colors.foreground,
+          }}
+        >
+          City Ministers
+        </Text>
+        <Pressable
+          onPress={() => router.push("/notifications")}
+          accessibilityRole="button"
+          accessibilityLabel={
+            notices.unread > 0 ? `Notifications, ${notices.unread} new` : "Notifications"
+          }
+          className="min-h-[48px] min-w-[48px] items-center justify-center rounded-full active:bg-secondary"
+        >
+          <SymbolView
+            {...symbolProps("bell")}
+            size={26}
+            tintColor={colors.foreground}
+            style={{ width: 26, height: 26 }}
+          />
+          {notices.unread > 0 ? (
+            <View
+              className="absolute right-[9px] top-[9px] h-[12px] w-[12px] rounded-full bg-primary"
+              style={{ borderWidth: 2, borderColor: colors.background }}
+            />
+          ) : null}
+        </Pressable>
+        <Pressable
+          onPress={() => router.push("/menu")}
+          accessibilityRole="button"
+          accessibilityLabel="Menu"
+          className="min-h-[48px] min-w-[48px] items-center justify-center rounded-full active:bg-secondary"
+        >
+          <SymbolView
+            {...symbolProps("line.3.horizontal")}
+            size={28}
+            tintColor={colors.foreground}
+            style={{ width: 28, height: 28 }}
+          />
+        </Pressable>
+      </View>
 
       <View className="mt-inset flex-row gap-item px-margin">
         <Pressable

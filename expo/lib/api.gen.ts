@@ -138,6 +138,12 @@ export interface GetHomeOutput {
   privacyUrl: string;
   siteUrl: string;
   resetPasswordUrl: string;
+  about?: {
+    heading: string;
+    intro: string;
+    mission: string;
+    vision: string;
+  };
 }
 export function getHome(): Promise<GetHomeOutput> {
   return api.get<GetHomeOutput>(`/api/public/app-home`);
@@ -237,6 +243,21 @@ export function listNeeds(input: ListNeedsInput = {}): Promise<ListNeedsOutput> 
   return api.get<ListNeedsOutput>(`/api/public/app-needs` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface ListNotificationsOutput {
+  notifications: {
+    id: string;
+    title: string;
+    body: string;
+    createdAt: string;
+    read: boolean;
+    opens: string;
+  }[];
+  unread: number;
+}
+export function listNotifications(): Promise<ListNotificationsOutput> {
+  return api.get<ListNotificationsOutput>(`/api/public/app-notifications`);
+}
+
 export interface ListPrayersInput {
   q?: string;
   by?: "any" | "zip" | "city" | "name" | "church";
@@ -259,6 +280,13 @@ export function listPrayers(input: ListPrayersInput = {}): Promise<ListPrayersOu
   return api.get<ListPrayersOutput>(`/api/public/app-prayers` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface MarkNotificationsReadOutput {
+  ok: boolean;
+}
+export function markNotificationsRead(): Promise<MarkNotificationsReadOutput> {
+  return api.post<MarkNotificationsReadOutput>(`/api/public/app-notifications`);
+}
+
 export interface ReportPostInput {
   kind: "ministry" | "need" | "prayer";
   id: string;
@@ -270,6 +298,17 @@ export interface ReportPostOutput {
 }
 export function reportPost(input: ReportPostInput): Promise<ReportPostOutput> {
   return api.post<ReportPostOutput>(`/api/public/app-reports`, input);
+}
+
+export interface SendTeamMessageInput {
+  topic: "contact" | "problem";
+  message: string;
+}
+export interface SendTeamMessageOutput {
+  trackingCode: string;
+}
+export function sendTeamMessage(input: SendTeamMessageInput): Promise<SendTeamMessageOutput> {
+  return api.post<SendTeamMessageOutput>(`/api/public/app-team-messages`, input);
 }
 
 export interface UpdateMeInput {

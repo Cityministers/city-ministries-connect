@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ministries, ministryCautions, ministryReflections, ministryScriptures } from "@/data/ministries";
 import { AppHome } from "@/lib/api-schemas/app-home";
 import { apiGet, apiHandlers } from "@/lib/api-route";
+import { SITE_TEXT_FIELDS as SITE_TEXT } from "@/lib/site-text";
 
 const HEADLINE = "Ministry happens on your street.";
 const TAGLINE =
@@ -18,8 +19,13 @@ export const Route = createFileRoute("/api/public/app-home")({
         handler: async ({ supabase, request }) => {
           const site = (process.env["LOVABLE_SITE_URL"] || new URL(request.url).origin).replace(/\/$/, "");
           // The owner's wording from the CMS wins over the built-in line.
-          const { data } = await supabase.from("site_content").select("key, value").eq("key", "home.tagline");
-          const custom = data?.[0]?.value?.trim();
+          const keys = ["home.tagline", "about.heading", "about.intro", "about.mission", "about.vision"];
+          const { data } = await supabase.from("site_content").select("key, value").in("key", keys);
+          const wording = (key: string) =>
+            data?.find((row) => row.key === key)?.value?.trim() ||
+            SITE_TEXT.find((entry) => entry.key === key)?.fallback ||
+            "";
+          const custom = data?.find((row) => row.key === "home.tagline")?.value?.trim();
           return {
             headline: HEADLINE,
             tagline: custom || TAGLINE,
@@ -27,6 +33,12 @@ export const Route = createFileRoute("/api/public/app-home")({
             privacyUrl: `${site}/privacy`,
             siteUrl: site,
             resetPasswordUrl: `${site}/reset-password`,
+            about: {
+              heading: wording("about.heading"),
+              intro: wording("about.intro"),
+              mission: wording("about.mission"),
+              vision: wording("about.vision"),
+            },
             ways: ministries.map((m) => ({
               id: m.id,
               label: m.label,
