@@ -14,10 +14,14 @@ import { useSession } from "@/lib/supabase-auth";
 import { useThemeColors } from "@/lib/theme";
 
 const fresco = require("../assets/splash-fresco.jpg");
+// The second page is an ochre fresco wall, like the first page's. The wall and the painting are
+// two pictures: the bare wall covers any screen shape, and the painting's edges fade to nothing
+// over it, so the hands can be sized to the room they have without a seam, a stretch or a crop.
+const plaster = require("../assets/splash-plaster.jpg");
 const washing = require("../assets/splash-washing.webp");
 // Where the hands, bowl and towel sit in the square painting: centred a little below the middle,
-// about 0.36 of its height and 0.4 of its width, with plain plaster fading out all round.
-const PAINTING = { centre: 0.52, tall: 0.36, wide: 0.4 } as const;
+// about 0.44 of its height and 0.46 of its width.
+const PAINTING = { centre: 0.53, tall: 0.44, wide: 0.46 } as const;
 
 /** The painting's side: as large as lets the whole group fit the room it has, on any screen. */
 function paintingSide(room: number, screenWidth: number): number {
@@ -104,8 +108,14 @@ export function SplashGate({ children }: { children: ReactNode }) {
         </View>
       ) : null}
       {showing && page === "about" ? (
-        <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.parchment }]}>
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.plaster }]}>
           <StatusBar style="dark" />
+          <Image
+            source={plaster}
+            contentFit="cover"
+            accessible={false}
+            style={StyleSheet.absoluteFill}
+          />
           <ScrollView
             style={{ flex: 1 }}
             contentContainerStyle={{ flexGrow: 1, overflow: "hidden" }}
@@ -138,7 +148,7 @@ export function SplashGate({ children }: { children: ReactNode }) {
               </View>
             </View>
             {/* The painting lives in the room between the words and the buttons, which stay on screen. Its edges fade
-                into the plaster colour, so it is sized to that room and never stretched or cut. */}
+                into the wall, so it is sized to that room and never stretched or cut. */}
             <View
               style={{ flex: 1, minHeight: 160 }}
               onLayout={(event) => setRoom(event.nativeEvent.layout.height)}

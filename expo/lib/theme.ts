@@ -39,6 +39,7 @@ export const palette = {
     // The second opening page is painted plaster: its ground and the ink that reads on it (style values only).
     parchment: "#fcdcae",
     parchmentInk: "#3a2413",
+    plaster: "#ea9531",
   },
   dark: {
     background: "#111018",
@@ -58,6 +59,7 @@ export const palette = {
     // The second opening page is painted plaster: its ground and the ink that reads on it (style values only).
     parchment: "#fcdcae",
     parchmentInk: "#3a2413",
+    plaster: "#ea9531",
   },
 } as const;
 
