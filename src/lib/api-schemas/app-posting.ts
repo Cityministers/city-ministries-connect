@@ -156,16 +156,18 @@ export const REPORT_REASONS = {
 } as const;
 
 export const NewReport = z.object({
-  /** "free" is an item in a church's Free section. */
-  kind: z.enum(["ministry", "need", "prayer", "free"]),
+  /** "free" is an item in a church's Free section; "comment" is a comment on a community event. */
+  kind: z.enum(["ministry", "need", "prayer", "free", "comment"]),
   id: z.uuid(),
   reason: z.enum(["unsafe", "harassment", "scam", "spam", "other"]),
   details: z.string().trim().min(REPORT_LIMITS.details.min).max(REPORT_LIMITS.details.max),
 });
 
 /** Where a report is filed: the review list knows needs and ministries by type; a prayer is filed as "other" and named in the details. */
-export function reportTarget(kind: "ministry" | "need" | "prayer" | "free"): "ministry" | "need" | "other" {
-  return kind === "prayer" || kind === "free" ? "other" : kind;
+export function reportTarget(
+  kind: "ministry" | "need" | "prayer" | "free" | "comment",
+): "ministry" | "need" | "other" {
+  return kind === "ministry" || kind === "need" ? kind : "other";
 }
 
 export const MESSAGE_LIMITS = { message: { min: 10, max: 2000 } } as const;

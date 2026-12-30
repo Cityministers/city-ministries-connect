@@ -85,7 +85,12 @@ function EventForm() {
       const result = id
         ? await editCommunityEvent({ ...form, id })
         : await createCommunityEvent(form);
-      router.replace({ pathname: "/events/[id]", params: { id: result.id } });
+      // A new event goes on to its photos and videos; an edited one back to its page.
+      router.replace(
+        id
+          ? { pathname: "/events/[id]", params: { id: result.id } }
+          : { pathname: "/events/media/[id]", params: { id: result.id, fresh: "1" } },
+      );
     } catch (e) {
       setError(
         e instanceof ApiError && e.status === 403

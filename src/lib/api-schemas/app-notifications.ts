@@ -7,7 +7,7 @@ export const AppNotification = z.object({
   body: z.string(),
   createdAt: z.iso.datetime({ offset: true }),
   read: z.boolean(),
-  /** The app page this notice opens: "needs", "church/<id>", "messages/<id>", "friends", or "" when it has no page in the app yet. */
+  /** The app page this notice opens: "needs", "church/<id>", "messages/<id>", "events/<id>", "friends", or "" when it has no page in the app yet. */
   opens: z.string(),
 });
 
@@ -22,6 +22,8 @@ export function opensFor(link: string): string {
   if (link === "/profile?friends=1") return "friends";
   const chat = /^\/messages\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(\?|$)/i.exec(link);
   if (chat) return `messages/${chat[1]!.toLowerCase()}`;
+  const event = /^\/events\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(\?|$)/i.exec(link);
+  if (event) return `events/${event[1]!.toLowerCase()}`;
   // A church's own page and its requests page both live on the church's page in the app.
   const church = /^\/church(?:-board)?\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(\?|$)/i.exec(link);
   return church ? `church/${church[1]!.toLowerCase()}` : "";

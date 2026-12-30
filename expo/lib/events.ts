@@ -3,12 +3,18 @@ import { useCallback, useState } from "react";
 import { listCommunityEvents, type GetCommunityEventOutput } from "@/lib/api.gen";
 import { useSession } from "@/lib/supabase-auth";
 
-/** `picture` is a bundled sample picture; real events carry none yet. */
+/** `pictures` are a sample's bundled pictures; a real event carries its own in `media`. */
 export type EventItem = Omit<GetCommunityEventOutput, "id"> & {
   id: string;
   sample?: boolean;
-  picture?: number;
+  pictures?: number[];
 };
+
+/** A sample's own comments, so the comment list can be seen before real ones exist. */
+export const SAMPLE_COMMENTS = [
+  { id: "sample-a", author: "Ruth M.", body: "Count us in. The kids can't wait!" },
+  { id: "sample-b", author: "Daniel O.", body: "Can I bring a dish to share?" },
+];
 const SAMPLE_PICTURES: number[] = [
   require("../assets/event-samples/dinner.jpg"),
   require("../assets/event-samples/cleanup.jpg"),
@@ -54,7 +60,13 @@ export function sampleEvents(): EventItem[] {
       canEdit: false,
       canceled: false,
       sample: true,
-      picture: SAMPLE_PICTURES[i],
+      // Each sample carries three pictures, so the swipeable gallery can be tried.
+      pictures: [0, 1, 2].map((n) => SAMPLE_PICTURES[(i + n) % SAMPLE_PICTURES.length]!),
+      hostPhotoUrl: null,
+      media: [],
+      amens: [12, 7, 23, 4][i] ?? 0,
+      amened: false,
+      comments: SAMPLE_COMMENTS.length,
     };
   });
 }
@@ -100,4 +112,14 @@ export function useEvents(zip = "") {
     }, [session?.user.id, loading, zip, ticket]),
   );
   return { events, failed, waiting, retry: () => setTicket((n) => n + 1) };
+}
+
+/** The words the share sheet sends for an event. */
+export function eventShare(event: EventItem, siteUrl?: string) {
+  return [
+    `${event.title}, hosted by ${event.host}: ${eventWhen(event)} at ${event.venue}. Find it on City Ministers.`,
+    siteUrl,
+  ]
+    .filter(Boolean)
+    .join(" ");
 }

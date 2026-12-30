@@ -43,6 +43,7 @@ export const EventInput = z.object({
   city: z.string().trim().min(1).max(100),
   zip: z.string().trim().min(1).max(20),
 });
+export const EventMedia = z.object({ id: z.uuid(), video: z.boolean(), url: z.string() });
 export const CommunityEvent = z.object({
   id: z.uuid(),
   churchId: z.uuid(),
@@ -57,4 +58,72 @@ export const CommunityEvent = z.object({
   canceled: z.boolean(),
   mine: z.boolean(),
   canEdit: z.boolean(),
+  /** The hosting church's picture, or null when it has none. */
+  hostPhotoUrl: z.string().nullable(),
+  /** The event's photos and videos, oldest first. */
+  media: z.array(EventMedia),
+  amens: z.number(),
+  /** The caller said Amen to this event. */
+  amened: z.boolean(),
+  comments: z.number(),
 });
+
+export const EVENT_LIMITS = {
+  media: 8,
+  videos: 2,
+  photoBytes: 700_000,
+  comment: { min: 1, max: 600 },
+} as const;
+
+/** The video files an event accepts, and the ending each is kept under. */
+export const VIDEO_TYPES = { "video/mp4": "mp4", "video/quicktime": "mov" } as const;
+
+export const NewEventPhoto = z.object({
+  id: z.uuid(),
+  /** The photo as base64, already shrunk by the phone. */
+  photo: z.string().max(Math.ceil(EVENT_LIMITS.photoBytes / 3) * 4),
+});
+export const NewEventVideo = z.object({
+  id: z.uuid(),
+  type: z.enum(["video/mp4", "video/quicktime"]),
+});
+export const VideoUpload = z.object({
+  /** Where the phone sends the file. */
+  uploadUrl: z.string(),
+  /** Names the upload when the phone says it is finished. */
+  uploadId: z.string(),
+});
+export const FinishedEventVideo = z.object({
+  id: z.uuid(),
+  uploadId: z.string().regex(/^[0-9a-f-]{36}\.(mp4|mov)$/),
+});
+
+/** Whether another photo or video still fits on an event. */
+export function mediaRoom(have: { kind: string }[], adding: "photo" | "video"): boolean {
+  if (have.length >= EVENT_LIMITS.media) return false;
+  return adding === "photo" || have.filter((m) => m.kind === "video").length < EVENT_LIMITS.videos;
+}
+
+/** Media is kept only in its own event's folder, so a row can never point at another event's file. */
+export function ownMedia(path: string, eventId: string): boolean {
+  return path.startsWith(`${eventId}/`) && !path.includes("..");
+}
+
+export const EventAmen = z.object({ id: z.uuid(), on: z.boolean() });
+export const EventAmens = z.object({ amens: z.number(), amened: z.boolean() });
+
+export const EventComment = z.object({
+  id: z.uuid(),
+  author: z.string(),
+  body: z.string(),
+  createdAt: z.iso.datetime({ offset: true }),
+  /** The caller wrote it. */
+  mine: z.boolean(),
+  /** The caller may remove it: its writer, or the hosting church. */
+  canRemove: z.boolean(),
+});
+export const NewEventComment = z.object({
+  id: z.uuid(),
+  body: z.string().trim().min(EVENT_LIMITS.comment.min).max(EVENT_LIMITS.comment.max),
+});
+export const EventContact = z.object({ id: z.uuid(), body: z.string().trim().min(1).max(1000) });

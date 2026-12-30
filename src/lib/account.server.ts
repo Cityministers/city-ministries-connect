@@ -30,6 +30,8 @@ export async function deleteAccount(supabase: SupabaseClient<Database>, uid: str
 
   const { removeFreePhotosOf } = await import("@/lib/free-items.server");
   await removeFreePhotosOf(uid);
+  const { removeEventMediaOf } = await import("@/lib/events.server");
+  await removeEventMediaOf(uid);
 
   const { error } = await supabaseAdmin.auth.admin.deleteUser(uid);
   if (error) throw new Error(error.message);

@@ -1,11 +1,68 @@
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
-import { useCallback, useState } from "react";
-import { EventPicture } from "@/components/EventShelf";
+import { useCallback, useRef, useState } from "react";
+import { EventComments } from "@/components/EventComments";
+import { EventGallery, HostFace } from "@/components/EventMedia";
 import { Action, FormScreen, Heading, Note } from "@/components/Form";
+import { KindIcon } from "@/components/KindIcon";
+import { Choice, symbol } from "@/components/PersonActions";
+import { useToast } from "@/components/ui/Toast";
+import { useEventAmen } from "@/lib/event-amen";
+import { useHome } from "@/lib/home";
 import { getCommunityEvent, cancelCommunityEvent } from "@/lib/api.gen";
-import { eventWhen, sampleEvents, type EventItem } from "@/lib/events";
+import { eventShare, eventWhen, sampleEvents, type EventItem } from "@/lib/events";
 import { useSession } from "@/lib/supabase-auth";
-import { View } from "react-native";
+import { Share, View, type TextInputInstance } from "react-native";
+/** Message the church, Amen, Comment and Share for one event. */
+function EventButtons({
+  event,
+  comments,
+  onComment,
+}: {
+  event: EventItem;
+  comments: number;
+  onComment: () => void;
+}) {
+  const toast = useToast();
+  const home = useHome();
+  const amen = useEventAmen(event);
+  async function share() {
+    try {
+      await Share.share({ message: eventShare(event, home.data?.siteUrl) });
+    } catch {
+      toast.show({ message: "Sharing isn't available on this device" });
+    }
+  }
+  return (
+    <View className="gap-stack">
+      {event.mine ? null : (
+        <Action
+          label={`Message ${event.host}`}
+          onPress={() =>
+            event.sample
+              ? toast.show({ message: "This is a sample event. Messages work on real events." })
+              : router.push({ pathname: "/events/contact/[id]", params: { id: event.id } })
+          }
+        />
+      )}
+      <View className="flex-row flex-wrap gap-stack">
+        <Choice
+          label={amen.amens > 0 ? `Amen · ${amen.amens}` : "Amen"}
+          hint={amen.amened ? "You said Amen. Tap to take it back" : undefined}
+          on={amen.amened}
+          icon={(color) => <KindIcon kind="prayers" size={22} color={color} />}
+          onPress={amen.toggle}
+        />
+        <Choice
+          label={comments > 0 ? `Comment · ${comments}` : "Comment"}
+          icon={symbol("bubble.left")}
+          onPress={onComment}
+        />
+        <Choice label="Share" icon={symbol("square.and.arrow.up")} onPress={() => void share()} />
+      </View>
+    </View>
+  );
+}
+
 export default function EventDetails() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { session } = useSession();
@@ -15,6 +72,7 @@ export default function EventDetails() {
   const [confirm, setConfirm] = useState(false);
   const [cancelFailed, setCancelFailed] = useState(false);
   const [ticket, setTicket] = useState(0);
+  const commentBox = useRef<TextInputInstance>(null);
   useFocusEffect(
     useCallback(() => {
       let live = true;
@@ -65,15 +123,27 @@ export default function EventDetails() {
         </View>
       ) : (
         <>
-          {event.picture ? <EventPicture event={event} height={200} rounded={14} /> : null}
+          <EventGallery event={event} />
           <Heading>{event.title}</Heading>
           {event.sample ? <Note>Sample event — fictional details for testing.</Note> : null}
           {event.canceled ? <Note>This event has been canceled.</Note> : null}
-          <Note tone="plain">{event.host}</Note>
+          <View className="flex-row items-center gap-item">
+            <HostFace event={event} size={48} />
+            <View className="flex-1">
+              <Note tone="plain">{event.host}</Note>
+            </View>
+          </View>
           <Note tone="plain">{event.description}</Note>
           <Note tone="plain">{eventWhen(event)}</Note>
           <Note tone="plain">{event.venue}</Note>
           <Note>{[event.city, event.zip].filter(Boolean).join(", ")}</Note>
+          {!event.canceled ? (
+            <EventButtons
+              event={event}
+              comments={event.comments}
+              onComment={() => commentBox.current?.focus()}
+            />
+          ) : null}
           {!event.sample ? (
             <Action
               label="View hosting church"
@@ -85,6 +155,13 @@ export default function EventDetails() {
           ) : null}
           {event.canEdit && !event.canceled ? (
             <>
+              <Action
+                label="Add photos and videos"
+                kind="quiet"
+                onPress={() =>
+                  router.push({ pathname: "/events/media/[id]", params: { id: event.id } })
+                }
+              />
               <Action
                 label="Edit event"
                 onPress={() => router.push({ pathname: "/events/new", params: { id: event.id } })}
@@ -107,6 +184,13 @@ export default function EventDetails() {
                 <Note tone="error">The event wasn’t canceled. Please try again.</Note>
               ) : null}
             </>
+          ) : null}
+          {!event.canceled ? (
+            <EventComments
+              event={event}
+              inputRef={commentBox}
+              onCount={(comments) => setEvent((e) => (e ? { ...e, comments } : e))}
+            />
           ) : null}
         </>
       )}

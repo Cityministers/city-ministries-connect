@@ -20,6 +20,8 @@ export const Route = createFileRoute("/api/public/app-reports")({
                 ? await supabase.from("user_ministries").select("id, owner_id, title:short_title").eq("id", input.id).eq("status", "active").maybeSingle()
                 : input.kind === "free"
                   ? await supabase.from("church_free_items").select("id, owner_id, title").eq("id", input.id).eq("status", "active").maybeSingle()
+                  : input.kind === "comment"
+                    ? await supabase.from("event_comments").select("id, owner_id:author_id, title:body").eq("id", input.id).eq("status", "active").maybeSingle()
                   : await supabase.from("prayers").select("id, owner_id, title:short_title").eq("id", input.id).eq("status", "active").maybeSingle();
           if (!found.data) throw apiError(404, "This post is no longer available.");
           if (found.data.owner_id === userId) throw apiError(400, "You can delete your own post from your account page.");
@@ -35,6 +37,8 @@ export const Route = createFileRoute("/api/public/app-reports")({
                 ? `[Prayer: ${found.data.title ?? ""}] ${input.details}`
                 : input.kind === "free"
                   ? `[Free item: ${found.data.title ?? ""}] ${input.details}`
+                  : input.kind === "comment"
+                    ? `[Event comment: ${(found.data.title ?? "").slice(0, 300)}] ${input.details}`
                   : input.details,
             targetType: reportTarget(input.kind),
             targetId: input.id,

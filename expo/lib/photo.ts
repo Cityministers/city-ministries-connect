@@ -3,7 +3,7 @@ import type * as ManipulatorModule from "expo-image-manipulator";
 import type * as PickerModule from "expo-image-picker";
 import { Platform } from "react-native";
 
-import { freeLimits } from "@/lib/limits";
+import { eventLimits, freeLimits } from "@/lib/limits";
 
 // Choosing a photo ships inside the app itself; a copy installed before it was added does not have it yet.
 const web = Platform.OS === "web";
@@ -46,4 +46,39 @@ export async function pickPhoto(): Promise<PickedPhoto | null> {
     if (base64 && base64.length <= MAX_BASE64) return { uri: out.uri, base64 };
   }
   throw new Error("too-large");
+}
+
+export type PickedVideo = { uri: string; type: "video/mp4" | "video/quicktime" };
+
+/**
+ * Lets the member choose one video from their library. Null when they cancel; throws "too-large"
+ * or "unsupported" when it cannot be sent.
+ */
+export async function pickVideo(): Promise<PickedVideo | null> {
+  if (!Picker) throw new Error("unavailable");
+  const result = await Picker.launchImageLibraryAsync({ mediaTypes: ["videos"] });
+  const asset = result.canceled ? undefined : result.assets[0];
+  if (!asset) return null;
+  if ((asset.fileSize ?? 0) > eventLimits.videoBytes) throw new Error("too-large");
+  const name = `${asset.fileName ?? ""} ${asset.uri}`.toLowerCase();
+  const type =
+    asset.mimeType === "video/quicktime" || (!asset.mimeType && name.includes(".mov"))
+      ? "video/quicktime"
+      : asset.mimeType === "video/mp4" || (!asset.mimeType && name.includes(".mp4"))
+        ? "video/mp4"
+        : null;
+  if (!type) throw new Error("unsupported");
+  return { uri: asset.uri, type };
+}
+
+/** Sends a chosen file to the one-time storage address the server handed out for it. */
+export async function sendFile(uploadUrl: string, video: PickedVideo): Promise<void> {
+  const file = await (await fetch(video.uri)).blob();
+  if (file.size > eventLimits.videoBytes) throw new Error("too-large");
+  const sent = await fetch(uploadUrl, {
+    method: "PUT",
+    headers: { "content-type": video.type },
+    body: file,
+  });
+  if (!sent.ok) throw new Error("upload-failed");
 }

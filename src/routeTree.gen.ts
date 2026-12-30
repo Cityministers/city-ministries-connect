@@ -59,7 +59,11 @@ import { Route as ApiPublicAppChurchRequestsRouteImport } from './routes/api/pub
 import { Route as ApiPublicAppChurchesRouteImport } from './routes/api/public/app-churches'
 import { Route as ApiPublicAppConversationRouteImport } from './routes/api/public/app-conversation'
 import { Route as ApiPublicAppEventRouteImport } from './routes/api/public/app-event'
+import { Route as ApiPublicAppEventAmenRouteImport } from './routes/api/public/app-event-amen'
+import { Route as ApiPublicAppEventCommentsRouteImport } from './routes/api/public/app-event-comments'
+import { Route as ApiPublicAppEventContactRouteImport } from './routes/api/public/app-event-contact'
 import { Route as ApiPublicAppEventHostsRouteImport } from './routes/api/public/app-event-hosts'
+import { Route as ApiPublicAppEventMediaRouteImport } from './routes/api/public/app-event-media'
 import { Route as ApiPublicAppEventsRouteImport } from './routes/api/public/app-events'
 import { Route as ApiPublicAppFreeItemsRouteImport } from './routes/api/public/app-free-items'
 import { Route as ApiPublicAppFriendsRouteImport } from './routes/api/public/app-friends'
@@ -336,9 +340,31 @@ const ApiPublicAppEventRoute = ApiPublicAppEventRouteImport.update({
   path: '/api/public/app-event',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicAppEventAmenRoute = ApiPublicAppEventAmenRouteImport.update({
+  id: '/api/public/app-event-amen',
+  path: '/api/public/app-event-amen',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicAppEventCommentsRoute =
+  ApiPublicAppEventCommentsRouteImport.update({
+    id: '/api/public/app-event-comments',
+    path: '/api/public/app-event-comments',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicAppEventContactRoute =
+  ApiPublicAppEventContactRouteImport.update({
+    id: '/api/public/app-event-contact',
+    path: '/api/public/app-event-contact',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicAppEventHostsRoute = ApiPublicAppEventHostsRouteImport.update({
   id: '/api/public/app-event-hosts',
   path: '/api/public/app-event-hosts',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicAppEventMediaRoute = ApiPublicAppEventMediaRouteImport.update({
+  id: '/api/public/app-event-media',
+  path: '/api/public/app-event-media',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicAppEventsRoute = ApiPublicAppEventsRouteImport.update({
@@ -495,7 +521,11 @@ export interface FileRoutesByFullPath {
   '/api/public/app-churches': typeof ApiPublicAppChurchesRoute
   '/api/public/app-conversation': typeof ApiPublicAppConversationRoute
   '/api/public/app-event': typeof ApiPublicAppEventRoute
+  '/api/public/app-event-amen': typeof ApiPublicAppEventAmenRoute
+  '/api/public/app-event-comments': typeof ApiPublicAppEventCommentsRoute
+  '/api/public/app-event-contact': typeof ApiPublicAppEventContactRoute
   '/api/public/app-event-hosts': typeof ApiPublicAppEventHostsRoute
+  '/api/public/app-event-media': typeof ApiPublicAppEventMediaRoute
   '/api/public/app-events': typeof ApiPublicAppEventsRoute
   '/api/public/app-free-items': typeof ApiPublicAppFreeItemsRoute
   '/api/public/app-friends': typeof ApiPublicAppFriendsRoute
@@ -567,7 +597,11 @@ export interface FileRoutesByTo {
   '/api/public/app-churches': typeof ApiPublicAppChurchesRoute
   '/api/public/app-conversation': typeof ApiPublicAppConversationRoute
   '/api/public/app-event': typeof ApiPublicAppEventRoute
+  '/api/public/app-event-amen': typeof ApiPublicAppEventAmenRoute
+  '/api/public/app-event-comments': typeof ApiPublicAppEventCommentsRoute
+  '/api/public/app-event-contact': typeof ApiPublicAppEventContactRoute
   '/api/public/app-event-hosts': typeof ApiPublicAppEventHostsRoute
+  '/api/public/app-event-media': typeof ApiPublicAppEventMediaRoute
   '/api/public/app-events': typeof ApiPublicAppEventsRoute
   '/api/public/app-free-items': typeof ApiPublicAppFreeItemsRoute
   '/api/public/app-friends': typeof ApiPublicAppFriendsRoute
@@ -641,7 +675,11 @@ export interface FileRoutesById {
   '/api/public/app-churches': typeof ApiPublicAppChurchesRoute
   '/api/public/app-conversation': typeof ApiPublicAppConversationRoute
   '/api/public/app-event': typeof ApiPublicAppEventRoute
+  '/api/public/app-event-amen': typeof ApiPublicAppEventAmenRoute
+  '/api/public/app-event-comments': typeof ApiPublicAppEventCommentsRoute
+  '/api/public/app-event-contact': typeof ApiPublicAppEventContactRoute
   '/api/public/app-event-hosts': typeof ApiPublicAppEventHostsRoute
+  '/api/public/app-event-media': typeof ApiPublicAppEventMediaRoute
   '/api/public/app-events': typeof ApiPublicAppEventsRoute
   '/api/public/app-free-items': typeof ApiPublicAppFreeItemsRoute
   '/api/public/app-friends': typeof ApiPublicAppFriendsRoute
@@ -715,7 +753,11 @@ export interface FileRouteTypes {
     | '/api/public/app-churches'
     | '/api/public/app-conversation'
     | '/api/public/app-event'
+    | '/api/public/app-event-amen'
+    | '/api/public/app-event-comments'
+    | '/api/public/app-event-contact'
     | '/api/public/app-event-hosts'
+    | '/api/public/app-event-media'
     | '/api/public/app-events'
     | '/api/public/app-free-items'
     | '/api/public/app-friends'
@@ -787,7 +829,11 @@ export interface FileRouteTypes {
     | '/api/public/app-churches'
     | '/api/public/app-conversation'
     | '/api/public/app-event'
+    | '/api/public/app-event-amen'
+    | '/api/public/app-event-comments'
+    | '/api/public/app-event-contact'
     | '/api/public/app-event-hosts'
+    | '/api/public/app-event-media'
     | '/api/public/app-events'
     | '/api/public/app-free-items'
     | '/api/public/app-friends'
@@ -860,7 +906,11 @@ export interface FileRouteTypes {
     | '/api/public/app-churches'
     | '/api/public/app-conversation'
     | '/api/public/app-event'
+    | '/api/public/app-event-amen'
+    | '/api/public/app-event-comments'
+    | '/api/public/app-event-contact'
     | '/api/public/app-event-hosts'
+    | '/api/public/app-event-media'
     | '/api/public/app-events'
     | '/api/public/app-free-items'
     | '/api/public/app-friends'
@@ -920,7 +970,11 @@ export interface RootRouteChildren {
   ApiPublicAppChurchesRoute: typeof ApiPublicAppChurchesRoute
   ApiPublicAppConversationRoute: typeof ApiPublicAppConversationRoute
   ApiPublicAppEventRoute: typeof ApiPublicAppEventRoute
+  ApiPublicAppEventAmenRoute: typeof ApiPublicAppEventAmenRoute
+  ApiPublicAppEventCommentsRoute: typeof ApiPublicAppEventCommentsRoute
+  ApiPublicAppEventContactRoute: typeof ApiPublicAppEventContactRoute
   ApiPublicAppEventHostsRoute: typeof ApiPublicAppEventHostsRoute
+  ApiPublicAppEventMediaRoute: typeof ApiPublicAppEventMediaRoute
   ApiPublicAppEventsRoute: typeof ApiPublicAppEventsRoute
   ApiPublicAppFreeItemsRoute: typeof ApiPublicAppFreeItemsRoute
   ApiPublicAppFriendsRoute: typeof ApiPublicAppFriendsRoute
@@ -1295,11 +1349,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicAppEventRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/app-event-amen': {
+      id: '/api/public/app-event-amen'
+      path: '/api/public/app-event-amen'
+      fullPath: '/api/public/app-event-amen'
+      preLoaderRoute: typeof ApiPublicAppEventAmenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/app-event-comments': {
+      id: '/api/public/app-event-comments'
+      path: '/api/public/app-event-comments'
+      fullPath: '/api/public/app-event-comments'
+      preLoaderRoute: typeof ApiPublicAppEventCommentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/app-event-contact': {
+      id: '/api/public/app-event-contact'
+      path: '/api/public/app-event-contact'
+      fullPath: '/api/public/app-event-contact'
+      preLoaderRoute: typeof ApiPublicAppEventContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/app-event-hosts': {
       id: '/api/public/app-event-hosts'
       path: '/api/public/app-event-hosts'
       fullPath: '/api/public/app-event-hosts'
       preLoaderRoute: typeof ApiPublicAppEventHostsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/app-event-media': {
+      id: '/api/public/app-event-media'
+      path: '/api/public/app-event-media'
+      fullPath: '/api/public/app-event-media'
+      preLoaderRoute: typeof ApiPublicAppEventMediaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/app-events': {
@@ -1521,7 +1603,11 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicAppChurchesRoute: ApiPublicAppChurchesRoute,
   ApiPublicAppConversationRoute: ApiPublicAppConversationRoute,
   ApiPublicAppEventRoute: ApiPublicAppEventRoute,
+  ApiPublicAppEventAmenRoute: ApiPublicAppEventAmenRoute,
+  ApiPublicAppEventCommentsRoute: ApiPublicAppEventCommentsRoute,
+  ApiPublicAppEventContactRoute: ApiPublicAppEventContactRoute,
   ApiPublicAppEventHostsRoute: ApiPublicAppEventHostsRoute,
+  ApiPublicAppEventMediaRoute: ApiPublicAppEventMediaRoute,
   ApiPublicAppEventsRoute: ApiPublicAppEventsRoute,
   ApiPublicAppFreeItemsRoute: ApiPublicAppFreeItemsRoute,
   ApiPublicAppFriendsRoute: ApiPublicAppFriendsRoute,

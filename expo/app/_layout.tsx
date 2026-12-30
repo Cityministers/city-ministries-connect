@@ -337,6 +337,24 @@ export default function RootLayout() {
                           }}
                         />
                         <Stack.Screen
+                          name="events/contact/[id]"
+                          options={{
+                            headerShown: true,
+                            title: "",
+                            headerBackTitle: "Back",
+                            headerShadowVisible: false,
+                          }}
+                        />
+                        <Stack.Screen
+                          name="events/media/[id]"
+                          options={{
+                            headerShown: true,
+                            title: "",
+                            headerBackTitle: "Back",
+                            headerShadowVisible: false,
+                          }}
+                        />
+                        <Stack.Screen
                           name="friends"
                           options={{
                             headerShown: true,

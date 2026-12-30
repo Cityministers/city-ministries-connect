@@ -402,6 +402,39 @@ export type Database = {
         }
         Relationships: []
       }
+      community_event_media: {
+        Row: {
+          created_at: string
+          event_id: string
+          id: string
+          kind: string
+          path: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          event_id: string
+          id?: string
+          kind: string
+          path: string
+        }
+        Update: {
+          created_at?: string
+          event_id?: string
+          id?: string
+          kind?: string
+          path?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_event_media_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "community_events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       community_events: {
         Row: {
           church_id: string
@@ -502,6 +535,7 @@ export type Database = {
       conversations: {
         Row: {
           created_at: string
+          event_id: string | null
           id: string
           last_message_at: string
           post_id: string | null
@@ -511,6 +545,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
+          event_id?: string | null
           id?: string
           last_message_at?: string
           post_id?: string | null
@@ -519,13 +554,88 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          event_id?: string | null
           id?: string
           last_message_at?: string
           post_id?: string | null
           post_type?: Database["public"]["Enums"]["post_kind"] | null
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "conversations_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "community_events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      event_amens: {
+        Row: {
+          created_at: string
+          event_id: string
+          giver_id: string
+          id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          event_id: string
+          giver_id: string
+          id?: string
+        }
+        Update: {
+          created_at?: string
+          event_id?: string
+          giver_id?: string
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_amens_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "community_events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      event_comments: {
+        Row: {
+          author_id: string
+          body: string
+          created_at: string
+          event_id: string
+          id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_id: string
+          body: string
+          created_at?: string
+          event_id: string
+          id?: string
+          status?: string
+        }
+        Update: {
+          author_id?: string
+          body?: string
+          created_at?: string
+          event_id?: string
+          id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_comments_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "community_events"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       favorites: {
         Row: {
@@ -1864,6 +1974,14 @@ export type Database = {
           _replies: Json
         }
         Returns: undefined
+      }
+      event_counts: {
+        Args: { ids: string[] }
+        Returns: {
+          amens: number
+          comments: number
+          event_id: string
+        }[]
       }
       follower_count: { Args: { _id: string; _type: string }; Returns: number }
       get_site_activity_stats: {

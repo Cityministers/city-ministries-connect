@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 import { apiError, apiGet, apiHandlers } from "@/lib/api-route";
-import { CommunityEvent, eventHostAllowed } from "@/lib/api-schemas/app-events";
+import { CommunityEvent } from "@/lib/api-schemas/app-events";
 export const Route = createFileRoute("/api/public/app-event")({
   server: {
     handlers: apiHandlers(
@@ -13,7 +13,7 @@ export const Route = createFileRoute("/api/public/app-event")({
         handler: async ({ input, supabase, userId }) => {
           const { data: r, error } = await supabase
             .from("community_events")
-            .select("*,churches!inner(name,owner_id,status,events_approved)")
+            .select("*,churches!inner(name,owner_id,status,events_approved,avatar_url)")
             .eq("id", input.id)
             .maybeSingle();
           if (error) throw error;
@@ -21,21 +21,10 @@ export const Route = createFileRoute("/api/public/app-event")({
           const { blockedBy } = await import("@/lib/blocks.server");
           if ((await blockedBy(supabase, userId)).includes(r.owner_id))
             throw apiError(404, "Event not found.");
-          return {
-            id: r.id,
-            churchId: r.church_id,
-            host: r.churches.name,
-            title: r.title,
-            description: r.description,
-            startsAt: r.starts_at,
-            timeZone: r.time_zone,
-            venue: r.venue,
-            city: r.city,
-            zip: r.zip,
-            canceled: r.status === "canceled",
-            mine: r.owner_id === userId,
-            canEdit: eventHostAllowed(r.churches, userId ?? ""),
-          };
+          const { showEvents } = await import("@/lib/events.server");
+          const [event] = await showEvents(supabase, userId, [r]);
+          if (!event) throw apiError(404, "Event not found.");
+          return event;
         },
       }),
     ),

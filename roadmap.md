@@ -113,3 +113,13 @@
 - [x] Home: People offering to serve below Free; a map above Create a post that opens on Portland, OR and moves to a typed ZIP code, city, or city and country
 - [ ] Not checked: the home map on an iPhone (moving to a typed place, and scrolling the page past the map)
 - [ ] The home map shows the newest 200 posts of each kind worldwide, not every post in the place on screen
+
+## Event buttons and media (Dec 30 2026)
+- [x] Event cards: hosting church's picture, Amen, Comments and Message buttons; event page: Message the church, Amen, Comment, Share, comments list
+- [x] Events hold up to 8 photos and videos (2 videos, 50 MB each), added by the hosting church after publishing or from the event's page
+- [x] Reporting a comment hides it; its writer or the hosting church can remove it
+- [ ] Not checked: one member messaging another church's event, and reporting someone else's comment (needs two members); choosing and sending a video on an iPhone
+- [ ] iPhone: the photo permission wording now mentions event photos and videos, which needs a new build of the app
+- [ ] App: blocking a member straight from their comment (report hides the comment; blocking works from their posts)
+- [ ] App: reporting an event itself; event videos open in the phone's own player rather than playing in place
+- [ ] Website: events, their comments and Amens do not appear on the website

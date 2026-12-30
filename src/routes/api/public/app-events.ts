@@ -23,7 +23,7 @@ export const Route = createFileRoute("/api/public/app-events")({
           const hidden = exceptOwners(await blockedBy(supabase, userId));
           let query = supabase
             .from("community_events")
-            .select("*, churches!inner(name,owner_id,status,events_approved)")
+            .select("*, churches!inner(name,owner_id,status,events_approved,avatar_url)")
             .eq("status", "active")
             .eq("churches.status", "active")
             .eq("churches.events_approved", true)
@@ -33,23 +33,8 @@ export const Route = createFileRoute("/api/public/app-events")({
           if (zip) query = query.ilike("zip", `${zip}%`);
           const { data, error } = await query.order("starts_at").order("id").limit(20);
           if (error) throw error;
-          return {
-            events: (data ?? []).map((r) => ({
-              id: r.id,
-              churchId: r.church_id,
-              host: r.churches.name,
-              title: r.title,
-              description: r.description,
-              startsAt: r.starts_at,
-              timeZone: r.time_zone,
-              venue: r.venue,
-              city: r.city,
-              zip: r.zip,
-              canceled: false,
-              mine: r.owner_id === userId,
-              canEdit: eventHostAllowed(r.churches, userId ?? ""),
-            })),
-          };
+          const { showEvents } = await import("@/lib/events.server");
+          return { events: await showEvents(supabase, userId, data ?? []) };
         },
       }),
       apiPost({

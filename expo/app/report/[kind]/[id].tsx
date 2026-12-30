@@ -12,11 +12,16 @@ import { reportLimits, reportReasons } from "@/lib/limits";
 import { useThemeColors } from "@/lib/theme";
 
 // A free item sits on a church's page, so it has no list of its own to return to.
-const kinds: Record<string, { api: "ministry" | "need" | "prayer" | "free"; feed: Kind | null }> = {
+const kinds: Record<
+  string,
+  { api: "ministry" | "need" | "prayer" | "free" | "comment"; feed: Kind | null }
+> = {
   ministries: { api: "ministry", feed: "ministries" },
   needs: { api: "need", feed: "needs" },
   prayers: { api: "prayer", feed: "prayers" },
   free: { api: "free", feed: null },
+  // A comment sits on an event's page.
+  comment: { api: "comment", feed: null },
 };
 
 type ReasonId = (typeof reportReasons)[number]["id"];

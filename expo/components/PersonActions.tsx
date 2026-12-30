@@ -14,7 +14,7 @@ import { useTies, type Ties } from "@/lib/people";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
 
-function Choice({
+export function Choice({
   label,
   hint,
   on = false,
@@ -60,7 +60,7 @@ function Choice({
   );
 }
 
-const symbol = (name: SFSymbol, android?: AndroidSymbol) =>
+export const symbol = (name: SFSymbol, android?: AndroidSymbol) =>
   function Icon(color: string) {
     return (
       <SymbolView

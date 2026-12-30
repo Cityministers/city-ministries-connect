@@ -35,6 +35,35 @@ function _knownEnums(value: unknown, shape: EnumShape): unknown {
   return value;
 }
 
+export interface AddEventCommentInput {
+  id: string;
+  body: string;
+}
+export interface AddEventCommentOutput {
+  id: string;
+  author: string;
+  body: string;
+  createdAt: string;
+  mine: boolean;
+  canRemove: boolean;
+}
+export function addEventComment(input: AddEventCommentInput): Promise<AddEventCommentOutput> {
+  return api.post<AddEventCommentOutput>(`/api/public/app-event-comments`, input);
+}
+
+export interface AddEventPhotoInput {
+  id: string;
+  photo: string;
+}
+export interface AddEventPhotoOutput {
+  id: string;
+  video: boolean;
+  url: string;
+}
+export function addEventPhoto(input: AddEventPhotoInput): Promise<AddEventPhotoOutput> {
+  return api.post<AddEventPhotoOutput>(`/api/public/app-event-media`, input);
+}
+
 export interface AnswerFriendRequestInput {
   id: string;
   accept: boolean;
@@ -76,6 +105,17 @@ export interface CloseFreeItemOutput {
 /** Takes an item off a board: its giver marks it as taken or withdraws it while it waits, or the church removes it. */
 export function closeFreeItem(input: CloseFreeItemInput): Promise<CloseFreeItemOutput> {
   return api.delete<CloseFreeItemOutput>(`/api/public/app-free-items` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface ContactEventHostInput {
+  id: string;
+  body: string;
+}
+export interface ContactEventHostOutput {
+  conversationId: string;
+}
+export function contactEventHost(input: ContactEventHostInput): Promise<ContactEventHostOutput> {
+  return api.post<ContactEventHostOutput>(`/api/public/app-event-contact`, input);
 }
 
 export interface ContactMinisterInput {
@@ -246,6 +286,19 @@ export function findPlace(input: FindPlaceInput): Promise<FindPlaceOutput> {
   return api.get<FindPlaceOutput>(`/api/public/app-place` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface FinishEventVideoInput {
+  id: string;
+  uploadId: string;
+}
+export interface FinishEventVideoOutput {
+  id: string;
+  video: boolean;
+  url: string;
+}
+export function finishEventVideo(input: FinishEventVideoInput): Promise<FinishEventVideoOutput> {
+  return api.patch<FinishEventVideoOutput>(`/api/public/app-event-media`, input);
+}
+
 export interface GetChurchInput {
   id: string;
 }
@@ -325,6 +378,15 @@ export interface GetCommunityEventOutput {
   canceled: boolean;
   mine: boolean;
   canEdit: boolean;
+  hostPhotoUrl: string | null;
+  media: {
+    id: string;
+    video: boolean;
+    url: string;
+  }[];
+  amens: number;
+  amened: boolean;
+  comments: number;
 }
 export function getCommunityEvent(input: GetCommunityEventInput): Promise<GetCommunityEventOutput> {
   return api.get<GetCommunityEventOutput>(`/api/public/app-event` + "?input=" + encodeURIComponent(JSON.stringify(input)));
@@ -467,6 +529,15 @@ export interface ListCommunityEventsOutput {
     canceled: boolean;
     mine: boolean;
     canEdit: boolean;
+    hostPhotoUrl: string | null;
+    media: {
+      id: string;
+      video: boolean;
+      url: string;
+    }[];
+    amens: number;
+    amened: boolean;
+    comments: number;
   }[];
 }
 export function listCommunityEvents(input: ListCommunityEventsInput = {}): Promise<ListCommunityEventsOutput> {
@@ -485,6 +556,23 @@ export interface ListConversationsOutput {
 }
 export function listConversations(): Promise<ListConversationsOutput> {
   return api.get<ListConversationsOutput>(`/api/public/app-messages`);
+}
+
+export interface ListEventCommentsInput {
+  id: string;
+}
+export interface ListEventCommentsOutput {
+  comments: {
+    id: string;
+    author: string;
+    body: string;
+    createdAt: string;
+    mine: boolean;
+    canRemove: boolean;
+  }[];
+}
+export function listEventComments(input: ListEventCommentsInput): Promise<ListEventCommentsOutput> {
+  return api.get<ListEventCommentsOutput>(`/api/public/app-event-comments` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
 export interface ListEventHostsOutput {
@@ -704,6 +792,27 @@ export function offerFreeItem(input: OfferFreeItemInput): Promise<OfferFreeItemO
   return api.post<OfferFreeItemOutput>(`/api/public/app-free-items`, input);
 }
 
+export interface RemoveEventCommentInput {
+  id: string;
+}
+export interface RemoveEventCommentOutput {
+  ok: boolean;
+}
+export function removeEventComment(input: RemoveEventCommentInput): Promise<RemoveEventCommentOutput> {
+  return api.delete<RemoveEventCommentOutput>(`/api/public/app-event-comments` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface RemoveEventMediaInput {
+  id: string;
+  mediaId: string;
+}
+export interface RemoveEventMediaOutput {
+  ok: boolean;
+}
+export function removeEventMedia(input: RemoveEventMediaInput): Promise<RemoveEventMediaOutput> {
+  return api.delete<RemoveEventMediaOutput>(`/api/public/app-event-media` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface RemoveFriendInput {
   id: string;
 }
@@ -715,7 +824,7 @@ export function removeFriend(input: RemoveFriendInput): Promise<RemoveFriendOutp
 }
 
 export interface ReportPostInput {
-  kind: "ministry" | "need" | "prayer" | "free";
+  kind: "ministry" | "need" | "prayer" | "free" | "comment";
   id: string;
   reason: "unsafe" | "harassment" | "scam" | "spam" | "other";
   details: string;
@@ -774,6 +883,18 @@ export function setAmen(input: SetAmenInput): Promise<SetAmenOutput> {
   return api.post<SetAmenOutput>(`/api/public/app-people`, input).then((data) => _knownEnums(data, {"props":{"friend":{"enum":["none","requested","incoming","friends"]}}}) as SetAmenOutput);
 }
 
+export interface SetEventAmenInput {
+  id: string;
+  on: boolean;
+}
+export interface SetEventAmenOutput {
+  amens: number;
+  amened: boolean;
+}
+export function setEventAmen(input: SetEventAmenInput): Promise<SetEventAmenOutput> {
+  return api.post<SetEventAmenOutput>(`/api/public/app-event-amen`, input);
+}
+
 export interface SetFollowInput {
   id: string;
   on: boolean;
@@ -802,6 +923,18 @@ export interface SetFriendOutput {
 }
 export function setFriend(input: SetFriendInput): Promise<SetFriendOutput> {
   return api.patch<SetFriendOutput>(`/api/public/app-friends`, input).then((data) => _knownEnums(data, {"props":{"friend":{"enum":["none","requested","incoming","friends"]}}}) as SetFriendOutput);
+}
+
+export interface StartEventVideoInput {
+  id: string;
+  type: "video/mp4" | "video/quicktime";
+}
+export interface StartEventVideoOutput {
+  uploadUrl: string;
+  uploadId: string;
+}
+export function startEventVideo(input: StartEventVideoInput): Promise<StartEventVideoOutput> {
+  return api.put<StartEventVideoOutput>(`/api/public/app-event-media`, input);
 }
 
 export interface UnblockMemberInput {

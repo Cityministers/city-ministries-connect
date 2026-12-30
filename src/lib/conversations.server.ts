@@ -80,7 +80,7 @@ export async function startConversationAbout(
   postId: string,
   body: string,
 ): Promise<string> {
-  const { getPostOwner, notifyUser, displayNameOf } = await import("./social.server");
+  const { getPostOwner } = await import("./social.server");
   const owner = await getPostOwner(postType, postId);
   if (!owner) throw new ConversationError(404, "That post is no longer available.");
   if (postType === "need") {
@@ -97,9 +97,42 @@ export async function startConversationAbout(
   if (await blockedBetween(userId, owner.ownerId))
     throw new ConversationError(403, "You can't message this member.");
 
+  return openThread(userId, owner.ownerId, { post_type: postType, post_id: postId }, body);
+}
+
+/**
+ * Starts (or reuses) a conversation with the church hosting an event and sends the first note.
+ * `openEvent` has already read the event as the caller, so it is one they may see.
+ */
+export async function startConversationWithHost(
+  supabase: SupabaseClient<Database>,
+  userId: string,
+  eventId: string,
+  body: string,
+): Promise<string> {
+  const { openEvent } = await import("./events.server");
+  const event = await openEvent(supabase, userId, eventId);
+  if (!event) throw new ConversationError(404, "That event is no longer available.");
+  if (event.ownerId === userId) throw new ConversationError(400, "This is your own event.");
+  const { blockedBetween } = await import("./blocks.server");
+  if (await blockedBetween(userId, event.ownerId))
+    throw new ConversationError(403, "You can't message this member.");
+  return openThread(userId, event.ownerId, { event_id: eventId }, body);
+}
+
+type Subject = { post_type: PostKind; post_id: string } | { event_id: string };
+
+/** The thread between two members about one thing, with a new note in it. Callers check blocks first. */
+async function openThread(
+  userId: string,
+  ownerId: string,
+  subject: Subject,
+  body: string,
+): Promise<string> {
+  const { notifyUser, displayNameOf } = await import("./social.server");
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-  // Reuse an existing thread about this post between these two people.
+  // Reuse an existing thread about this between these two people.
   const { data: mine } = await supabaseAdmin
     .from("conversation_participants")
     .select("conversation_id")
@@ -110,16 +143,16 @@ export async function startConversationAbout(
     const { data: shared } = await supabaseAdmin
       .from("conversation_participants")
       .select("conversation_id")
-      .eq("user_id", owner.ownerId)
+      .eq("user_id", ownerId)
       .in("conversation_id", myIds);
     const sharedIds = (shared ?? []).map((s) => s.conversation_id);
     if (sharedIds.length > 0) {
-      const { data: existing } = await supabaseAdmin
-        .from("conversations")
-        .select("id")
-        .in("id", sharedIds)
-        .eq("post_type", postType)
-        .eq("post_id", postId)
+      const about = supabaseAdmin.from("conversations").select("id").in("id", sharedIds);
+      const { data: existing } = await (
+        "event_id" in subject
+          ? about.eq("event_id", subject.event_id)
+          : about.eq("post_type", subject.post_type).eq("post_id", subject.post_id)
+      )
         .limit(1)
         .maybeSingle();
       conversationId = existing?.id ?? null;
@@ -129,27 +162,31 @@ export async function startConversationAbout(
   if (!conversationId) {
     const { data: convo, error } = await supabaseAdmin
       .from("conversations")
-      .insert({ post_type: postType, post_id: postId })
+      .insert(
+        "event_id" in subject
+          ? { event_id: subject.event_id }
+          : { post_type: subject.post_type, post_id: subject.post_id },
+      )
       .select("id")
       .single();
     if (error) throw new Error(error.message);
     conversationId = convo.id;
     await supabaseAdmin.from("conversation_participants").insert([
       { conversation_id: conversationId, user_id: userId },
-      { conversation_id: conversationId, user_id: owner.ownerId },
+      { conversation_id: conversationId, user_id: ownerId },
     ]);
   }
 
   await sendMessageRow(conversationId, userId, body);
   await notifyUser({
-    userId: owner.ownerId,
+    userId: ownerId,
     actorId: userId,
     kind: "message",
     title: `${await displayNameOf(userId)} sent you a message`,
     body: body.slice(0, 140),
     link: `/messages/${conversationId}`,
   });
-  await maybeDemoReply(conversationId, owner.ownerId, userId);
+  await maybeDemoReply(conversationId, ownerId, userId);
   return conversationId;
 }
 

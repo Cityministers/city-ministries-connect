@@ -58,26 +58,31 @@ function NoticeRow({ notice }: { notice: Notice }) {
   // The server names the page; a page this version doesn't have opens nothing.
   const church = /^church\/([0-9a-f-]{36})$/.exec(notice.opens)?.[1];
   const chat = /^messages\/([0-9a-f-]{36})$/.exec(notice.opens)?.[1];
-  const place = church
-    ? "the church's page"
-    : chat
-      ? "the conversation"
-      : notice.opens === "friends"
-        ? "Friends"
-        : notice.opens === "needs"
-          ? "Needs"
-          : "";
+  const event = /^events\/([0-9a-f-]{36})$/.exec(notice.opens)?.[1];
+  const place = event
+    ? "the event"
+    : church
+      ? "the church's page"
+      : chat
+        ? "the conversation"
+        : notice.opens === "friends"
+          ? "Friends"
+          : notice.opens === "needs"
+            ? "Needs"
+            : "";
   if (!place) return body;
   return (
     <Pressable
       onPress={() =>
-        church
-          ? router.push(`/church/${church}`)
-          : chat
-            ? router.push(`/messages/${chat}`)
-            : notice.opens === "friends"
-              ? router.push("/friends")
-              : router.navigate("/needs")
+        event
+          ? router.push(`/events/${event}`)
+          : church
+            ? router.push(`/church/${church}`)
+            : chat
+              ? router.push(`/messages/${chat}`)
+              : notice.opens === "friends"
+                ? router.push("/friends")
+                : router.navigate("/needs")
       }
       accessibilityRole="button"
       accessibilityLabel={`${notice.title}. Opens ${place}.`}
