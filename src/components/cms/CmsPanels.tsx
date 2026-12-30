@@ -110,7 +110,7 @@ export function CmsUsersPanel() {
 const POST_TYPES: { key: CmsPostType; label: string; statuses: string[] }[] = [
   { key: "ministry", label: "Ministries", statuses: ["active", "hidden", "removed"] },
   { key: "need", label: "Needs", statuses: ["active", "hidden", "removed", "met"] },
-  { key: "prayer", label: "Prayers", statuses: ["approved", "pending", "hidden"] },
+  { key: "prayer", label: "Prayers", statuses: ["active", "approved", "pending", "hidden"] },
   { key: "video", label: "Videos", statuses: ["approved", "pending", "declined"] },
   { key: "room", label: "Room posts", statuses: ["approved", "pending", "declined"] },
 ];

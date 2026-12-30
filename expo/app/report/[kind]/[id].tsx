@@ -46,7 +46,8 @@ function ReportForm({ kind, id }: { kind: (typeof kinds)[string]; id: string }) 
         message: "Thank you. The post is hidden while we review it.",
         duration: 6000,
       });
-      router.dismissTo(`/${kind.feed}`);
+      // Ministries have no list page of their own: they live on the home page.
+      router.dismissTo(kind.feed === "ministries" ? "/" : `/${kind.feed}`);
     } catch (failure) {
       const status = failure instanceof ApiError ? failure.status : 0;
       setError(

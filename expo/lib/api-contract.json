@@ -1285,7 +1285,7 @@
     "src/lib/church-register.server.ts": "sha256:26bd58c24eaf96293e9f4e858745e56f72ee8defac825fa4725ee65c8c373a30",
     "src/lib/emails/ActivityAlertEmail.tsx": "sha256:025aa6d8b55df6af605ec513d370f0da577c18b1b83ddd652ef4eceeb20465f8",
     "src/lib/meetup-reminders.server.ts": "sha256:4dabd4820491678065075e866618a97fa4d6a4a6534b9dc0600d5e075f3c37b6",
-    "src/lib/report.server.ts": "sha256:f38c080cfac9d2775a0639451d982b53c2798a7d5898fcb579387499ca88b081",
+    "src/lib/report.server.ts": "sha256:9d8903c1aabf684fca80ffbf35618f36827f361fcc5771510d070f4339a6081c",
     "src/lib/social.server.ts": "sha256:7d50b19b9245e26094490a93051da78094de7e794473272c0854a34a6a491603",
     "src/lib/supabase-auth-api.server.ts": "sha256:ef4eb2aba0cab401a98c3f07bc1e8b3a748971547d926c8e2f48db452efbd640",
     "src/routes/api/public/activity-alert.ts": "sha256:f970c4b3df1d7ed31d7ff4b9ba6c6deaf20ac564e8ae7d3fdf1b8d23a67e67ce",
@@ -1296,7 +1296,7 @@
     "src/routes/api/public/app-my-posts.ts": "sha256:47280875803845f9ba8206809e0bbb8a53da6ba8f6cc76d70c4b3965ce2d9f72",
     "src/routes/api/public/app-needs.ts": "sha256:ae0bfa4b524a1e1076f8a403220121a1f50e2eb03f7a55201f39a4ea9186266b",
     "src/routes/api/public/app-prayers.ts": "sha256:ee74aa06d4c9c7f7859fe808b218e68ad2ba18dcf9ca48c620bb5dffba1f688a",
-    "src/routes/api/public/app-reports.ts": "sha256:3723c9038555e36bcf33c0dcf5716a83b5ac46c2b300bda5570ae512dde7b370",
+    "src/routes/api/public/app-reports.ts": "sha256:6c8cb2e90ff926c68cc8a4873f543ce90a1c8677edaee3a3b853e032c235eeb1",
     "src/routes/api/public/meetup-reminders.ts": "sha256:15dede22959b3413d50ff56059b48ae5c069bd569e12bcc56034d8f36fd89040",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b",
     "src/start.ts": "sha256:f3f07f1f6afe27708dd41bb992e3c7c470892d44a75c32eebe57abb6327ff28f"

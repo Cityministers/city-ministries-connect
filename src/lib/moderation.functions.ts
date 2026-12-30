@@ -237,6 +237,13 @@ export const adminListReports = createServerFn({ method: "GET" })
       for (const r of data ?? []) labels.set(r.id, `Ministry — ${r.short_title}`);
     }
 
+    // A prayer reported from the phone app is filed as "other" with the prayer's id.
+    const otherIds = rows.filter((r) => r.target_type === "other" && r.target_id).map((r) => r.target_id!);
+    if (otherIds.length) {
+      const { data } = await supabaseAdmin.from("prayers").select("id, short_title").in("id", otherIds);
+      for (const r of data ?? []) labels.set(r.id, `Prayer — ${r.short_title}`);
+    }
+
     return rows.map((r) => ({
       id: r.id,
       trackingCode: r.tracking_code,
