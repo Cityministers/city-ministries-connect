@@ -55,6 +55,7 @@ export interface ListMinistriesOutput {
     lng: number | null;
     verseRef: string | null;
     verseText: string | null;
+    wayId: string | null;
   }[];
 }
 export function listMinistries(): Promise<ListMinistriesOutput> {
@@ -72,6 +73,7 @@ export interface ListNeedsOutput {
     lng: number | null;
     verseRef: string | null;
     verseText: string | null;
+    wayId: string | null;
   }[];
 }
 export function listNeeds(): Promise<ListNeedsOutput> {
@@ -89,6 +91,7 @@ export interface ListPrayersOutput {
     lng: number | null;
     verseRef: string | null;
     verseText: string | null;
+    wayId: string | null;
   }[];
 }
 export function listPrayers(): Promise<ListPrayersOutput> {

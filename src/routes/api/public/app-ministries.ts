@@ -14,7 +14,7 @@ export const Route = createFileRoute("/api/public/app-ministries")({
         handler: async ({ supabase }) => {
           const { data, error } = await supabase
             .from("user_ministries")
-            .select("id, owner_id, short_title, title, description, city, zip, lat, lng, motivation_ref, motivation_text")
+            .select("id, owner_id, short_title, title, description, city, zip, lat, lng, icon_id, motivation_ref, motivation_text")
             .order("updated_at", { ascending: false })
             .order("id", { ascending: true })
             .limit(200);
@@ -35,6 +35,7 @@ export const Route = createFileRoute("/api/public/app-ministries")({
               lng: row.lng,
               verseRef: row.motivation_ref ?? null,
               verseText: row.motivation_text ?? null,
+              wayId: row.icon_id ?? null,
             })),
           };
         },

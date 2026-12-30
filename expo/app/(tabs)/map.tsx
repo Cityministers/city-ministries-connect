@@ -41,10 +41,10 @@ export default function MapScreen() {
   const pins = useMemo<Pin[]>(() => {
     const rows =
       kind === "churches"
-        ? (feed.data?.churches ?? []).map((c) => ({ id: c.id, title: c.name, lat: c.lat, lng: c.lng }))
-        : (feed.data?.posts ?? []).map((p) => ({ id: p.id, title: p.title, lat: p.lat, lng: p.lng }));
+        ? (feed.data?.churches ?? []).map((c) => ({ id: c.id, title: c.name, lat: c.lat, lng: c.lng, wayId: null }))
+        : (feed.data?.posts ?? []).map((p) => ({ id: p.id, title: p.title, lat: p.lat, lng: p.lng, wayId: p.wayId ?? null }));
     return rows.flatMap((row) =>
-      row.lat !== null && row.lng !== null ? [{ id: row.id, kind, title: row.title, lat: row.lat, lng: row.lng }] : [],
+      row.lat !== null && row.lng !== null ? [{ id: row.id, kind, title: row.title, lat: row.lat, lng: row.lng, wayId: row.wayId }] : [],
     );
   }, [feed.data, kind]);
 

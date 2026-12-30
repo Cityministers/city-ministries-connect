@@ -11,6 +11,8 @@ export const AppPost = z.object({
   lng: z.number().nullable(),
   verseRef: z.string().nullable(),
   verseText: z.string().nullable(),
+  /** The way to minister this post was started from, so the app can draw that ministry's own icon. */
+  wayId: z.string().nullable().default(null),
 });
 
 export const AppChurch = z.object({
