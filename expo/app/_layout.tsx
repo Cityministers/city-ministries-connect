@@ -292,6 +292,42 @@ export default function RootLayout() {
                           }}
                         />
                         <Stack.Screen
+                          name="contact/[id]"
+                          options={{
+                            headerShown: true,
+                            title: "",
+                            headerBackTitle: "Back",
+                            headerShadowVisible: false,
+                          }}
+                        />
+                        <Stack.Screen
+                          name="messages/index"
+                          options={{
+                            headerShown: true,
+                            title: "",
+                            headerBackTitle: "Back",
+                            headerShadowVisible: false,
+                          }}
+                        />
+                        <Stack.Screen
+                          name="messages/[id]"
+                          options={{
+                            headerShown: true,
+                            title: "",
+                            headerBackTitle: "Back",
+                            headerShadowVisible: false,
+                          }}
+                        />
+                        <Stack.Screen
+                          name="friends"
+                          options={{
+                            headerShown: true,
+                            title: "",
+                            headerBackTitle: "Back",
+                            headerShadowVisible: false,
+                          }}
+                        />
+                        <Stack.Screen
                           name="free-item/[id]"
                           options={{
                             headerShown: true,

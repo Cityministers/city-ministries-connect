@@ -44,3 +44,6 @@ export const freeLimits = {
   description: 400,
   photoBytes: 700_000,
 } as const;
+
+/** One message to another member; the website's own limit. */
+export const chatLimits = { body: { min: 1, max: 1000 } } as const;

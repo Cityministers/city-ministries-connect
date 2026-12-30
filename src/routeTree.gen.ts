@@ -57,14 +57,18 @@ import { Route as ApiPublicAppBlocksRouteImport } from './routes/api/public/app-
 import { Route as ApiPublicAppChurchRouteImport } from './routes/api/public/app-church'
 import { Route as ApiPublicAppChurchRequestsRouteImport } from './routes/api/public/app-church-requests'
 import { Route as ApiPublicAppChurchesRouteImport } from './routes/api/public/app-churches'
+import { Route as ApiPublicAppConversationRouteImport } from './routes/api/public/app-conversation'
 import { Route as ApiPublicAppFreeItemsRouteImport } from './routes/api/public/app-free-items'
+import { Route as ApiPublicAppFriendsRouteImport } from './routes/api/public/app-friends'
 import { Route as ApiPublicAppHomeRouteImport } from './routes/api/public/app-home'
 import { Route as ApiPublicAppMeRouteImport } from './routes/api/public/app-me'
+import { Route as ApiPublicAppMessagesRouteImport } from './routes/api/public/app-messages'
 import { Route as ApiPublicAppMinistersRouteImport } from './routes/api/public/app-ministers'
 import { Route as ApiPublicAppMinistriesRouteImport } from './routes/api/public/app-ministries'
 import { Route as ApiPublicAppMyPostsRouteImport } from './routes/api/public/app-my-posts'
 import { Route as ApiPublicAppNeedsRouteImport } from './routes/api/public/app-needs'
 import { Route as ApiPublicAppNotificationsRouteImport } from './routes/api/public/app-notifications'
+import { Route as ApiPublicAppPeopleRouteImport } from './routes/api/public/app-people'
 import { Route as ApiPublicAppPrayersRouteImport } from './routes/api/public/app-prayers'
 import { Route as ApiPublicAppReportsRouteImport } from './routes/api/public/app-reports'
 import { Route as ApiPublicAppTeamMessagesRouteImport } from './routes/api/public/app-team-messages'
@@ -317,9 +321,20 @@ const ApiPublicAppChurchesRoute = ApiPublicAppChurchesRouteImport.update({
   path: '/api/public/app-churches',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicAppConversationRoute =
+  ApiPublicAppConversationRouteImport.update({
+    id: '/api/public/app-conversation',
+    path: '/api/public/app-conversation',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicAppFreeItemsRoute = ApiPublicAppFreeItemsRouteImport.update({
   id: '/api/public/app-free-items',
   path: '/api/public/app-free-items',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicAppFriendsRoute = ApiPublicAppFriendsRouteImport.update({
+  id: '/api/public/app-friends',
+  path: '/api/public/app-friends',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicAppHomeRoute = ApiPublicAppHomeRouteImport.update({
@@ -330,6 +345,11 @@ const ApiPublicAppHomeRoute = ApiPublicAppHomeRouteImport.update({
 const ApiPublicAppMeRoute = ApiPublicAppMeRouteImport.update({
   id: '/api/public/app-me',
   path: '/api/public/app-me',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicAppMessagesRoute = ApiPublicAppMessagesRouteImport.update({
+  id: '/api/public/app-messages',
+  path: '/api/public/app-messages',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicAppMinistersRoute = ApiPublicAppMinistersRouteImport.update({
@@ -358,6 +378,11 @@ const ApiPublicAppNotificationsRoute =
     path: '/api/public/app-notifications',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicAppPeopleRoute = ApiPublicAppPeopleRouteImport.update({
+  id: '/api/public/app-people',
+  path: '/api/public/app-people',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicAppPrayersRoute = ApiPublicAppPrayersRouteImport.update({
   id: '/api/public/app-prayers',
   path: '/api/public/app-prayers',
@@ -444,14 +469,18 @@ export interface FileRoutesByFullPath {
   '/api/public/app-church': typeof ApiPublicAppChurchRoute
   '/api/public/app-church-requests': typeof ApiPublicAppChurchRequestsRoute
   '/api/public/app-churches': typeof ApiPublicAppChurchesRoute
+  '/api/public/app-conversation': typeof ApiPublicAppConversationRoute
   '/api/public/app-free-items': typeof ApiPublicAppFreeItemsRoute
+  '/api/public/app-friends': typeof ApiPublicAppFriendsRoute
   '/api/public/app-home': typeof ApiPublicAppHomeRoute
   '/api/public/app-me': typeof ApiPublicAppMeRoute
+  '/api/public/app-messages': typeof ApiPublicAppMessagesRoute
   '/api/public/app-ministers': typeof ApiPublicAppMinistersRoute
   '/api/public/app-ministries': typeof ApiPublicAppMinistriesRoute
   '/api/public/app-my-posts': typeof ApiPublicAppMyPostsRoute
   '/api/public/app-needs': typeof ApiPublicAppNeedsRoute
   '/api/public/app-notifications': typeof ApiPublicAppNotificationsRoute
+  '/api/public/app-people': typeof ApiPublicAppPeopleRoute
   '/api/public/app-prayers': typeof ApiPublicAppPrayersRoute
   '/api/public/app-reports': typeof ApiPublicAppReportsRoute
   '/api/public/app-team-messages': typeof ApiPublicAppTeamMessagesRoute
@@ -508,14 +537,18 @@ export interface FileRoutesByTo {
   '/api/public/app-church': typeof ApiPublicAppChurchRoute
   '/api/public/app-church-requests': typeof ApiPublicAppChurchRequestsRoute
   '/api/public/app-churches': typeof ApiPublicAppChurchesRoute
+  '/api/public/app-conversation': typeof ApiPublicAppConversationRoute
   '/api/public/app-free-items': typeof ApiPublicAppFreeItemsRoute
+  '/api/public/app-friends': typeof ApiPublicAppFriendsRoute
   '/api/public/app-home': typeof ApiPublicAppHomeRoute
   '/api/public/app-me': typeof ApiPublicAppMeRoute
+  '/api/public/app-messages': typeof ApiPublicAppMessagesRoute
   '/api/public/app-ministers': typeof ApiPublicAppMinistersRoute
   '/api/public/app-ministries': typeof ApiPublicAppMinistriesRoute
   '/api/public/app-my-posts': typeof ApiPublicAppMyPostsRoute
   '/api/public/app-needs': typeof ApiPublicAppNeedsRoute
   '/api/public/app-notifications': typeof ApiPublicAppNotificationsRoute
+  '/api/public/app-people': typeof ApiPublicAppPeopleRoute
   '/api/public/app-prayers': typeof ApiPublicAppPrayersRoute
   '/api/public/app-reports': typeof ApiPublicAppReportsRoute
   '/api/public/app-team-messages': typeof ApiPublicAppTeamMessagesRoute
@@ -574,14 +607,18 @@ export interface FileRoutesById {
   '/api/public/app-church': typeof ApiPublicAppChurchRoute
   '/api/public/app-church-requests': typeof ApiPublicAppChurchRequestsRoute
   '/api/public/app-churches': typeof ApiPublicAppChurchesRoute
+  '/api/public/app-conversation': typeof ApiPublicAppConversationRoute
   '/api/public/app-free-items': typeof ApiPublicAppFreeItemsRoute
+  '/api/public/app-friends': typeof ApiPublicAppFriendsRoute
   '/api/public/app-home': typeof ApiPublicAppHomeRoute
   '/api/public/app-me': typeof ApiPublicAppMeRoute
+  '/api/public/app-messages': typeof ApiPublicAppMessagesRoute
   '/api/public/app-ministers': typeof ApiPublicAppMinistersRoute
   '/api/public/app-ministries': typeof ApiPublicAppMinistriesRoute
   '/api/public/app-my-posts': typeof ApiPublicAppMyPostsRoute
   '/api/public/app-needs': typeof ApiPublicAppNeedsRoute
   '/api/public/app-notifications': typeof ApiPublicAppNotificationsRoute
+  '/api/public/app-people': typeof ApiPublicAppPeopleRoute
   '/api/public/app-prayers': typeof ApiPublicAppPrayersRoute
   '/api/public/app-reports': typeof ApiPublicAppReportsRoute
   '/api/public/app-team-messages': typeof ApiPublicAppTeamMessagesRoute
@@ -640,14 +677,18 @@ export interface FileRouteTypes {
     | '/api/public/app-church'
     | '/api/public/app-church-requests'
     | '/api/public/app-churches'
+    | '/api/public/app-conversation'
     | '/api/public/app-free-items'
+    | '/api/public/app-friends'
     | '/api/public/app-home'
     | '/api/public/app-me'
+    | '/api/public/app-messages'
     | '/api/public/app-ministers'
     | '/api/public/app-ministries'
     | '/api/public/app-my-posts'
     | '/api/public/app-needs'
     | '/api/public/app-notifications'
+    | '/api/public/app-people'
     | '/api/public/app-prayers'
     | '/api/public/app-reports'
     | '/api/public/app-team-messages'
@@ -704,14 +745,18 @@ export interface FileRouteTypes {
     | '/api/public/app-church'
     | '/api/public/app-church-requests'
     | '/api/public/app-churches'
+    | '/api/public/app-conversation'
     | '/api/public/app-free-items'
+    | '/api/public/app-friends'
     | '/api/public/app-home'
     | '/api/public/app-me'
+    | '/api/public/app-messages'
     | '/api/public/app-ministers'
     | '/api/public/app-ministries'
     | '/api/public/app-my-posts'
     | '/api/public/app-needs'
     | '/api/public/app-notifications'
+    | '/api/public/app-people'
     | '/api/public/app-prayers'
     | '/api/public/app-reports'
     | '/api/public/app-team-messages'
@@ -769,14 +814,18 @@ export interface FileRouteTypes {
     | '/api/public/app-church'
     | '/api/public/app-church-requests'
     | '/api/public/app-churches'
+    | '/api/public/app-conversation'
     | '/api/public/app-free-items'
+    | '/api/public/app-friends'
     | '/api/public/app-home'
     | '/api/public/app-me'
+    | '/api/public/app-messages'
     | '/api/public/app-ministers'
     | '/api/public/app-ministries'
     | '/api/public/app-my-posts'
     | '/api/public/app-needs'
     | '/api/public/app-notifications'
+    | '/api/public/app-people'
     | '/api/public/app-prayers'
     | '/api/public/app-reports'
     | '/api/public/app-team-messages'
@@ -821,14 +870,18 @@ export interface RootRouteChildren {
   ApiPublicAppChurchRoute: typeof ApiPublicAppChurchRoute
   ApiPublicAppChurchRequestsRoute: typeof ApiPublicAppChurchRequestsRoute
   ApiPublicAppChurchesRoute: typeof ApiPublicAppChurchesRoute
+  ApiPublicAppConversationRoute: typeof ApiPublicAppConversationRoute
   ApiPublicAppFreeItemsRoute: typeof ApiPublicAppFreeItemsRoute
+  ApiPublicAppFriendsRoute: typeof ApiPublicAppFriendsRoute
   ApiPublicAppHomeRoute: typeof ApiPublicAppHomeRoute
   ApiPublicAppMeRoute: typeof ApiPublicAppMeRoute
+  ApiPublicAppMessagesRoute: typeof ApiPublicAppMessagesRoute
   ApiPublicAppMinistersRoute: typeof ApiPublicAppMinistersRoute
   ApiPublicAppMinistriesRoute: typeof ApiPublicAppMinistriesRoute
   ApiPublicAppMyPostsRoute: typeof ApiPublicAppMyPostsRoute
   ApiPublicAppNeedsRoute: typeof ApiPublicAppNeedsRoute
   ApiPublicAppNotificationsRoute: typeof ApiPublicAppNotificationsRoute
+  ApiPublicAppPeopleRoute: typeof ApiPublicAppPeopleRoute
   ApiPublicAppPrayersRoute: typeof ApiPublicAppPrayersRoute
   ApiPublicAppReportsRoute: typeof ApiPublicAppReportsRoute
   ApiPublicAppTeamMessagesRoute: typeof ApiPublicAppTeamMessagesRoute
@@ -1176,11 +1229,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicAppChurchesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/app-conversation': {
+      id: '/api/public/app-conversation'
+      path: '/api/public/app-conversation'
+      fullPath: '/api/public/app-conversation'
+      preLoaderRoute: typeof ApiPublicAppConversationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/app-free-items': {
       id: '/api/public/app-free-items'
       path: '/api/public/app-free-items'
       fullPath: '/api/public/app-free-items'
       preLoaderRoute: typeof ApiPublicAppFreeItemsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/app-friends': {
+      id: '/api/public/app-friends'
+      path: '/api/public/app-friends'
+      fullPath: '/api/public/app-friends'
+      preLoaderRoute: typeof ApiPublicAppFriendsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/app-home': {
@@ -1195,6 +1262,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/app-me'
       fullPath: '/api/public/app-me'
       preLoaderRoute: typeof ApiPublicAppMeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/app-messages': {
+      id: '/api/public/app-messages'
+      path: '/api/public/app-messages'
+      fullPath: '/api/public/app-messages'
+      preLoaderRoute: typeof ApiPublicAppMessagesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/app-ministers': {
@@ -1230,6 +1304,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/app-notifications'
       fullPath: '/api/public/app-notifications'
       preLoaderRoute: typeof ApiPublicAppNotificationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/app-people': {
+      id: '/api/public/app-people'
+      path: '/api/public/app-people'
+      fullPath: '/api/public/app-people'
+      preLoaderRoute: typeof ApiPublicAppPeopleRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/app-prayers': {
@@ -1358,14 +1439,18 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicAppChurchRoute: ApiPublicAppChurchRoute,
   ApiPublicAppChurchRequestsRoute: ApiPublicAppChurchRequestsRoute,
   ApiPublicAppChurchesRoute: ApiPublicAppChurchesRoute,
+  ApiPublicAppConversationRoute: ApiPublicAppConversationRoute,
   ApiPublicAppFreeItemsRoute: ApiPublicAppFreeItemsRoute,
+  ApiPublicAppFriendsRoute: ApiPublicAppFriendsRoute,
   ApiPublicAppHomeRoute: ApiPublicAppHomeRoute,
   ApiPublicAppMeRoute: ApiPublicAppMeRoute,
+  ApiPublicAppMessagesRoute: ApiPublicAppMessagesRoute,
   ApiPublicAppMinistersRoute: ApiPublicAppMinistersRoute,
   ApiPublicAppMinistriesRoute: ApiPublicAppMinistriesRoute,
   ApiPublicAppMyPostsRoute: ApiPublicAppMyPostsRoute,
   ApiPublicAppNeedsRoute: ApiPublicAppNeedsRoute,
   ApiPublicAppNotificationsRoute: ApiPublicAppNotificationsRoute,
+  ApiPublicAppPeopleRoute: ApiPublicAppPeopleRoute,
   ApiPublicAppPrayersRoute: ApiPublicAppPrayersRoute,
   ApiPublicAppReportsRoute: ApiPublicAppReportsRoute,
   ApiPublicAppTeamMessagesRoute: ApiPublicAppTeamMessagesRoute,

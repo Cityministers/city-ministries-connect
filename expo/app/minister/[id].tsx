@@ -5,6 +5,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { TextLink } from "@/components/Form";
 import { KindBadge } from "@/components/KindBadge";
 import { MinisterFace } from "@/components/MinisterShelf";
+import { PersonActions } from "@/components/PersonActions";
+import { useHome } from "@/lib/home";
 import { fonts } from "@/lib/kinds";
 import { readable } from "@/lib/layout";
 import { ministerName, useMinisters } from "@/lib/ministers";
@@ -16,6 +18,7 @@ export default function MinisterScreen() {
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
   const ministers = useMinisters();
+  const home = useHome();
   // A new post changes which ministry names a person, so any of theirs finds them.
   const person = ministers.people?.find(
     (entry) => entry.id === id || entry.offers.some((offer) => offer.id === id),
@@ -53,6 +56,18 @@ export default function MinisterScreen() {
               <Text style={{ ...line, color: colors.mutedForeground }}>{person.place}</Text>
             ) : null}
           </View>
+          <PersonActions
+            id={person.id}
+            name={ministerName(person)}
+            shareText={[
+              `${ministerName(person)}${person.place ? ` in ${person.place}` : ""} is offering ${person.offers
+                .map((offer) => offer.title)
+                .join(", ")} on City Ministers.`,
+              home.data?.siteUrl,
+            ]
+              .filter(Boolean)
+              .join(" ")}
+          />
           <Text
             accessibilityRole="header"
             style={{

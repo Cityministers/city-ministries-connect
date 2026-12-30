@@ -107,7 +107,8 @@ export const listMyConversations = createServerFn({ method: "GET" })
             : "📅 Meetup request · Tap to accept or decline";
         })(),
         lastMessageAt: c.last_message_at,
-        unread: Boolean(last && lastRead && last.created_at > lastRead) || Boolean(last && !lastRead),
+        unread:
+          Boolean(last && lastRead && last.created_at > lastRead) || Boolean(last && !lastRead),
       });
     }
     return out;
@@ -207,69 +208,14 @@ export const startConversation = createServerFn({ method: "POST" })
       .parse(data),
   )
   .handler(async ({ data, context }) => {
-    const { getPostOwner, notifyUser, displayNameOf } = await import("./social.server");
-    const owner = await getPostOwner(data.postType, data.postId);
-    if (!owner) throw new Error("That post is no longer available.");
-    if (data.postType === "need") {
-      const { data: need } = await context.supabase.from("user_needs").select("status").eq("id", data.postId).maybeSingle();
-      if (need?.status !== "active") throw new Error("This need has already been met.");
-    }
-    if (owner.ownerId === context.userId) throw new Error("This is your own post.");
-    const { blockedBetween } = await import("./blocks.server");
-    if (await blockedBetween(context.userId, owner.ownerId)) throw new Error("You can't message this member.");
-
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-
-    // Reuse an existing thread about this post between these two people.
-    const { data: mine } = await supabaseAdmin
-      .from("conversation_participants")
-      .select("conversation_id")
-      .eq("user_id", context.userId);
-    const myIds = (mine ?? []).map((m) => m.conversation_id);
-    let conversationId: string | null = null;
-    if (myIds.length > 0) {
-      const { data: shared } = await supabaseAdmin
-        .from("conversation_participants")
-        .select("conversation_id")
-        .eq("user_id", owner.ownerId)
-        .in("conversation_id", myIds);
-      const sharedIds = (shared ?? []).map((s) => s.conversation_id);
-      if (sharedIds.length > 0) {
-        const { data: existing } = await supabaseAdmin
-          .from("conversations")
-          .select("id")
-          .in("id", sharedIds)
-          .eq("post_type", data.postType)
-          .eq("post_id", data.postId)
-          .maybeSingle();
-        conversationId = existing?.id ?? null;
-      }
-    }
-
-    if (!conversationId) {
-      const { data: convo, error } = await supabaseAdmin
-        .from("conversations")
-        .insert({ post_type: data.postType, post_id: data.postId })
-        .select("id")
-        .single();
-      if (error) throw new Error(error.message);
-      conversationId = convo.id;
-      await supabaseAdmin.from("conversation_participants").insert([
-        { conversation_id: conversationId, user_id: context.userId },
-        { conversation_id: conversationId, user_id: owner.ownerId },
-      ]);
-    }
-
-    await sendMessageRow(conversationId, context.userId, data.body);
-    await notifyUser({
-      userId: owner.ownerId,
-      actorId: context.userId,
-      kind: "message",
-      title: `${await displayNameOf(context.userId)} sent you a message`,
-      body: data.body.slice(0, 140),
-      link: `/messages/${conversationId}`,
-    });
-    await maybeDemoReply(conversationId, owner.ownerId, context.userId);
+    const { startConversationAbout } = await import("./conversations.server");
+    const conversationId = await startConversationAbout(
+      context.supabase,
+      context.userId,
+      data.postType,
+      data.postId,
+      data.body,
+    );
     return { conversationId };
   });
 
@@ -284,110 +230,7 @@ export const sendMessage = createServerFn({ method: "POST" })
       .parse(data),
   )
   .handler(async ({ data, context }) => {
-    // No message passes between two members when either has blocked the other.
-    const { data: mine } = await context.supabase
-      .from("conversation_participants")
-      .select("conversation_id")
-      .eq("conversation_id", data.conversationId)
-      .eq("user_id", context.userId)
-      .maybeSingle();
-    if (!mine) throw new Error("That conversation is no longer available.");
-    const { supabaseAdmin: admin } = await import("@/integrations/supabase/client.server");
-    const { data: others } = await admin
-      .from("conversation_participants")
-      .select("user_id")
-      .eq("conversation_id", data.conversationId)
-      .neq("user_id", context.userId);
-    const { blockedBetween } = await import("./blocks.server");
-    for (const person of others ?? []) {
-      if (await blockedBetween(context.userId, person.user_id)) throw new Error("You can't message this member.");
-    }
-
-    const { error } = await context.supabase.from("messages").insert({
-      conversation_id: data.conversationId,
-      sender_id: context.userId,
-      body: data.body,
-    });
-    if (error) throw new Error(error.message);
-
-    await context.supabase
-      .from("conversations")
-      .update({ last_message_at: new Date().toISOString() })
-      .eq("id", data.conversationId);
-
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: other } = await supabaseAdmin
-      .from("conversation_participants")
-      .select("user_id")
-      .eq("conversation_id", data.conversationId)
-      .neq("user_id", context.userId)
-      .maybeSingle();
-
-    if (other) {
-      const { notifyUser, displayNameOf } = await import("./social.server");
-      await notifyUser({
-        userId: other.user_id,
-        actorId: context.userId,
-        kind: "message",
-        title: `${await displayNameOf(context.userId)} sent you a message`,
-        body: data.body.slice(0, 140),
-        link: `/messages/${data.conversationId}`,
-      });
-      await maybeDemoReply(data.conversationId, other.user_id, context.userId);
-    }
+    const { sendMessageIn } = await import("./conversations.server");
+    await sendMessageIn(context.supabase, context.userId, data.conversationId, data.body);
     return { ok: true };
   });
-
-/**
- * Sample neighbours (demo profiles) answer back once, so visitors can see a
- * real two-way conversation while testing.
- */
-async function maybeDemoReply(conversationId: string, otherUserId: string, toUserId: string) {
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { data: profile } = await supabaseAdmin
-    .from("profiles")
-    .select("display_name, is_demo")
-    .eq("id", otherUserId)
-    .maybeSingle();
-  if (!profile?.is_demo) return;
-
-  // Only auto-answer when they haven't spoken in this thread yet.
-  const { data: already } = await supabaseAdmin
-    .from("messages")
-    .select("id")
-    .eq("conversation_id", conversationId)
-    .eq("sender_id", otherUserId)
-    .limit(1);
-  if ((already ?? []).length > 0) return;
-
-  const name = profile.display_name || "A neighbor";
-  const replies = [
-    "Thanks so much for reaching out! I'd love to help. What day works best for you?",
-    "Hi neighbor! Yes, I'm still available. Tell me a little more about what you need.",
-    "So glad you messaged. I'm usually free evenings and Saturday mornings — does either work?",
-    "Praise God, happy to connect! Let me know where you're at and we'll set something up.",
-  ];
-  const body = replies[Math.floor(Math.random() * replies.length)]!;
-  await sendMessageRow(conversationId, otherUserId, body);
-
-  const { notifyUser } = await import("./social.server");
-  await notifyUser({
-    userId: toUserId,
-    actorId: otherUserId,
-    kind: "message",
-    title: `${name} replied to your message`,
-    body,
-    link: `/messages/${conversationId}`,
-  });
-}
-
-async function sendMessageRow(conversationId: string, senderId: string, body: string) {
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  await supabaseAdmin
-    .from("messages")
-    .insert({ conversation_id: conversationId, sender_id: senderId, body });
-  await supabaseAdmin
-    .from("conversations")
-    .update({ last_message_at: new Date().toISOString() })
-    .eq("id", conversationId);
-}

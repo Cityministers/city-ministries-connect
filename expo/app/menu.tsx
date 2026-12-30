@@ -102,6 +102,17 @@ export default function MenuScreen() {
       <Row icon="bell" label="Notifications" onPress={() => router.push("/notifications")} />
       {signedIn ? (
         <Row
+          icon="bubble.left"
+          android="chat"
+          label="Messages"
+          onPress={() => router.push("/messages")}
+        />
+      ) : null}
+      {signedIn ? (
+        <Row icon="person.2" label="Friends" onPress={() => router.push("/friends")} />
+      ) : null}
+      {signedIn ? (
+        <Row
           icon="person.crop.circle.badge.xmark"
           android="block"
           label="Blocked members"

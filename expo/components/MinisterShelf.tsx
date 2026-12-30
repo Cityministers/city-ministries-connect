@@ -45,13 +45,9 @@ export function MinisterFace({ url, size }: { url: string | null; size: number }
 }
 
 /** Where a tap on a person goes: straight to their one ministry, or to the list of all of them. */
+/** Every person opens their own page: that is where Contact, Amen, Follow and Add friend live. */
 function openMinister(person: Minister) {
-  const only = person.offers.length === 1 ? person.offers[0] : undefined;
-  if (only) {
-    router.push({ pathname: "/post/[kind]/[id]", params: { kind: "ministries", id: only.id } });
-  } else {
-    router.push({ pathname: "/minister/[id]", params: { id: person.id } });
-  }
+  router.push({ pathname: "/minister/[id]", params: { id: person.id } });
 }
 
 function MinisterCard({ person }: { person: Minister }) {

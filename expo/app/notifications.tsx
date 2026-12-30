@@ -9,21 +9,7 @@ import { fonts } from "@/lib/kinds";
 import { readable } from "@/lib/layout";
 import { useNotices, type Notice } from "@/lib/notices";
 import { useThemeColors } from "@/lib/theme";
-
-function when(iso: string): string {
-  const minutes = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
-  if (minutes < 1) return "Just now";
-  if (minutes < 60) return `${minutes} min ago`;
-  const hours = Math.round(minutes / 60);
-  if (hours < 24) return hours === 1 ? "1 hour ago" : `${hours} hours ago`;
-  const days = Math.round(hours / 24);
-  if (days < 7) return days === 1 ? "Yesterday" : `${days} days ago`;
-  return new Date(iso).toLocaleDateString(undefined, {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-}
+import { when } from "@/lib/when";
 
 function NoticeRow({ notice }: { notice: Notice }) {
   const colors = useThemeColors();
@@ -71,12 +57,30 @@ function NoticeRow({ notice }: { notice: Notice }) {
   );
   // The server names the page; a page this version doesn't have opens nothing.
   const church = /^church\/([0-9a-f-]{36})$/.exec(notice.opens)?.[1];
-  if (notice.opens !== "needs" && !church) return body;
+  const chat = /^messages\/([0-9a-f-]{36})$/.exec(notice.opens)?.[1];
+  const place = church
+    ? "the church's page"
+    : chat
+      ? "the conversation"
+      : notice.opens === "friends"
+        ? "Friends"
+        : notice.opens === "needs"
+          ? "Needs"
+          : "";
+  if (!place) return body;
   return (
     <Pressable
-      onPress={() => (church ? router.push(`/church/${church}`) : router.navigate("/needs"))}
+      onPress={() =>
+        church
+          ? router.push(`/church/${church}`)
+          : chat
+            ? router.push(`/messages/${chat}`)
+            : notice.opens === "friends"
+              ? router.push("/friends")
+              : router.navigate("/needs")
+      }
       accessibilityRole="button"
-      accessibilityLabel={`${notice.title}. Opens ${church ? "the church's page" : "Needs"}.`}
+      accessibilityLabel={`${notice.title}. Opens ${place}.`}
       className="active:opacity-80"
     >
       {body}

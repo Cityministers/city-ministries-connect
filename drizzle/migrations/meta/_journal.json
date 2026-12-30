@@ -78,6 +78,20 @@
       "when": 1798623886807,
       "tag": "0010_church_free_items_approve_guard",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798626606793,
+      "tag": "0011_member_amens_and_friends",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798627128967,
+      "tag": "0012_amens_and_friends_server_only_adds",
+      "breakpoints": true
     }
   ]
 }

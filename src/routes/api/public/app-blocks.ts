@@ -41,12 +41,32 @@ export const Route = createFileRoute("/api/public/app-blocks")({
         handler: async ({ input, supabase, userId }) => {
           const found =
             input.kind === "need"
-              ? await supabase.from("user_needs").select("owner_id").eq("id", input.id).eq("status", "active").maybeSingle()
+              ? await supabase
+                  .from("user_needs")
+                  .select("owner_id")
+                  .eq("id", input.id)
+                  .eq("status", "active")
+                  .maybeSingle()
               : input.kind === "ministry"
-                ? await supabase.from("user_ministries").select("owner_id").eq("id", input.id).eq("status", "active").maybeSingle()
+                ? await supabase
+                    .from("user_ministries")
+                    .select("owner_id")
+                    .eq("id", input.id)
+                    .eq("status", "active")
+                    .maybeSingle()
                 : input.kind === "free"
-                  ? await supabase.from("church_free_items").select("owner_id").eq("id", input.id).eq("status", "active").maybeSingle()
-                  : await supabase.from("prayers").select("owner_id, anonymous").eq("id", input.id).eq("status", "active").maybeSingle();
+                  ? await supabase
+                      .from("church_free_items")
+                      .select("owner_id")
+                      .eq("id", input.id)
+                      .eq("status", "active")
+                      .maybeSingle()
+                  : await supabase
+                      .from("prayers")
+                      .select("owner_id, anonymous")
+                      .eq("id", input.id)
+                      .eq("status", "active")
+                      .maybeSingle();
           if (!found.data) throw apiError(404, "This post is no longer available.");
           const blockedId = found.data.owner_id;
           if (blockedId === userId) throw apiError(400, "This is your own post.");
@@ -57,7 +77,12 @@ export const Route = createFileRoute("/api/public/app-blocks")({
             .insert({ blocker_id: userId, blocked_id: blockedId, hidden_name: hiddenName })
             .select("id")
             .single();
-          if (!error) return { id: row.id };
+          if (!error) {
+            // A block ends any friendship, request, follow or Amen between the two.
+            const { severTies } = await import("@/lib/people.server");
+            await severTies(userId, blockedId);
+            return { id: row.id };
+          }
           // Already blocked: answer with the block that exists.
           if (error.code === "23505") {
             const { data: existing } = await supabase
@@ -77,7 +102,11 @@ export const Route = createFileRoute("/api/public/app-blocks")({
         input: z.object({ id: z.uuid() }),
         output: z.object({ ok: z.boolean() }),
         handler: async ({ input, supabase, userId }) => {
-          const { error } = await supabase.from("member_blocks").delete().eq("id", input.id).eq("blocker_id", userId);
+          const { error } = await supabase
+            .from("member_blocks")
+            .delete()
+            .eq("id", input.id)
+            .eq("blocker_id", userId);
           if (error) throw error;
           return { ok: true };
         },

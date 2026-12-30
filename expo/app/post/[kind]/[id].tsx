@@ -127,6 +127,12 @@ export default function PostScreen() {
             </View>
           ) : null}
           <View className="mt-group">
+            {kind === "ministries" ? (
+              <TextLink
+                label="Message this member"
+                onPress={() => router.push({ pathname: "/contact/[id]", params: { id: post.id } })}
+              />
+            ) : null}
             <TextLink
               label="Report this post"
               onPress={() =>

@@ -83,3 +83,15 @@
 - [x] Community free board (home) shows only members' own items; a church's Free board lists an item only after the church approves it (giver can withdraw; church approves or declines; both get a notice)
 - [ ] Church moderators cannot approve free items yet (the church's owner only)
 - [ ] Not checked: free item approval on an iPhone
+
+## People, messages and friends in the app (Dec 30 2026)
+- [x] Donate button in the menu and at the bottom of home; not active yet (says "Donations are coming soon") — waits on the owner's choice of how people give and on Apple's rules for Venmo / Cash App
+- [x] A person's page: Contact, Amen (with a count), Follow, Add friend, Share; every featured person opens their page; "Message this member" on a ministry post
+- [x] Messages page (conversations, replies) and Friends page (accept, decline, cancel, remove) in the menu; message and friend notices open them
+- [x] A block ends friendship, requests, follows and Amens between two members and stops new ones
+- [ ] App: following a person does nothing yet beyond showing "Following" (no notice when they post)
+- [ ] App: Contact / Amen / Follow / Add friend for people who posted a need or a prayer, and for members with no active ministry (a person is reached through a ministry they offer)
+- [ ] App: meetup requests inside a conversation (website only)
+- [ ] Share sends words and the website address; there is no public page for one person to link to
+- [ ] Not checked: these buttons, the keyboard on the conversation page and the share sheet on an iPhone; two real members befriending each other end to end
+- [ ] Website: no Amen or friend buttons
