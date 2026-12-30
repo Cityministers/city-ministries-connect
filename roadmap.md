@@ -43,6 +43,7 @@
 - [ ] App: Apple checklist and store listing
 
 ## Dec 30 2026
+- [x] Access review follow-up: volunteer storage photos use entry-based addresses without member identifiers.
 - [x] Babysit ministry: owner's safety caution on the website popup and the app's ministry page
 - [x] Security: volunteer list, volunteer RSVPs, post comments and page wording no longer readable in full by anyone (1 grouped issue)
 - [ ] Publish the website so the live volunteer page shows its list again (the live site still reads the list the old way); waits on the owner

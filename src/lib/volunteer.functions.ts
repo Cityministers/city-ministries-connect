@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { volunteerAvatarUrl } from "./volunteer-avatar";
 
 const cityInput = z.object({ city: z.string().trim().min(1).max(80) });
 
@@ -58,7 +59,7 @@ export const getVolunteerBoard = createServerFn({ method: "GET" })
         id: s.id,
         displayName: s.display_name,
         city: s.city,
-        avatarUrl: s.user_id ? (avatarById.get(s.user_id) ?? null) : null,
+        avatarUrl: volunteerAvatarUrl(s.id, s.user_id ? (avatarById.get(s.user_id) ?? null) : null),
       })),
       rsvps: (rsvps ?? []).map((r) => ({ projectId: r.project_id, signupId: r.signup_id })),
     };
