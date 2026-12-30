@@ -60,6 +60,7 @@ import { Route as ApiPublicAppNeedsRouteImport } from './routes/api/public/app-n
 import { Route as ApiPublicAppPrayersRouteImport } from './routes/api/public/app-prayers'
 import { Route as ApiPublicMeetupRemindersRouteImport } from './routes/api/public/meetup-reminders'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
+import { Route as ApiVolunteerAvatarIdRouteImport } from './routes/api/volunteer-avatar.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -320,6 +321,11 @@ const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
   path: '/api/public/version',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiVolunteerAvatarIdRoute = ApiVolunteerAvatarIdRouteImport.update({
+  id: '/api/volunteer-avatar/$id',
+  path: '/api/volunteer-avatar/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -371,6 +377,7 @@ export interface FileRoutesByFullPath {
   '/api/public/app-prayers': typeof ApiPublicAppPrayersRoute
   '/api/public/meetup-reminders': typeof ApiPublicMeetupRemindersRoute
   '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/volunteer-avatar/$id': typeof ApiVolunteerAvatarIdRoute
   '/gifts/': typeof AuthenticatedGiftsIndexRoute
 }
 export interface FileRoutesByTo {
@@ -423,6 +430,7 @@ export interface FileRoutesByTo {
   '/api/public/app-prayers': typeof ApiPublicAppPrayersRoute
   '/api/public/meetup-reminders': typeof ApiPublicMeetupRemindersRoute
   '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/volunteer-avatar/$id': typeof ApiVolunteerAvatarIdRoute
   '/gifts': typeof AuthenticatedGiftsIndexRoute
 }
 export interface FileRoutesById {
@@ -477,6 +485,7 @@ export interface FileRoutesById {
   '/api/public/app-prayers': typeof ApiPublicAppPrayersRoute
   '/api/public/meetup-reminders': typeof ApiPublicMeetupRemindersRoute
   '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/volunteer-avatar/$id': typeof ApiVolunteerAvatarIdRoute
   '/_authenticated/gifts/': typeof AuthenticatedGiftsIndexRoute
 }
 export interface FileRouteTypes {
@@ -531,6 +540,7 @@ export interface FileRouteTypes {
     | '/api/public/app-prayers'
     | '/api/public/meetup-reminders'
     | '/api/public/version'
+    | '/api/volunteer-avatar/$id'
     | '/gifts/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -583,6 +593,7 @@ export interface FileRouteTypes {
     | '/api/public/app-prayers'
     | '/api/public/meetup-reminders'
     | '/api/public/version'
+    | '/api/volunteer-avatar/$id'
     | '/gifts'
   id:
     | '__root__'
@@ -636,6 +647,7 @@ export interface FileRouteTypes {
     | '/api/public/app-prayers'
     | '/api/public/meetup-reminders'
     | '/api/public/version'
+    | '/api/volunteer-avatar/$id'
     | '/_authenticated/gifts/'
   fileRoutesById: FileRoutesById
 }
@@ -676,6 +688,7 @@ export interface RootRouteChildren {
   ApiPublicAppPrayersRoute: typeof ApiPublicAppPrayersRoute
   ApiPublicMeetupRemindersRoute: typeof ApiPublicMeetupRemindersRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
+  ApiVolunteerAvatarIdRoute: typeof ApiVolunteerAvatarIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1037,6 +1050,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicVersionRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/volunteer-avatar/$id': {
+      id: '/api/volunteer-avatar/$id'
+      path: '/api/volunteer-avatar/$id'
+      fullPath: '/api/volunteer-avatar/$id'
+      preLoaderRoute: typeof ApiVolunteerAvatarIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -1117,6 +1137,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicAppPrayersRoute: ApiPublicAppPrayersRoute,
   ApiPublicMeetupRemindersRoute: ApiPublicMeetupRemindersRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
+  ApiVolunteerAvatarIdRoute: ApiVolunteerAvatarIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
