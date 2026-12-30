@@ -3,7 +3,18 @@ import { View } from "react-native";
 import { wayIcon, wayTone } from "@/lib/ways";
 
 /** A way to minister as the website draws it: a square of stained glass with its glyph in the same tone. */
-export function WayBadge({ id, tone, size = 72 }: { id: string; tone: string; size?: number }) {
+export function WayBadge({
+  id,
+  tone,
+  size = 72,
+  ground,
+}: {
+  id: string;
+  tone: string;
+  size?: number;
+  /** A solid ground for the square, where the page behind it is light (the opening pages). */
+  ground?: string;
+}) {
   const color = wayTone(tone);
   const Icon = wayIcon(id);
   return (
@@ -13,8 +24,8 @@ export function WayBadge({ id, tone, size = 72 }: { id: string; tone: string; si
         height: size,
         borderRadius: Math.round(size * 0.24),
         borderWidth: 1,
-        borderColor: `${color}59`,
-        backgroundColor: `${color}1f`,
+        borderColor: ground ? `${color}99` : `${color}59`,
+        backgroundColor: ground ?? `${color}1f`,
         alignItems: "center",
         justifyContent: "center",
       }}

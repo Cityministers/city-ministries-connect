@@ -3,7 +3,18 @@ import { useCallback, useState } from "react";
 import { listCommunityEvents, type GetCommunityEventOutput } from "@/lib/api.gen";
 import { useSession } from "@/lib/supabase-auth";
 
-export type EventItem = Omit<GetCommunityEventOutput, "id"> & { id: string; sample?: boolean };
+/** `picture` is a bundled sample picture; real events carry none yet. */
+export type EventItem = Omit<GetCommunityEventOutput, "id"> & {
+  id: string;
+  sample?: boolean;
+  picture?: number;
+};
+const SAMPLE_PICTURES: number[] = [
+  require("../assets/event-samples/dinner.jpg"),
+  require("../assets/event-samples/cleanup.jpg"),
+  require("../assets/event-samples/games.jpg"),
+  require("../assets/event-samples/pantry.jpg"),
+];
 export const SHOW_EVENT_SAMPLES = true;
 export function sampleEvents(): EventItem[] {
   const titles = [
@@ -43,6 +54,7 @@ export function sampleEvents(): EventItem[] {
       canEdit: false,
       canceled: false,
       sample: true,
+      picture: SAMPLE_PICTURES[i],
     };
   });
 }

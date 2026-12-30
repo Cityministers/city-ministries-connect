@@ -1,5 +1,6 @@
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
+import { EventPicture } from "@/components/EventShelf";
 import { Action, FormScreen, Heading, Note } from "@/components/Form";
 import { getCommunityEvent, cancelCommunityEvent } from "@/lib/api.gen";
 import { eventWhen, sampleEvents, type EventItem } from "@/lib/events";
@@ -64,14 +65,15 @@ export default function EventDetails() {
         </View>
       ) : (
         <>
+          {event.picture ? <EventPicture event={event} height={200} rounded={14} /> : null}
           <Heading>{event.title}</Heading>
           {event.sample ? <Note>Sample event — fictional details for testing.</Note> : null}
           {event.canceled ? <Note>This event has been canceled.</Note> : null}
           <Note tone="plain">{event.host}</Note>
+          <Note tone="plain">{event.description}</Note>
           <Note tone="plain">{eventWhen(event)}</Note>
           <Note tone="plain">{event.venue}</Note>
           <Note>{[event.city, event.zip].filter(Boolean).join(", ")}</Note>
-          <Note tone="plain">{event.description}</Note>
           {!event.sample ? (
             <Action
               label="View hosting church"

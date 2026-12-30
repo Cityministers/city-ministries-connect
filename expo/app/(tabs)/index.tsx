@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import { SymbolView } from "expo-symbols";
-import { FlatList, Platform, Pressable, Text, useWindowDimensions, View } from "react-native";
+import { Platform, Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useTabBarClearance } from "@/components/floating-tab-bar";
@@ -9,16 +9,13 @@ import { FreeShelf } from "@/components/FreeShelf";
 import { KindIcon } from "@/components/KindIcon";
 import { MinisterShelf } from "@/components/MinisterShelf";
 import { Button } from "@/components/ui/Button";
-import { WayBadge } from "@/components/WayBadge";
 import { useDonate } from "@/lib/donate";
-import { useHome } from "@/lib/home";
 import { fonts, kinds, type Kind } from "@/lib/kinds";
 import { readable } from "@/lib/layout";
 import { useMe } from "@/lib/me";
 import { useNotices } from "@/lib/notices";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
-import type { Way } from "@/lib/ways";
 
 const posting: { kind: "ministry" | "need" | "prayer"; feed: Kind; label: string }[] = [
   { kind: "ministry", feed: "ministries", label: "Start Ministering" },
@@ -26,32 +23,14 @@ const posting: { kind: "ministry" | "need" | "prayer"; feed: Kind; label: string
   { kind: "prayer", feed: "prayers", label: "Post a Prayer" },
 ];
 
-function WaysSkeleton() {
-  return (
-    <View className="gap-item px-margin" accessibilityLabel="Loading">
-      {[0, 1, 2, 3].map((i) => (
-        <View key={i} className="flex-row items-center gap-item py-stack">
-          <View className="h-[72px] w-[72px] rounded-control bg-muted" />
-          <View className="flex-1 gap-stack">
-            <View className="h-[16px] w-1/2 rounded-control bg-muted" />
-            <View className="h-[12px] w-5/6 rounded-control bg-muted" />
-          </View>
-        </View>
-      ))}
-    </View>
-  );
-}
-
 export default function HomeScreen() {
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const clearance = useTabBarClearance();
-  const home = useHome();
   const { signedIn, loading: meLoading } = useMe();
   const notices = useNotices();
   const donate = useDonate();
-  const ways: Way[] = home.data?.ways ?? [];
 
   const header = (
     <View>
@@ -151,109 +130,29 @@ export default function HomeScreen() {
       </View>
 
       <MinisterShelf />
-
-      <Text
-        className="mt-group px-margin pb-stack"
-        style={{
-          fontFamily: fonts.display,
-          fontSize: 22,
-          lineHeight: 28,
-          color: colors.foreground,
-        }}
-      >
-        Ways to minister
-      </Text>
     </View>
   );
 
-  const empty =
-    home.status === "failed" ? (
-      <View className="items-start gap-item px-margin pt-stack">
-        <Text
-          style={{ fontFamily: fonts.body, fontSize: 17, lineHeight: 22, color: colors.foreground }}
-        >
-          We couldn't load the ways to minister. Check your connection and try again.
-        </Text>
-        <Pressable
-          onPress={home.retry}
-          accessibilityRole="button"
-          className="min-h-[44px] items-center justify-center rounded-control bg-primary px-margin active:opacity-80"
-        >
-          <Text
-            style={{ fontFamily: fonts.bodyBold, fontSize: 17, color: colors.primaryForeground }}
-          >
-            Try again
-          </Text>
-        </Pressable>
-      </View>
-    ) : (
-      <WaysSkeleton />
-    );
-
   return (
-    <FlatList
+    <ScrollView
       className="flex-1 bg-background"
-      data={ways}
-      keyExtractor={(way) => way.id}
-      ListHeaderComponent={header}
-      ListEmptyComponent={empty}
-      ListFooterComponent={
-        <View className="mt-group gap-item px-margin">
-          <Button variant="tinted" className="min-h-[56px]" onPress={donate}>
-            Donate
-          </Button>
-          {signedIn || meLoading ? null : (
-            <Button className="min-h-[56px]" onPress={() => router.push("/sign-up")}>
-              Start Your Ministry
-            </Button>
-          )}
-        </View>
-      }
       contentContainerStyle={{
         ...readable,
         paddingTop: Platform.OS === "ios" ? 16 : insets.top + 16,
         paddingBottom: Platform.OS === "web" ? clearance : 16,
       }}
-      ItemSeparatorComponent={() => (
-        <View
-          className="h-hairline bg-border"
-          style={{ marginLeft: 20 + 72 + 12, marginRight: 20 }}
-        />
-      )}
-      renderItem={({ item }) => (
-        <Pressable
-          onPress={() => router.push({ pathname: "/way/[id]", params: { id: item.id } })}
-          accessibilityRole="button"
-          accessibilityLabel={`${item.label}. ${item.tagline}`}
-          className="min-h-[96px] flex-row items-center gap-item px-margin py-item active:bg-secondary"
-        >
-          <WayBadge id={item.id} tone={item.tone} />
-          <View className="flex-1 gap-inline">
-            <Text
-              style={{
-                fontFamily: fonts.bodyBold,
-                fontSize: 22,
-                lineHeight: 28,
-                color: colors.foreground,
-              }}
-            >
-              {item.label}
-            </Text>
-            {item.tagline ? (
-              <Text
-                style={{
-                  fontFamily: fonts.body,
-                  fontSize: 17,
-                  lineHeight: 22,
-                  color: colors.mutedForeground,
-                }}
-              >
-                {item.tagline}
-              </Text>
-            ) : null}
-          </View>
-        </Pressable>
-      )}
-    />
+    >
+      {header}
+      <View className="mt-group gap-item px-margin">
+        <Button variant="tinted" className="min-h-[56px]" onPress={donate}>
+          Donate
+        </Button>
+        {signedIn || meLoading ? null : (
+          <Button className="min-h-[56px]" onPress={() => router.push("/sign-up")}>
+            Start Your Ministry
+          </Button>
+        )}
+      </View>
+    </ScrollView>
   );
 }
