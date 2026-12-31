@@ -123,3 +123,4 @@
 - [ ] App: blocking a member straight from their comment (report hides the comment; blocking works from their posts)
 - [ ] App: reporting an event itself; event videos open in the phone's own player rather than playing in place
 - [ ] Website: events, their comments and Amens do not appear on the website
+- [x] App: private contact list from the account page (photo, profession, gifts, notes, search, text an invite, share a contact)

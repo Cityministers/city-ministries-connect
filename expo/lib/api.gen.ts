@@ -35,6 +35,33 @@ function _knownEnums(value: unknown, shape: EnumShape): unknown {
   return value;
 }
 
+export interface AddContactInput {
+  name: string;
+  profession?: string;
+  /**
+   * @maxItems 60
+   */
+  gifts?: string[];
+  phone?: string;
+  email?: string;
+  notes?: string;
+  photo?: string;
+}
+export interface AddContactOutput {
+  id: string;
+  name: string;
+  profession: string;
+  gifts: string[];
+  phone: string;
+  email: string;
+  notes: string;
+  photoUrl: string | null;
+}
+/** A member saves someone to their own contact list. */
+export function addContact(input: AddContactInput): Promise<AddContactOutput> {
+  return api.post<AddContactOutput>(`/api/public/app-contacts`, input);
+}
+
 export interface AddEventCommentInput {
   id: string;
   body: string;
@@ -571,6 +598,26 @@ export function listCommunityEvents(input: ListCommunityEventsInput = {}): Promi
   return api.get<ListCommunityEventsOutput>(`/api/public/app-events` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface ListContactsOutput {
+  contacts: {
+    id: string;
+    name: string;
+    profession: string;
+    gifts: string[];
+    phone: string;
+    email: string;
+    notes: string;
+    photoUrl: string | null;
+  }[];
+  giftChoices: string[];
+  inviteUrl: string;
+  limit: number;
+}
+/** The member's own contact list by name, with the gifts a contact can be tagged with and the link to send in an invitation. */
+export function listContacts(): Promise<ListContactsOutput> {
+  return api.get<ListContactsOutput>(`/api/public/app-contacts`);
+}
+
 export interface ListConversationsOutput {
   conversations: {
     id: string;
@@ -840,6 +887,17 @@ export function offerFreeItem(input: OfferFreeItemInput): Promise<OfferFreeItemO
   return api.post<OfferFreeItemOutput>(`/api/public/app-free-items`, input);
 }
 
+export interface RemoveContactInput {
+  id: string;
+}
+export interface RemoveContactOutput {
+  ok: true | "__unknown__";
+}
+/** A member takes someone off their own contact list. */
+export function removeContact(input: RemoveContactInput): Promise<RemoveContactOutput> {
+  return api.delete<RemoveContactOutput>(`/api/public/app-contacts` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"ok":{"enum":[true]}}}) as RemoveContactOutput);
+}
+
 export interface RemoveEventCommentInput {
   id: string;
 }
@@ -1029,6 +1087,35 @@ export interface UpdateChurchSectionsOutput {
 /** The church chooses whether its Ministry Board and Free section are open to everyone. */
 export function updateChurchSections(input: UpdateChurchSectionsInput): Promise<UpdateChurchSectionsOutput> {
   return api.patch<UpdateChurchSectionsOutput>(`/api/public/app-church`, input);
+}
+
+export interface UpdateContactInput {
+  id: string;
+  name?: string;
+  profession?: string;
+  /**
+   * @maxItems 60
+   */
+  gifts?: string[];
+  phone?: string;
+  email?: string;
+  notes?: string;
+  photo?: string;
+  removePhoto?: boolean;
+}
+export interface UpdateContactOutput {
+  id: string;
+  name: string;
+  profession: string;
+  gifts: string[];
+  phone: string;
+  email: string;
+  notes: string;
+  photoUrl: string | null;
+}
+/** A member changes one of their own contacts; only the fields sent change. */
+export function updateContact(input: UpdateContactInput): Promise<UpdateContactOutput> {
+  return api.patch<UpdateContactOutput>(`/api/public/app-contacts`, input);
 }
 
 export interface UpdateMeInput {

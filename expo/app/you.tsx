@@ -158,6 +158,7 @@ function Account({ me }: { me: Me }) {
         <Note>{[me.city, me.zip].filter(Boolean).join(" ")}</Note>
         <TextLink label="Change your name or place" onPress={() => router.push("/welcome")} />
       </View>
+      <Action label="Your contacts" kind="quiet" onPress={() => router.push("/contacts")} />
       <View className="gap-item">
         <Action
           label="Start Ministering"

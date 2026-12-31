@@ -120,6 +120,13 @@
       "when": 1798658636046,
       "tag": "0016_free_item_amens_comments_messages",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1798745507719,
+      "tag": "0017_contacts",
+      "breakpoints": true
     }
   ]
 }

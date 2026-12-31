@@ -499,6 +499,49 @@ export type Database = {
           },
         ]
       }
+      contacts: {
+        Row: {
+          created_at: string
+          email: string
+          gifts: NonNullable<Json>
+          id: string
+          name: string
+          notes: string
+          owner_id: string
+          phone: string
+          photo_path: string | null
+          profession: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email?: string
+          gifts?: NonNullable<Json>
+          id?: string
+          name: string
+          notes?: string
+          owner_id?: string
+          phone?: string
+          photo_path?: string | null
+          profession?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          gifts?: NonNullable<Json>
+          id?: string
+          name?: string
+          notes?: string
+          owner_id?: string
+          phone?: string
+          photo_path?: string | null
+          profession?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       conversation_participants: {
         Row: {
           conversation_id: string

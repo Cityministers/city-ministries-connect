@@ -57,6 +57,7 @@ import { Route as ApiPublicAppBlocksRouteImport } from './routes/api/public/app-
 import { Route as ApiPublicAppChurchRouteImport } from './routes/api/public/app-church'
 import { Route as ApiPublicAppChurchRequestsRouteImport } from './routes/api/public/app-church-requests'
 import { Route as ApiPublicAppChurchesRouteImport } from './routes/api/public/app-churches'
+import { Route as ApiPublicAppContactsRouteImport } from './routes/api/public/app-contacts'
 import { Route as ApiPublicAppConversationRouteImport } from './routes/api/public/app-conversation'
 import { Route as ApiPublicAppEventRouteImport } from './routes/api/public/app-event'
 import { Route as ApiPublicAppEventAmenRouteImport } from './routes/api/public/app-event-amen'
@@ -333,6 +334,11 @@ const ApiPublicAppChurchesRoute = ApiPublicAppChurchesRouteImport.update({
   path: '/api/public/app-churches',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicAppContactsRoute = ApiPublicAppContactsRouteImport.update({
+  id: '/api/public/app-contacts',
+  path: '/api/public/app-contacts',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicAppConversationRoute =
   ApiPublicAppConversationRouteImport.update({
     id: '/api/public/app-conversation',
@@ -545,6 +551,7 @@ export interface FileRoutesByFullPath {
   '/api/public/app-church': typeof ApiPublicAppChurchRoute
   '/api/public/app-church-requests': typeof ApiPublicAppChurchRequestsRoute
   '/api/public/app-churches': typeof ApiPublicAppChurchesRoute
+  '/api/public/app-contacts': typeof ApiPublicAppContactsRoute
   '/api/public/app-conversation': typeof ApiPublicAppConversationRoute
   '/api/public/app-event': typeof ApiPublicAppEventRoute
   '/api/public/app-event-amen': typeof ApiPublicAppEventAmenRoute
@@ -625,6 +632,7 @@ export interface FileRoutesByTo {
   '/api/public/app-church': typeof ApiPublicAppChurchRoute
   '/api/public/app-church-requests': typeof ApiPublicAppChurchRequestsRoute
   '/api/public/app-churches': typeof ApiPublicAppChurchesRoute
+  '/api/public/app-contacts': typeof ApiPublicAppContactsRoute
   '/api/public/app-conversation': typeof ApiPublicAppConversationRoute
   '/api/public/app-event': typeof ApiPublicAppEventRoute
   '/api/public/app-event-amen': typeof ApiPublicAppEventAmenRoute
@@ -707,6 +715,7 @@ export interface FileRoutesById {
   '/api/public/app-church': typeof ApiPublicAppChurchRoute
   '/api/public/app-church-requests': typeof ApiPublicAppChurchRequestsRoute
   '/api/public/app-churches': typeof ApiPublicAppChurchesRoute
+  '/api/public/app-contacts': typeof ApiPublicAppContactsRoute
   '/api/public/app-conversation': typeof ApiPublicAppConversationRoute
   '/api/public/app-event': typeof ApiPublicAppEventRoute
   '/api/public/app-event-amen': typeof ApiPublicAppEventAmenRoute
@@ -789,6 +798,7 @@ export interface FileRouteTypes {
     | '/api/public/app-church'
     | '/api/public/app-church-requests'
     | '/api/public/app-churches'
+    | '/api/public/app-contacts'
     | '/api/public/app-conversation'
     | '/api/public/app-event'
     | '/api/public/app-event-amen'
@@ -869,6 +879,7 @@ export interface FileRouteTypes {
     | '/api/public/app-church'
     | '/api/public/app-church-requests'
     | '/api/public/app-churches'
+    | '/api/public/app-contacts'
     | '/api/public/app-conversation'
     | '/api/public/app-event'
     | '/api/public/app-event-amen'
@@ -950,6 +961,7 @@ export interface FileRouteTypes {
     | '/api/public/app-church'
     | '/api/public/app-church-requests'
     | '/api/public/app-churches'
+    | '/api/public/app-contacts'
     | '/api/public/app-conversation'
     | '/api/public/app-event'
     | '/api/public/app-event-amen'
@@ -1018,6 +1030,7 @@ export interface RootRouteChildren {
   ApiPublicAppChurchRoute: typeof ApiPublicAppChurchRoute
   ApiPublicAppChurchRequestsRoute: typeof ApiPublicAppChurchRequestsRoute
   ApiPublicAppChurchesRoute: typeof ApiPublicAppChurchesRoute
+  ApiPublicAppContactsRoute: typeof ApiPublicAppContactsRoute
   ApiPublicAppConversationRoute: typeof ApiPublicAppConversationRoute
   ApiPublicAppEventRoute: typeof ApiPublicAppEventRoute
   ApiPublicAppEventAmenRoute: typeof ApiPublicAppEventAmenRoute
@@ -1389,6 +1402,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicAppChurchesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/app-contacts': {
+      id: '/api/public/app-contacts'
+      path: '/api/public/app-contacts'
+      fullPath: '/api/public/app-contacts'
+      preLoaderRoute: typeof ApiPublicAppContactsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/app-conversation': {
       id: '/api/public/app-conversation'
       path: '/api/public/app-conversation'
@@ -1683,6 +1703,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicAppChurchRoute: ApiPublicAppChurchRoute,
   ApiPublicAppChurchRequestsRoute: ApiPublicAppChurchRequestsRoute,
   ApiPublicAppChurchesRoute: ApiPublicAppChurchesRoute,
+  ApiPublicAppContactsRoute: ApiPublicAppContactsRoute,
   ApiPublicAppConversationRoute: ApiPublicAppConversationRoute,
   ApiPublicAppEventRoute: ApiPublicAppEventRoute,
   ApiPublicAppEventAmenRoute: ApiPublicAppEventAmenRoute,
