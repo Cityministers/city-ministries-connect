@@ -4,7 +4,6 @@ import { SymbolView } from "expo-symbols";
 import { Pressable, Text, View } from "react-native";
 
 import { TextLink } from "@/components/Form";
-import { Button } from "@/components/ui/Button";
 import { Shelf } from "@/components/ui/Shelf";
 import {
   SAMPLE_FREE_ITEMS,
@@ -130,18 +129,33 @@ export function FreeShelf({ zip = "" }: { zip?: string }) {
   const line = { fontFamily: fonts.body, fontSize: 17, lineHeight: 23 } as const;
   return (
     <View className="mt-inset gap-item">
-      <Text
-        className="px-margin"
-        accessibilityRole="header"
-        style={{
-          fontFamily: fonts.display,
-          fontSize: 22,
-          lineHeight: 28,
-          color: colors.foreground,
-        }}
-      >
-        Free
-      </Text>
+      <View className="flex-row items-center gap-item px-margin">
+        <Text
+          className="flex-1"
+          accessibilityRole="header"
+          style={{
+            fontFamily: fonts.display,
+            fontSize: 22,
+            lineHeight: 28,
+            color: colors.foreground,
+          }}
+        >
+          Free
+        </Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Post free item"
+          onPress={() => router.push("/free/new")}
+          className="h-[44px] w-[44px] items-center justify-center rounded-full bg-primary active:opacity-80"
+        >
+          <SymbolView
+            {...symbolProps("plus")}
+            size={24}
+            tintColor={colors.primaryForeground}
+            style={{ width: 24, height: 24 }}
+          />
+        </Pressable>
+      </View>
       {SHOW_FREE_SAMPLES && !zip ? (
         <Shelf<FreeListing | SampleFreeItem>
           data={[...(free.items ?? []), ...SAMPLE_FREE_ITEMS]}
@@ -183,11 +197,6 @@ export function FreeShelf({ zip = "" }: { zip?: string }) {
           renderItem={(item) => <FreeCard item={item} />}
         />
       )}
-      <View className="px-margin">
-        <Button className="min-h-[56px]" onPress={() => router.push("/free/new")}>
-          Post free item
-        </Button>
-      </View>
     </View>
   );
 }

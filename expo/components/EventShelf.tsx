@@ -1,5 +1,6 @@
 import { Image } from "expo-image";
 import { router } from "expo-router";
+import { SymbolView } from "expo-symbols";
 import { CalendarHeart, Mail, MessageCircle } from "lucide-react-native";
 import type { ReactNode } from "react";
 import { FlatList, Pressable, Text, View } from "react-native";
@@ -16,6 +17,7 @@ import {
   type EventItem,
 } from "@/lib/events";
 import { fonts } from "@/lib/kinds";
+import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
 /** An event's first picture, or a plain calendar tile when it has none; the height is fixed so nothing jumps. */
 export function EventPicture({ event, height }: { event: EventItem; height: number }) {
@@ -235,13 +237,14 @@ export function EventShelf({ zip = "" }: { zip?: string }) {
           accessibilityRole="button"
           accessibilityLabel="Post community event"
           onPress={() => router.push("/events/new")}
-          className="min-h-[44px] min-w-[64px] items-center justify-center rounded-control bg-primary px-item active:opacity-80"
+          className="h-[44px] w-[44px] items-center justify-center rounded-full bg-primary active:opacity-80"
         >
-          <Text
-            style={{ fontFamily: fonts.bodyBold, fontSize: 17, color: colors.primaryForeground }}
-          >
-            Post
-          </Text>
+          <SymbolView
+            {...symbolProps("plus")}
+            size={24}
+            tintColor={colors.primaryForeground}
+            style={{ width: 24, height: 24 }}
+          />
         </Pressable>
       </View>
       <FlatList
