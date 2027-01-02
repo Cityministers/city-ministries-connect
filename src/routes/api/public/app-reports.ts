@@ -1,8 +1,30 @@
 import { createFileRoute } from "@tanstack/react-router";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod/v4";
+
+import type { Database } from "@/integrations/supabase/types";
 
 import { NewReport, REPORT_REASONS, reportTarget } from "@/lib/api-schemas/app-posting";
 import { apiError, apiHandlers, apiPost } from "@/lib/api-route";
+
+/** A comment under a prayer the caller may see. Members read only their own comments, so the prayer is read as the caller first. */
+async function prayerComment(
+  supabase: SupabaseClient<Database>,
+  userId: string,
+  id: string,
+): Promise<{ data: { id: string; owner_id: string; title: string } | null }> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data: comment } = await supabaseAdmin
+    .from("post_comments")
+    .select("id, user_id, body, post_id")
+    .eq("id", id)
+    .eq("post_type", "prayer")
+    .maybeSingle();
+  if (!comment) return { data: null };
+  const { openPrayer } = await import("@/lib/prayer-responses.server");
+  if (!(await openPrayer(supabase, userId, comment.post_id))) return { data: null };
+  return { data: { id: comment.id, owner_id: comment.user_id, title: comment.body } };
+}
 
 export const Route = createFileRoute("/api/public/app-reports")({
   server: {
@@ -14,7 +36,9 @@ export const Route = createFileRoute("/api/public/app-reports")({
         handler: async ({ input, supabase, userId, getUser }) => {
           // The member can only report what they can see: an active post, read as themselves.
           const found =
-            input.kind === "need"
+            input.kind === "prayerComment"
+              ? await prayerComment(supabase, userId, input.id)
+              : input.kind === "need"
               ? await supabase.from("user_needs").select("id, owner_id, title:short_title").eq("id", input.id).eq("status", "active").maybeSingle()
               : input.kind === "ministry"
                 ? await supabase.from("user_ministries").select("id, owner_id, title:short_title").eq("id", input.id).eq("status", "active").maybeSingle()
@@ -49,6 +73,8 @@ export const Route = createFileRoute("/api/public/app-reports")({
                     ? `[Event comment: ${(found.data.title ?? "").slice(0, 300)}] ${input.details}`
                   : input.kind === "freeComment"
                     ? `[Free item comment: ${(found.data.title ?? "").slice(0, 300)}] ${input.details}`
+                  : input.kind === "prayerComment"
+                    ? `[Prayer comment: ${(found.data.title ?? "").slice(0, 500)}] ${input.details}`
                   : input.kind === "shotComment"
                     ? `[Story comment: ${(found.data.title ?? "").slice(0, 300)}] ${input.details}`
                   : input.kind === "heartNote"

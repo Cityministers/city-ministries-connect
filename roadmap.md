@@ -150,7 +150,7 @@
 ## Safety, hearts and Home Church (Jan 2 2027)
 - [x] Free items need a photo; Give anonymously hides the giver on the item, its comments and its conversation
 - [x] Photos (free items, events, church pages, website profile pictures) and video stills (shots, event and church videos) are checked for nudity and violence before they show
-- [x] Map pin card and post pages show the poster's picture and name; Message button with one-tap "Are you available?" on ministries and needs; faces and names open profiles
+- [x] Post pages show the poster's picture and name (the map pin card is icon, title, Open only since Jan 2); Message button with one-tap "Are you available?" on ministries and needs; faces and names open profiles
 - [x] Agree in a conversation (free item or ministry), then only that person leaves 1 to 5 hearts once; hearts under the picture on the profile
 - [x] Home Church in the menu; app logo and home button in the header
 - [ ] Profiles exist only for members with an active ministry: a giver or commenter without one has no page to open and nowhere to show their hearts
@@ -163,3 +163,11 @@
 - [x] Rename visible Shots wording to Stories, preserving existing video links and controls.
 - [x] Put board actions below a single title and clear the phone clock on Churches, Needs and Prayers.
 - [x] Check Quick view at 402/320, all three boards on the iPhone simulator, and phone code/tests.
+
+
+## Map card, prayer responses, church Members and Free (Jan 2 2027)
+- [x] Map pin card back to icon, title, Open; poster and message buttons stay on the page that opens
+- [x] Prayers: Praying (website's like count), Comment, Share and Message ("I'm praying for you.") on the page; Praying and Message on list cards; no Message on a prayer posted without a name
+- [x] Church page: Members row (everyone who chose it as Home Church, signed-in only, blocked left out) and Free items as a picture carousel with the gold plus
+- [ ] Not checked: sending a prayer message to a real member; member pictures in the Members row (the test member had none); iPhone/Android device
+- [ ] Publish the website so installed apps reach these (still waiting on Joseph's yes about the Free-item photo requirement for TestFlight 1.0)

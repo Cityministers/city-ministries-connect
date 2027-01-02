@@ -6,6 +6,7 @@ import {
   ChurchProfile,
   ChurchRef,
   ChurchSections,
+  churchMemberPhotoUrl,
   mediaPaths,
   membershipOf,
   sectionVisible,
@@ -22,7 +23,7 @@ export const Route = createFileRoute("/api/public/app-church")({
         public: true,
         input: z.object({ id: z.uuid() }),
         output: ChurchProfile,
-        handler: async ({ input, supabase, userId }) => {
+        handler: async ({ input, supabase, userId, request }) => {
           const { data: row, error } = await supabase
             .from("churches")
             .select(
@@ -146,6 +147,25 @@ export const Route = createFileRoute("/api/public/app-church")({
           const { signFreePhotos } = await import("@/lib/free-items.server");
           const photoById = await signFreePhotos([...(free.data ?? []), ...(offered ?? [])]);
           const media = mediaPaths(row.avatar_url, row.gallery);
+
+          // Who chose this church as their Home Church: for signed-in members, minus anyone they blocked.
+          const { homeChurchMembers, memberRef } = await import("@/lib/church-members.server");
+          const { ownAvatarPath } = await import("@/lib/api-schemas/app-ministers");
+          const { personRefs } = await import("@/lib/people.server");
+          const members = row.status === "active" ? await homeChurchMembers(supabase, userId, row.id) : [];
+          const memberPages = await personRefs(supabase, members.map((m) => m.id));
+          const people = await Promise.all(
+            members.map(async (m) => {
+              const ref = await memberRef(row.id, m.id);
+              return {
+                ref,
+                name: m.display_name?.trim() || "A member",
+                photoUrl: ownAvatarPath(m.id, m.avatar_url) ? churchMemberPhotoUrl(row.id, ref, request.url) : null,
+                personId: m.id === userId ? null : (memberPages.get(m.id) ?? null),
+                me: m.id === userId,
+              };
+            }),
+          );
           const { signChurchMedia } = await import("@/lib/church-profile.server");
           const urlByPath = await signChurchMedia(media.map((m) => m.path));
 
@@ -212,6 +232,7 @@ export const Route = createFileRoute("/api/public/app-church")({
                 photoUrl: photoById.get(item.id) ?? null,
               })),
             },
+            members: { visible: userId !== null, people, mine: people.some((p) => p.me) },
             requests: waiting.count ?? 0,
             manage: role
               ? {

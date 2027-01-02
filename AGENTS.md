@@ -47,3 +47,4 @@
 - Church details and media change only through `ownedChurch` (owner only). App samples hang off `SHOW_SAMPLES`.
 - Shot Amens, comments and messages are server-only (`app-shot-*`); `on_home` gates the home row only.
 - Uploads pass `media-scan.server.ts`; hearts only via `agreements.server.ts`.
+- Prayer Praying, comments and messages go through `src/lib/prayer-responses.server.ts` on the website's `post_reactions`/`post_comments`, so site and app counts agree; a church's Members row and its pictures both read `homeChurchMembers`.

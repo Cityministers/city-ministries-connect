@@ -122,6 +122,23 @@ export function addFreeComment(input: AddFreeCommentInput): Promise<AddFreeComme
   return api.post<AddFreeCommentOutput>(`/api/public/app-free-comments`, input);
 }
 
+export interface AddPrayerCommentInput {
+  id: string;
+  body: string;
+}
+export interface AddPrayerCommentOutput {
+  id: string;
+  author: string;
+  body: string;
+  createdAt: string;
+  mine: boolean;
+  canRemove: boolean;
+  personId: string | null;
+}
+export function addPrayerComment(input: AddPrayerCommentInput): Promise<AddPrayerCommentOutput> {
+  return api.post<AddPrayerCommentOutput>(`/api/public/app-prayer-comments`, input);
+}
+
 export interface AddShotCommentInput {
   id: string;
   body: string;
@@ -239,14 +256,14 @@ export function contactMinister(input: ContactMinisterInput): Promise<ContactMin
 }
 
 export interface ContactPosterInput {
-  kind: "ministry" | "need";
+  kind: "ministry" | "need" | "prayer";
   id: string;
   body: string;
 }
 export interface ContactPosterOutput {
   conversationId: string;
 }
-/** A first message to the member behind a ministry or a need; blocks apply. */
+/** A first message to the member behind a ministry, a need or a prayer posted with a name; blocks apply. */
 export function contactPoster(input: ContactPosterInput): Promise<ContactPosterOutput> {
   return api.put<ContactPosterOutput>(`/api/public/app-conversation`, input);
 }
@@ -534,6 +551,17 @@ export interface GetChurchOutput {
       photoUrl: string | null;
       anonymous: boolean;
     }[];
+  };
+  members: {
+    visible: boolean;
+    people: {
+      ref: string;
+      name: string;
+      photoUrl: string | null;
+      personId: string | null;
+      me: boolean;
+    }[];
+    mine: boolean;
   };
   requests: number;
   manage: {
@@ -1053,6 +1081,10 @@ export interface ListMinistriesOutput {
     authorPhotoUrl: string | null;
     personId: string | null;
     mine: boolean;
+    anonymous: boolean;
+    praying: number;
+    prayed: boolean;
+    comments: number;
   }[];
 }
 export function listMinistries(): Promise<ListMinistriesOutput> {
@@ -1134,6 +1166,10 @@ export interface ListNeedsOutput {
     authorPhotoUrl: string | null;
     personId: string | null;
     mine: boolean;
+    anonymous: boolean;
+    praying: number;
+    prayed: boolean;
+    comments: number;
   }[];
 }
 export function listNeeds(input: ListNeedsInput = {}): Promise<ListNeedsOutput> {
@@ -1155,6 +1191,25 @@ export function listNotifications(): Promise<ListNotificationsOutput> {
   return api.get<ListNotificationsOutput>(`/api/public/app-notifications`);
 }
 
+export interface ListPrayerCommentsInput {
+  id: string;
+}
+export interface ListPrayerCommentsOutput {
+  comments: {
+    id: string;
+    author: string;
+    body: string;
+    createdAt: string;
+    mine: boolean;
+    canRemove: boolean;
+    personId: string | null;
+  }[];
+}
+/** The kind words under a prayer, newest first; the same comments the website shows. */
+export function listPrayerComments(input: ListPrayerCommentsInput): Promise<ListPrayerCommentsOutput> {
+  return api.get<ListPrayerCommentsOutput>(`/api/public/app-prayer-comments` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface ListPrayersInput {
   q?: string;
   by?: "any" | "zip" | "city" | "name" | "church";
@@ -1174,6 +1229,10 @@ export interface ListPrayersOutput {
     authorPhotoUrl: string | null;
     personId: string | null;
     mine: boolean;
+    anonymous: boolean;
+    praying: number;
+    prayed: boolean;
+    comments: number;
   }[];
 }
 export function listPrayers(input: ListPrayersInput = {}): Promise<ListPrayersOutput> {
@@ -1349,6 +1408,16 @@ export function removeFriend(input: RemoveFriendInput): Promise<RemoveFriendOutp
   return api.delete<RemoveFriendOutput>(`/api/public/app-friends` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface RemovePrayerCommentInput {
+  id: string;
+}
+export interface RemovePrayerCommentOutput {
+  ok: boolean;
+}
+export function removePrayerComment(input: RemovePrayerCommentInput): Promise<RemovePrayerCommentOutput> {
+  return api.delete<RemovePrayerCommentOutput>(`/api/public/app-prayer-comments` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface RemoveShotInput {
   id: string;
 }
@@ -1370,7 +1439,17 @@ export function removeShotComment(input: RemoveShotCommentInput): Promise<Remove
 }
 
 export interface ReportPostInput {
-  kind: "ministry" | "need" | "prayer" | "free" | "comment" | "freeComment" | "shot" | "shotComment" | "heartNote";
+  kind:
+    | "ministry"
+    | "need"
+    | "prayer"
+    | "free"
+    | "comment"
+    | "freeComment"
+    | "shot"
+    | "shotComment"
+    | "heartNote"
+    | "prayerComment";
   id: string;
   reason: "unsafe" | "harassment" | "scam" | "spam" | "other";
   details: string;
@@ -1509,6 +1588,19 @@ export interface SetHomeChurchOutput {
 /** The member chooses one listed church as their home church, or clears the choice. */
 export function setHomeChurch(input: SetHomeChurchInput): Promise<SetHomeChurchOutput> {
   return api.put<SetHomeChurchOutput>(`/api/public/app-home-church`, input);
+}
+
+export interface SetPrayerPrayingInput {
+  id: string;
+  on: boolean;
+}
+export interface SetPrayerPrayingOutput {
+  praying: number;
+  prayed: boolean;
+}
+/** The member says they are praying for a prayer, or takes it back; blocks apply. */
+export function setPrayerPraying(input: SetPrayerPrayingInput): Promise<SetPrayerPrayingOutput> {
+  return api.post<SetPrayerPrayingOutput>(`/api/public/app-prayer-amen`, input);
 }
 
 export interface SetShotAmenInput {

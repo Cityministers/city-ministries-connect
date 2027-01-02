@@ -5,6 +5,7 @@ import { Linking, Pressable, SectionList, Switch, Text, View } from "react-nativ
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ChurchMedia } from "@/components/ChurchMedia";
+import { ChurchFreeShelf, ChurchMembers } from "@/components/ChurchShelves";
 import { Action, Note, TextLink } from "@/components/Form";
 import { KindBadge } from "@/components/KindBadge";
 import { useToast } from "@/components/ui/Toast";
@@ -149,26 +150,49 @@ function PartTitle({
   open,
   owner,
   onChange,
+  onAdd,
+  addLabel,
 }: {
   title: string;
   open: boolean;
   owner: boolean;
   onChange: (open: boolean) => void;
+  /** Puts the gold plus beside the title. */
+  onAdd?: () => void;
+  addLabel?: string;
 }) {
   const colors = useThemeColors();
   return (
     <View className="gap-stack bg-background pb-stack pt-group">
-      <Text
-        accessibilityRole="header"
-        style={{
-          fontFamily: fonts.display,
-          fontSize: 24,
-          lineHeight: 30,
-          color: colors.foreground,
-        }}
-      >
-        {title}
-      </Text>
+      <View className="flex-row items-center gap-item">
+        <Text
+          className="flex-1"
+          accessibilityRole="header"
+          style={{
+            fontFamily: fonts.display,
+            fontSize: 24,
+            lineHeight: 30,
+            color: colors.foreground,
+          }}
+        >
+          {title}
+        </Text>
+        {onAdd ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={addLabel}
+            onPress={onAdd}
+            className="h-[44px] w-[44px] items-center justify-center rounded-full bg-primary active:opacity-80"
+          >
+            <SymbolView
+              {...symbolProps("plus")}
+              size={24}
+              tintColor={colors.primaryForeground}
+              style={{ width: 24, height: 24 }}
+            />
+          </Pressable>
+        ) : null}
+      </View>
       {owner ? (
         <View className="min-h-[56px] flex-row items-center gap-item rounded-control bg-secondary px-inset py-stack">
           <View className="flex-1">
@@ -489,7 +513,8 @@ export default function ChurchScreen() {
   const sections: { key: "wall" | "board" | "free"; data: Row[] }[] = [
     { key: "wall", data: (wall?.prayers ?? []).map((prayer) => ({ part: "wall", prayer })) },
     { key: "board", data: board.posts.map((post) => ({ part: "board", post })) },
-    { key: "free", data: free.items.map((item) => ({ part: "free", item })) },
+    // Free items sit in a row of pictures under the title, not as rows of the list.
+    { key: "free", data: [] },
   ];
 
   const header = (
@@ -624,6 +649,7 @@ export default function ChurchScreen() {
           />
         ) : null}
       </View>
+      <ChurchMembers church={church} members={profile.members} onChanged={() => void reload()} />
     </View>
   );
 
@@ -659,6 +685,8 @@ export default function ChurchScreen() {
             open={free.open}
             owner={owner}
             onChange={(open) => void setOpen("free", open)}
+            onAdd={free.canAdd ? () => router.push(`/free/${church.id}`) : undefined}
+            addLabel="Post free item"
           />
         )
       }
@@ -709,7 +737,10 @@ export default function ChurchScreen() {
             </Note>
           );
         return (
-          <View className="gap-item" style={{ paddingTop: free.items.length > 0 ? 12 : 0 }}>
+          <View className="gap-item">
+            {free.items.length > 0 ? (
+              <ChurchFreeShelf items={free.items} staff={owner || free.canApprove} onRemove={close} />
+            ) : null}
             {free.items.length === 0 ? (
               <Note>
                 Things given away at no cost, like clothes, furniture or food, will appear here.
@@ -739,13 +770,6 @@ export default function ChurchScreen() {
                   />
                 ))}
               </View>
-            ) : null}
-            {free.canAdd ? (
-              <Action
-                label="Offer something free"
-                kind="quiet"
-                onPress={() => router.push(`/free/${church.id}`)}
-              />
             ) : null}
             {free.canAdd && !free.canApprove ? (
               <Note>The church approves each item before it appears here.</Note>

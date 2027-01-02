@@ -56,6 +56,9 @@ export const Route = createFileRoute("/api/public/app-prayers")({
           // An anonymous prayer never carries its author's name to the phone.
           const { postAuthors } = await import("@/lib/people.server");
           const who = await postAuthors(supabase, userId, request.url, "prayer", data);
+          const { prayerCounts, prayedBy } = await import("@/lib/prayer-responses.server");
+          const ids = data.map((row) => row.id);
+          const [counts, prayed] = await Promise.all([prayerCounts(ids), prayedBy(supabase, userId, ids)]);
           return {
             posts: data.map((row) => ({
               id: row.id,
@@ -64,6 +67,10 @@ export const Route = createFileRoute("/api/public/app-prayers")({
               place: placeLabel(row.city, row.zip),
               ...who.get(row.id)!,
               author: prayerAuthor(row.anonymous, who.get(row.id)?.author),
+              anonymous: row.anonymous,
+              praying: counts.get(row.id)?.praying ?? 0,
+              prayed: prayed.has(row.id),
+              comments: counts.get(row.id)?.comments ?? 0,
               lat: row.lat,
               lng: row.lng,
               verseRef: null,

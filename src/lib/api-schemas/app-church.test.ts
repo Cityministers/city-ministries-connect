@@ -88,3 +88,15 @@ describe("giving something away on a church's Free board", () => {
     assert.equal(freeStartsAs("church-owner", "church-owner"), "active");
   });
 });
+
+describe("a church's Members row", () => {
+  const members = [{ id: "a" }, { id: "b" }, { id: "c" }];
+  test("shows nobody to a visitor who is not signed in", async () => {
+    const { shownMembers } = await import("./app-church");
+    assert.deepEqual(shownMembers(null, [], members), []);
+  });
+  test("leaves out anyone the caller blocked", async () => {
+    const { shownMembers } = await import("./app-church");
+    assert.deepEqual(shownMembers("a", ["b"], members).map((m) => m.id), ["a", "c"]);
+  });
+});

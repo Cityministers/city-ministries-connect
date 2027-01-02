@@ -14,14 +14,52 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useTabBarClearance } from "@/components/floating-tab-bar";
 import { KindBadge } from "@/components/KindBadge";
+import { KindIcon } from "@/components/KindIcon";
+import { Choice, symbol } from "@/components/PersonActions";
 import { SearchField } from "@/components/SearchField";
 import { useFeed, type FeedState, type SearchBy } from "@/lib/feed";
-import { fonts, kinds, type Kind } from "@/lib/kinds";
+import { counted } from "@/lib/counts";
+import { fonts, kinds, type Kind, type Post } from "@/lib/kinds";
+import { prayerMessagePath, usePraying } from "@/lib/prayers";
 import { readable } from "@/lib/layout";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
 
-type Row = { id: string; title: string; line: string; where: string; iconId: string | null };
+type Row = {
+  id: string;
+  title: string;
+  line: string;
+  where: string;
+  iconId: string | null;
+  /** Set on a prayer someone else posted, which can be answered straight from the list. */
+  prayer?: Post;
+};
+
+/** Under a prayer in the list: Praying with its count, and Message when the poster gave a name. */
+function PrayerAnswers({ prayer }: { prayer: Post }) {
+  const praying = usePraying(prayer);
+  return (
+    <View
+      className="flex-row flex-wrap gap-stack pb-item"
+      style={{ paddingLeft: 20 + 48 + 12, paddingRight: 20 }}
+    >
+      <Choice
+        label={counted("Praying", praying.praying)}
+        hint={praying.prayed ? "You are praying for this. Tap to take it back" : undefined}
+        on={praying.prayed}
+        icon={(color) => <KindIcon kind="prayers" size={22} color={color} />}
+        onPress={praying.toggle}
+      />
+      {prayer.anonymous ? null : (
+        <Choice
+          label="Message"
+          icon={symbol("bubble.left")}
+          onPress={() => router.push(prayerMessagePath(prayer.id))}
+        />
+      )}
+    </View>
+  );
+}
 
 function Skeleton() {
   return (
@@ -185,6 +223,7 @@ export function FeedList({
           line: p.body,
           where: p.place,
           iconId: p.wayId ?? null,
+          ...(kind === "prayers" && !p.mine ? { prayer: p } : {}),
         }));
 
   const header = (
@@ -320,6 +359,7 @@ export function FeedList({
         />
       )}
       renderItem={({ item }) => (
+        <View>
         <Pressable
           onPress={() =>
             kind === "churches"
@@ -363,6 +403,8 @@ export function FeedList({
             ) : null}
           </View>
         </Pressable>
+        {item.prayer ? <PrayerAnswers prayer={item.prayer} /> : null}
+        </View>
       )}
     />
   );

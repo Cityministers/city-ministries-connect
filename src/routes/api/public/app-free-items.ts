@@ -23,9 +23,9 @@ export const Route = createFileRoute("/api/public/app-free-items")({
           let query = supabase
             .from("church_free_items")
             .select("id, owner_id, church_id, title, description, photo_path, city, zip, anonymous")
-            // A church's own board is on its page, not here.
-            .is("church_id", null)
             .eq("status", "active");
+          // A church's own board is on its page, not on the shelf; one of its items still opens by id.
+          if (!input.id) query = query.is("church_id", null);
           const { blockedBy } = await import("@/lib/blocks.server");
           const hidden = exceptOwners(await blockedBy(supabase, userId));
           if (hidden) query = query.not("owner_id", "in", hidden);

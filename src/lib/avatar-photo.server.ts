@@ -20,7 +20,7 @@ export const avatarHeaders = {
 export async function serveAvatar(
   request: Request,
   id: string,
-  findOwner: (caller: SupabaseClient<Database>) => Promise<string | null>,
+  findOwner: (caller: SupabaseClient<Database>, callerId: string) => Promise<string | null>,
 ): Promise<Response> {
   const headers = avatarHeaders;
   const missing = () => new Response(null, { status: 404, headers });
@@ -36,7 +36,7 @@ export async function serveAvatar(
       global: { headers: { Authorization: `Bearer ${token}` } },
       auth: { persistSession: false, autoRefreshToken: false },
     });
-    const ownerId = await findOwner(caller);
+    const ownerId = await findOwner(caller, identity.userId);
     if (!ownerId) return missing();
     const { blockedBy } = await import("@/lib/blocks.server");
     if ((await blockedBy(caller, identity.userId)).includes(ownerId)) return missing();

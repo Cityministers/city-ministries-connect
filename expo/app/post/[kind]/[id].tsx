@@ -1,10 +1,11 @@
 import { router, useLocalSearchParams } from "expo-router";
-import { ScrollView, Text, View } from "react-native";
+import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { TextLink } from "@/components/Form";
 import { KindBadge } from "@/components/KindBadge";
 import { PosterRow } from "@/components/PosterRow";
+import { PrayerResponses } from "@/components/PrayerResponses";
 import { QuickAsk } from "@/components/QuickAsk";
 import { findPost, useFeed } from "@/lib/feed";
 import { fonts, kinds, type Kind } from "@/lib/kinds";
@@ -24,9 +25,11 @@ export default function PostScreen() {
   const k = kinds[kind];
 
   return (
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
     <ScrollView
       className="flex-1 bg-background"
       contentInsetAdjustmentBehavior="automatic"
+      keyboardShouldPersistTaps="handled"
       contentContainerStyle={{
         ...readable,
         padding: 20,
@@ -80,10 +83,10 @@ export default function PostScreen() {
               {post.body}
             </Text>
           ) : null}
-          {post.author || post.mine ? (
+          {post.author || post.mine || kind === "prayers" ? (
             <PosterRow
               label="Posted by"
-              name={post.mine ? "You" : (post.author ?? "")}
+              name={post.mine ? "You" : post.author?.trim() || "Someone praying"}
               photoUrl={post.authorPhotoUrl}
               personId={post.mine ? null : post.personId}
             />
@@ -91,6 +94,7 @@ export default function PostScreen() {
           {(kind === "ministries" || kind === "needs") && !post.mine ? (
             <QuickAsk kind={kind} id={post.id} />
           ) : null}
+          {kind === "prayers" ? <PrayerResponses prayer={post} /> : null}
           {post.verseText ? (
             <View className="mt-inset gap-stack">
               <Text
@@ -127,6 +131,7 @@ export default function PostScreen() {
               ) : null}
             </View>
           ) : null}
+          {kind === "prayers" ? null : (
           <View className="mt-group">
             <TextLink
               label="Report this post"
@@ -147,6 +152,7 @@ export default function PostScreen() {
               }
             />
           </View>
+          )}
         </>
       ) : (
         <Text
@@ -165,5 +171,6 @@ export default function PostScreen() {
         </Text>
       )}
     </ScrollView>
+    </KeyboardAvoidingView>
   );
 }

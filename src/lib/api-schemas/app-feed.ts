@@ -19,6 +19,14 @@ export const AppPost = z.object({
   personId: z.string().nullable().default(null),
   /** The caller posted it, so nothing offers to message them about it. */
   mine: z.boolean().default(false),
+  /** Posted without a name (prayers only): nothing offers to message its poster. */
+  anonymous: z.boolean().default(false),
+  /** How many said they are praying for it (prayers only). */
+  praying: z.number().default(0),
+  /** The caller is praying for it. */
+  prayed: z.boolean().default(false),
+  /** How many comments sit under it (prayers only). */
+  comments: z.number().default(0),
 });
 
 /** Photo links name a post, never its poster's account or storage folder. */

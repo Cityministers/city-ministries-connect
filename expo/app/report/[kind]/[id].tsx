@@ -14,7 +14,7 @@ import { useThemeColors } from "@/lib/theme";
 // A free item sits on a church's page, so it has no list of its own to return to.
 const kinds: Record<
   string,
-  { api: "ministry" | "need" | "prayer" | "free" | "comment" | "freeComment" | "shot" | "shotComment" | "heartNote"; feed: Kind | null }
+  { api: "ministry" | "need" | "prayer" | "free" | "comment" | "freeComment" | "shot" | "shotComment" | "heartNote" | "prayerComment"; feed: Kind | null }
 > = {
   ministries: { api: "ministry", feed: "ministries" },
   needs: { api: "need", feed: "needs" },
@@ -25,6 +25,8 @@ const kinds: Record<
   // And one on a free item's page.
   freeComment: { api: "freeComment", feed: null },
   shotComment: { api: "shotComment", feed: null },
+  // A kind word under a prayer.
+  prayerComment: { api: "prayerComment", feed: null },
   // What someone wrote with their hearts on a person's page.
   heartNote: { api: "heartNote", feed: null },
   // A shot sits in the home page's row.

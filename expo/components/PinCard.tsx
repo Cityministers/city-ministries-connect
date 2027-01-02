@@ -2,8 +2,6 @@ import { router } from "expo-router";
 import { Pressable, Text, View } from "react-native";
 
 import { KindBadge } from "@/components/KindBadge";
-import { PosterRow } from "@/components/PosterRow";
-import { QuickAsk } from "@/components/QuickAsk";
 import { fonts } from "@/lib/kinds";
 import { useThemeColors } from "@/lib/theme";
 
@@ -15,12 +13,11 @@ function open(pin: Pin) {
 }
 
 /**
- * The pin someone tapped on a map: what it is, who posted it with their picture and name, and
- * for a ministry or a need the two ways to reach them.
+ * The pin someone tapped on a map: its icon, its title and Open. Who posted it and the ways to
+ * reach them are on the page that opens, never here.
  */
 export function PinCard({ pin }: { pin: Pin }) {
   const colors = useThemeColors();
-  const reachable = (pin.kind === "ministries" || pin.kind === "needs") && !pin.mine;
   return (
     <View className="gap-item rounded-control bg-card px-item py-item">
       <Pressable
@@ -53,18 +50,6 @@ export function PinCard({ pin }: { pin: Pin }) {
           Open
         </Text>
       </Pressable>
-      {pin.kind === "churches" ? null : (
-        <PosterRow
-          label="Posted by"
-          name={pin.mine ? "You" : pin.author?.trim() || (pin.kind === "prayers" ? "Someone praying" : "A neighbor")}
-          photoUrl={pin.authorPhotoUrl ?? null}
-          personId={pin.mine ? null : pin.personId}
-          size={48}
-        />
-      )}
-      {reachable && (pin.kind === "ministries" || pin.kind === "needs") ? (
-        <QuickAsk key={pin.id} kind={pin.kind} id={pin.id} />
-      ) : null}
     </View>
   );
 }

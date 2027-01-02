@@ -123,7 +123,7 @@ export const Route = createFileRoute("/api/public/app-conversation")({
       }),
       apiPut({
         name: "contactPoster",
-        summary: "A first message to the member behind a ministry or a need; blocks apply.",
+        summary: "A first message to the member behind a ministry, a need or a prayer posted with a name; blocks apply.",
         input: NewPostContact,
         output: z.object({ conversationId: z.uuid() }),
         handler: async ({ input, supabase, userId }) => {

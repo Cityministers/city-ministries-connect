@@ -92,6 +92,18 @@ export async function startConversationAbout(
     if (need?.status !== "active")
       throw new ConversationError(400, "This need has already been met.");
   }
+  if (postType === "prayer") {
+    // A conversation names both people, so a prayer posted without a name cannot be messaged.
+    const { data: prayer } = await supabase
+      .from("prayers")
+      .select("anonymous, status")
+      .eq("id", postId)
+      .maybeSingle();
+    if (prayer?.status !== "active")
+      throw new ConversationError(404, "That post is no longer available.");
+    if (prayer.anonymous)
+      throw new ConversationError(400, "This prayer was posted without a name, so it can't be messaged.");
+  }
   if (owner.ownerId === userId) throw new ConversationError(400, "This is your own post.");
   const { blockedBetween } = await import("./blocks.server");
   if (await blockedBetween(userId, owner.ownerId))

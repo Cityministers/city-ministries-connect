@@ -66,3 +66,6 @@ export const shotLimits = {
 
 /** Photos and videos above a church's name (CHURCH_MEDIA in src/lib/api-schemas/app-church-edit.ts). */
 export const churchMediaLimits = { items: 8, videos: 2 } as const;
+
+/** A comment under a prayer; mirrors `PRAYER_COMMENT` on the server. */
+export const prayerLimits = { comment: { min: 1, max: 500 } } as const;

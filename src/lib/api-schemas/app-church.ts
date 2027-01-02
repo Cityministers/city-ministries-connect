@@ -44,6 +44,34 @@ export const FreeListing = FreeItem.extend({
   personId: z.string().nullable().default(null),
 });
 
+/** Someone who chose this church as their Home Church. */
+export const ChurchMember = z.object({
+  /** Names this member on this church's page only; never their account. */
+  ref: z.string(),
+  name: z.string(),
+  /** Their profile picture, when they have one. */
+  photoUrl: z.string().nullable(),
+  /** One of their active ministry posts, which opens their page; null when they have none. */
+  personId: z.string().nullable(),
+  /** The caller themselves. */
+  me: z.boolean(),
+});
+
+/** Picture links name the church and a per-church reference, never the member's account. */
+export function churchMemberPhotoUrl(churchId: string, ref: string, requestUrl: string): string {
+  return new URL(`/api/public/church-member-photo/${churchId}/${ref}`, requestUrl).href;
+}
+
+/** Who appears in a church's Members row: nobody for a visitor, and never someone the caller blocked. */
+export function shownMembers<T extends { id: string }>(
+  callerId: string | null,
+  blocked: readonly string[],
+  members: readonly T[],
+): T[] {
+  if (!callerId) return [];
+  return members.filter((member) => !blocked.includes(member.id));
+}
+
 /** A part of a church's page that the church opens to everyone or keeps for its members. */
 const Section = z.object({
   /** The church shows this part to everyone. */
@@ -67,6 +95,16 @@ export const ChurchProfile = z.object({
     /** Items waiting for the church's approval: all of them for the church, a giver's own otherwise. */
     waiting: z.array(FreeItem),
   }),
+  /** Everyone who chose this church as their Home Church; listed for signed-in members only. */
+  members: z
+    .object({
+      /** False for a visitor, who is asked to sign in. */
+      visible: z.boolean(),
+      people: z.array(ChurchMember),
+      /** This church is the caller's own Home Church. */
+      mine: z.boolean(),
+    })
+    .default({ visible: false, people: [], mine: false }),
   /** People waiting for the church's answer; only counted for the church and its moderators. */
   requests: z.number(),
   /** Set when the caller helps run this church: their part, and how much is waiting on its board. */

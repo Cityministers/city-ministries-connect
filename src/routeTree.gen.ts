@@ -89,6 +89,8 @@ import { Route as ApiPublicAppNeedsRouteImport } from './routes/api/public/app-n
 import { Route as ApiPublicAppNotificationsRouteImport } from './routes/api/public/app-notifications'
 import { Route as ApiPublicAppPeopleRouteImport } from './routes/api/public/app-people'
 import { Route as ApiPublicAppPlaceRouteImport } from './routes/api/public/app-place'
+import { Route as ApiPublicAppPrayerAmenRouteImport } from './routes/api/public/app-prayer-amen'
+import { Route as ApiPublicAppPrayerCommentsRouteImport } from './routes/api/public/app-prayer-comments'
 import { Route as ApiPublicAppPrayersRouteImport } from './routes/api/public/app-prayers'
 import { Route as ApiPublicAppQuickAskRouteImport } from './routes/api/public/app-quick-ask'
 import { Route as ApiPublicAppReportsRouteImport } from './routes/api/public/app-reports'
@@ -103,6 +105,7 @@ import { Route as ApiVolunteerAvatarIdRouteImport } from './routes/api/volunteer
 import { Route as ApiPublicFreeGiverPhotoIdRouteImport } from './routes/api/public/free-giver-photo.$id'
 import { Route as ApiPublicMinisterPhotoIdRouteImport } from './routes/api/public/minister-photo.$id'
 import { Route as ApiPublicShotAuthorPhotoIdRouteImport } from './routes/api/public/shot-author-photo.$id'
+import { Route as ApiPublicChurchMemberPhotoChurchIdRefRouteImport } from './routes/api/public/church-member-photo.$churchId.$ref'
 import { Route as ApiPublicPostAuthorPhotoKindIdRouteImport } from './routes/api/public/post-author-photo.$kind.$id'
 
 const IndexRoute = IndexRouteImport.update({
@@ -515,6 +518,17 @@ const ApiPublicAppPlaceRoute = ApiPublicAppPlaceRouteImport.update({
   path: '/api/public/app-place',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicAppPrayerAmenRoute = ApiPublicAppPrayerAmenRouteImport.update({
+  id: '/api/public/app-prayer-amen',
+  path: '/api/public/app-prayer-amen',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicAppPrayerCommentsRoute =
+  ApiPublicAppPrayerCommentsRouteImport.update({
+    id: '/api/public/app-prayer-comments',
+    path: '/api/public/app-prayer-comments',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicAppPrayersRoute = ApiPublicAppPrayersRouteImport.update({
   id: '/api/public/app-prayers',
   path: '/api/public/app-prayers',
@@ -589,6 +603,12 @@ const ApiPublicShotAuthorPhotoIdRoute =
   ApiPublicShotAuthorPhotoIdRouteImport.update({
     id: '/api/public/shot-author-photo/$id',
     path: '/api/public/shot-author-photo/$id',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicChurchMemberPhotoChurchIdRefRoute =
+  ApiPublicChurchMemberPhotoChurchIdRefRouteImport.update({
+    id: '/api/public/church-member-photo/$churchId/$ref',
+    path: '/api/public/church-member-photo/$churchId/$ref',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiPublicPostAuthorPhotoKindIdRoute =
@@ -677,6 +697,8 @@ export interface FileRoutesByFullPath {
   '/api/public/app-notifications': typeof ApiPublicAppNotificationsRoute
   '/api/public/app-people': typeof ApiPublicAppPeopleRoute
   '/api/public/app-place': typeof ApiPublicAppPlaceRoute
+  '/api/public/app-prayer-amen': typeof ApiPublicAppPrayerAmenRoute
+  '/api/public/app-prayer-comments': typeof ApiPublicAppPrayerCommentsRoute
   '/api/public/app-prayers': typeof ApiPublicAppPrayersRoute
   '/api/public/app-quick-ask': typeof ApiPublicAppQuickAskRoute
   '/api/public/app-reports': typeof ApiPublicAppReportsRoute
@@ -692,6 +714,7 @@ export interface FileRoutesByFullPath {
   '/api/public/free-giver-photo/$id': typeof ApiPublicFreeGiverPhotoIdRoute
   '/api/public/minister-photo/$id': typeof ApiPublicMinisterPhotoIdRoute
   '/api/public/shot-author-photo/$id': typeof ApiPublicShotAuthorPhotoIdRoute
+  '/api/public/church-member-photo/$churchId/$ref': typeof ApiPublicChurchMemberPhotoChurchIdRefRoute
   '/api/public/post-author-photo/$kind/$id': typeof ApiPublicPostAuthorPhotoKindIdRoute
 }
 export interface FileRoutesByTo {
@@ -773,6 +796,8 @@ export interface FileRoutesByTo {
   '/api/public/app-notifications': typeof ApiPublicAppNotificationsRoute
   '/api/public/app-people': typeof ApiPublicAppPeopleRoute
   '/api/public/app-place': typeof ApiPublicAppPlaceRoute
+  '/api/public/app-prayer-amen': typeof ApiPublicAppPrayerAmenRoute
+  '/api/public/app-prayer-comments': typeof ApiPublicAppPrayerCommentsRoute
   '/api/public/app-prayers': typeof ApiPublicAppPrayersRoute
   '/api/public/app-quick-ask': typeof ApiPublicAppQuickAskRoute
   '/api/public/app-reports': typeof ApiPublicAppReportsRoute
@@ -788,6 +813,7 @@ export interface FileRoutesByTo {
   '/api/public/free-giver-photo/$id': typeof ApiPublicFreeGiverPhotoIdRoute
   '/api/public/minister-photo/$id': typeof ApiPublicMinisterPhotoIdRoute
   '/api/public/shot-author-photo/$id': typeof ApiPublicShotAuthorPhotoIdRoute
+  '/api/public/church-member-photo/$churchId/$ref': typeof ApiPublicChurchMemberPhotoChurchIdRefRoute
   '/api/public/post-author-photo/$kind/$id': typeof ApiPublicPostAuthorPhotoKindIdRoute
 }
 export interface FileRoutesById {
@@ -871,6 +897,8 @@ export interface FileRoutesById {
   '/api/public/app-notifications': typeof ApiPublicAppNotificationsRoute
   '/api/public/app-people': typeof ApiPublicAppPeopleRoute
   '/api/public/app-place': typeof ApiPublicAppPlaceRoute
+  '/api/public/app-prayer-amen': typeof ApiPublicAppPrayerAmenRoute
+  '/api/public/app-prayer-comments': typeof ApiPublicAppPrayerCommentsRoute
   '/api/public/app-prayers': typeof ApiPublicAppPrayersRoute
   '/api/public/app-quick-ask': typeof ApiPublicAppQuickAskRoute
   '/api/public/app-reports': typeof ApiPublicAppReportsRoute
@@ -886,6 +914,7 @@ export interface FileRoutesById {
   '/api/public/free-giver-photo/$id': typeof ApiPublicFreeGiverPhotoIdRoute
   '/api/public/minister-photo/$id': typeof ApiPublicMinisterPhotoIdRoute
   '/api/public/shot-author-photo/$id': typeof ApiPublicShotAuthorPhotoIdRoute
+  '/api/public/church-member-photo/$churchId/$ref': typeof ApiPublicChurchMemberPhotoChurchIdRefRoute
   '/api/public/post-author-photo/$kind/$id': typeof ApiPublicPostAuthorPhotoKindIdRoute
 }
 export interface FileRouteTypes {
@@ -969,6 +998,8 @@ export interface FileRouteTypes {
     | '/api/public/app-notifications'
     | '/api/public/app-people'
     | '/api/public/app-place'
+    | '/api/public/app-prayer-amen'
+    | '/api/public/app-prayer-comments'
     | '/api/public/app-prayers'
     | '/api/public/app-quick-ask'
     | '/api/public/app-reports'
@@ -984,6 +1015,7 @@ export interface FileRouteTypes {
     | '/api/public/free-giver-photo/$id'
     | '/api/public/minister-photo/$id'
     | '/api/public/shot-author-photo/$id'
+    | '/api/public/church-member-photo/$churchId/$ref'
     | '/api/public/post-author-photo/$kind/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -1065,6 +1097,8 @@ export interface FileRouteTypes {
     | '/api/public/app-notifications'
     | '/api/public/app-people'
     | '/api/public/app-place'
+    | '/api/public/app-prayer-amen'
+    | '/api/public/app-prayer-comments'
     | '/api/public/app-prayers'
     | '/api/public/app-quick-ask'
     | '/api/public/app-reports'
@@ -1080,6 +1114,7 @@ export interface FileRouteTypes {
     | '/api/public/free-giver-photo/$id'
     | '/api/public/minister-photo/$id'
     | '/api/public/shot-author-photo/$id'
+    | '/api/public/church-member-photo/$churchId/$ref'
     | '/api/public/post-author-photo/$kind/$id'
   id:
     | '__root__'
@@ -1162,6 +1197,8 @@ export interface FileRouteTypes {
     | '/api/public/app-notifications'
     | '/api/public/app-people'
     | '/api/public/app-place'
+    | '/api/public/app-prayer-amen'
+    | '/api/public/app-prayer-comments'
     | '/api/public/app-prayers'
     | '/api/public/app-quick-ask'
     | '/api/public/app-reports'
@@ -1177,6 +1214,7 @@ export interface FileRouteTypes {
     | '/api/public/free-giver-photo/$id'
     | '/api/public/minister-photo/$id'
     | '/api/public/shot-author-photo/$id'
+    | '/api/public/church-member-photo/$churchId/$ref'
     | '/api/public/post-author-photo/$kind/$id'
   fileRoutesById: FileRoutesById
 }
@@ -1246,6 +1284,8 @@ export interface RootRouteChildren {
   ApiPublicAppNotificationsRoute: typeof ApiPublicAppNotificationsRoute
   ApiPublicAppPeopleRoute: typeof ApiPublicAppPeopleRoute
   ApiPublicAppPlaceRoute: typeof ApiPublicAppPlaceRoute
+  ApiPublicAppPrayerAmenRoute: typeof ApiPublicAppPrayerAmenRoute
+  ApiPublicAppPrayerCommentsRoute: typeof ApiPublicAppPrayerCommentsRoute
   ApiPublicAppPrayersRoute: typeof ApiPublicAppPrayersRoute
   ApiPublicAppQuickAskRoute: typeof ApiPublicAppQuickAskRoute
   ApiPublicAppReportsRoute: typeof ApiPublicAppReportsRoute
@@ -1260,6 +1300,7 @@ export interface RootRouteChildren {
   ApiPublicFreeGiverPhotoIdRoute: typeof ApiPublicFreeGiverPhotoIdRoute
   ApiPublicMinisterPhotoIdRoute: typeof ApiPublicMinisterPhotoIdRoute
   ApiPublicShotAuthorPhotoIdRoute: typeof ApiPublicShotAuthorPhotoIdRoute
+  ApiPublicChurchMemberPhotoChurchIdRefRoute: typeof ApiPublicChurchMemberPhotoChurchIdRefRoute
   ApiPublicPostAuthorPhotoKindIdRoute: typeof ApiPublicPostAuthorPhotoKindIdRoute
 }
 
@@ -1825,6 +1866,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicAppPlaceRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/app-prayer-amen': {
+      id: '/api/public/app-prayer-amen'
+      path: '/api/public/app-prayer-amen'
+      fullPath: '/api/public/app-prayer-amen'
+      preLoaderRoute: typeof ApiPublicAppPrayerAmenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/app-prayer-comments': {
+      id: '/api/public/app-prayer-comments'
+      path: '/api/public/app-prayer-comments'
+      fullPath: '/api/public/app-prayer-comments'
+      preLoaderRoute: typeof ApiPublicAppPrayerCommentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/app-prayers': {
       id: '/api/public/app-prayers'
       path: '/api/public/app-prayers'
@@ -1921,6 +1976,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/shot-author-photo/$id'
       fullPath: '/api/public/shot-author-photo/$id'
       preLoaderRoute: typeof ApiPublicShotAuthorPhotoIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/church-member-photo/$churchId/$ref': {
+      id: '/api/public/church-member-photo/$churchId/$ref'
+      path: '/api/public/church-member-photo/$churchId/$ref'
+      fullPath: '/api/public/church-member-photo/$churchId/$ref'
+      preLoaderRoute: typeof ApiPublicChurchMemberPhotoChurchIdRefRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/post-author-photo/$kind/$id': {
@@ -2039,6 +2101,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicAppNotificationsRoute: ApiPublicAppNotificationsRoute,
   ApiPublicAppPeopleRoute: ApiPublicAppPeopleRoute,
   ApiPublicAppPlaceRoute: ApiPublicAppPlaceRoute,
+  ApiPublicAppPrayerAmenRoute: ApiPublicAppPrayerAmenRoute,
+  ApiPublicAppPrayerCommentsRoute: ApiPublicAppPrayerCommentsRoute,
   ApiPublicAppPrayersRoute: ApiPublicAppPrayersRoute,
   ApiPublicAppQuickAskRoute: ApiPublicAppQuickAskRoute,
   ApiPublicAppReportsRoute: ApiPublicAppReportsRoute,
@@ -2053,6 +2117,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicFreeGiverPhotoIdRoute: ApiPublicFreeGiverPhotoIdRoute,
   ApiPublicMinisterPhotoIdRoute: ApiPublicMinisterPhotoIdRoute,
   ApiPublicShotAuthorPhotoIdRoute: ApiPublicShotAuthorPhotoIdRoute,
+  ApiPublicChurchMemberPhotoChurchIdRefRoute:
+    ApiPublicChurchMemberPhotoChurchIdRefRoute,
   ApiPublicPostAuthorPhotoKindIdRoute: ApiPublicPostAuthorPhotoKindIdRoute,
 }
 export const routeTree = rootRouteImport
