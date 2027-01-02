@@ -5659,7 +5659,7 @@
     "src/lib/app-place.server.ts": "sha256:f54516ca089ff75d771fd3a5faf94cf0a32e182dd5110a51921bc9bce987d2c0",
     "src/lib/avatar-photo.server.ts": "sha256:4feb55fb14a05ef57ba7f58d85bda72a83972eaaa4b6c7b6683ea9d48da854a8",
     "src/lib/blocks.server.ts": "sha256:526e22830644672a19c5b6646733511451610aca5d51bd8270dab9dcd1fd08d7",
-    "src/lib/church-board.server.ts": "sha256:20310a44e42bf111b536b39f0d303cab24c8ac29f2df68ca1c0cc735a8c9bbfa",
+    "src/lib/church-board.server.ts": "sha256:3afaa769b5796c0e51c5fc67dc51a7e58efa61d7c85d0b6598546bde6ee910c7",
     "src/lib/church-profile.server.ts": "sha256:6d8c8c3967d726e63f7316c624735868d1d82be92dd6fcc09daf649bf2c55a23",
     "src/lib/church-register.server.ts": "sha256:26bd58c24eaf96293e9f4e858745e56f72ee8defac825fa4725ee65c8c373a30",
     "src/lib/cms.functions.ts": "sha256:feb7ff0698bb2c7b376e6855c6ebdf40e6e93efdf26f91cdbceec8f71bea9ec1",
