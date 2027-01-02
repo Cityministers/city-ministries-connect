@@ -22,7 +22,7 @@ function AddCard() {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel="Add a shot"
+      accessibilityLabel="Add a story"
       onPress={() => router.push("/shots/new")}
       className="items-center justify-center gap-item rounded-card border border-border bg-card active:opacity-80"
       style={CARD}
@@ -44,7 +44,7 @@ function AddCard() {
           textAlign: "center",
         }}
       >
-        Add a shot
+        Add a story
       </Text>
     </Pressable>
   );
@@ -62,7 +62,7 @@ function ShotCard({ shot, caption }: { shot: ShotItem; caption?: string }) {
       accessibilityRole="button"
       accessibilityLabel={`${shot.title}, by ${name}, ${shotLength(shot.seconds)}${
         shot.waiting ? ", waiting for approval" : ""
-      }${shot.sample ? ", Sample shot" : ""}`}
+      }${shot.sample ? ", Sample story" : ""}`}
       onPress={() => router.push({ pathname: "/shots/[id]", params: { id: shot.id } })}
       className="overflow-hidden rounded-card border border-border bg-card active:opacity-80"
       style={CARD}
@@ -144,7 +144,7 @@ export function ShotShelf({ zip = "" }: { zip?: string }) {
           color: colors.foreground,
         }}
       >
-        Shots
+        Stories
       </Text>
       <FlatList
         horizontal
@@ -159,7 +159,7 @@ export function ShotShelf({ zip = "" }: { zip?: string }) {
             <View
               className="rounded-card bg-muted"
               style={CARD}
-              accessibilityLabel="Loading shots"
+              accessibilityLabel="Loading stories"
             />
           ) : undefined
         }
@@ -167,13 +167,13 @@ export function ShotShelf({ zip = "" }: { zip?: string }) {
       />
       {status === "failed" ? (
         <View className="px-margin">
-          <Note>Real shots couldn’t load.</Note>
+          <Note>Stories couldn’t load.</Note>
           <TextLink label="Try again" onPress={retry} />
         </View>
       ) : status === "ready" && items.length === 0 ? (
         <View className="px-margin">
           <Note>
-            {zip ? `No shots near ${zip} yet.` : "Neighbors' short videos will appear here."}
+            {zip ? `No stories near ${zip} yet.` : "Neighbors' short videos will appear here."}
           </Note>
         </View>
       ) : null}

@@ -189,9 +189,9 @@ export function FeedList({
 
   const header = (
     <View>
-      <View className="flex-row items-center justify-between gap-item px-margin pb-inset">
+      <View className="items-start gap-item px-margin pb-inset">
         <Text
-          className="flex-1"
+          accessibilityRole="header"
           style={{
             fontFamily: fonts.display,
             fontSize: 34,
@@ -300,10 +300,11 @@ export function FeedList({
       ListEmptyComponent={empty}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
+      contentInsetAdjustmentBehavior={bare ? "automatic" : "never"}
       contentContainerStyle={{
         ...readable,
-        paddingTop: bare ? 0 : Platform.OS === "ios" ? 16 : insets.top + 16,
-        paddingBottom: Platform.OS === "web" ? clearance : 16,
+        paddingTop: bare ? 0 : insets.top + 16,
+        paddingBottom: Platform.OS === "web" ? clearance : bare ? 16 : insets.bottom + 16,
       }}
       refreshControl={
         <RefreshControl

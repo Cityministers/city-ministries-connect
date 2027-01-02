@@ -1,6 +1,6 @@
 /** What kind of shot it is, in words; anything this copy of the app does not know is plainly a shot. */
 export function shotKind(kind: string): string {
-  return kind === "tour" ? "Neighborhood tour" : kind === "concern" ? "Community concern" : "Shot";
+  return kind === "tour" ? "Neighborhood tour" : kind === "concern" ? "Community concern" : "Story";
 }
 
 /** A length in seconds as minutes and seconds, such as 1:24. */

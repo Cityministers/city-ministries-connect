@@ -18,7 +18,13 @@ export default function TabsLayout() {
       labelVisibilityMode="labeled"
     >
       {tabs.map((tab) => (
-        <NativeTabs.Trigger key={tab.name} name={tab.name}>
+        <NativeTabs.Trigger
+          key={tab.name}
+          name={tab.name}
+          disableAutomaticContentInsets={
+            tab.name === "churches" || tab.name === "needs" || tab.name === "prayers"
+          }
+        >
           {tab.kind === "prayers" ? (
             <NativeTabs.Trigger.Icon src={prayingHands} renderingMode="template" />
           ) : (

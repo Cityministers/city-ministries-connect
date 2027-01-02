@@ -47,7 +47,7 @@ function ShotForm() {
   }, [me, placed]);
 
   const titleError =
-    title.trim().length < shotLimits.title.min ? "Give your shot a short title." : "";
+    title.trim().length < shotLimits.title.min ? "Give your story a short title." : "";
   const placeError = hasPlace(city, zip) ? "" : "Enter a city or a postal code.";
 
   async function choose() {
@@ -107,14 +107,14 @@ function ShotForm() {
         /can't be posted/i.test(serverWords(failure))
           ? "This video can't be posted here. Choose a different one."
           : status === 409
-          ? "You already have shots waiting for approval. Wait for those first."
+          ? "You already have stories waiting for approval. Wait for those first."
           : status === 422
             ? "We couldn't find that place on the map. Check the city or postal code."
             : status === 403
-              ? "Confirm your email before posting a shot, then try again."
+              ? "Confirm your email before posting a story, then try again."
               : failure instanceof Error && failure.message === "too-large"
                 ? "That video is larger than 50 MB. Choose a smaller one."
-                : "Your shot wasn't sent. Check your connection and try again.",
+                : "Your story wasn't sent. Check your connection and try again.",
       );
       setBusy(false);
     }
@@ -125,7 +125,7 @@ function ShotForm() {
     <FormScreen>
       <Heading>Post a video</Heading>
       <Note>
-        A shot is a video of 1 to 3 minutes showing your neighborhood or something it needs. Our
+        A story is a video of 1 to 3 minutes showing your neighborhood or something it needs. Our
         team looks at each one before it appears.
       </Note>
 
@@ -257,7 +257,7 @@ function ShotForm() {
           <Note tone="plain">Also show on the home page</Note>
           <Note>
             {onHome
-              ? "It appears in the home page's Shots row and on your profile."
+              ? "It appears in the home page's Stories row and on your profile."
               : "It appears on your profile only."}
           </Note>
         </View>

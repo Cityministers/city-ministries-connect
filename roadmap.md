@@ -158,3 +158,8 @@
 - [ ] Website profile pictures are checked when saved through the site's own form only
 - [ ] App: no profile picture upload yet (website only)
 
+
+## Stories and board headings (Jan 2 2027)
+- [x] Rename visible Shots wording to Stories, preserving existing video links and controls.
+- [x] Put board actions below a single title and clear the phone clock on Churches, Needs and Prayers.
+- [x] Check Quick view at 402/320, all three boards on the iPhone simulator, and phone code/tests.

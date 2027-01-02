@@ -105,7 +105,7 @@ export const Route = createFileRoute("/api/public/app-shots")({
             .eq("status", "pending");
           if (countError) throw countError;
           if ((count ?? 0) >= SHOT_LIMITS.waiting)
-            throw apiError(409, "You already have shots waiting for approval.");
+            throw apiError(409, "You already have stories waiting for approval.");
           const { SHOT_BUCKET } = await import("@/lib/shots.server");
           const uploadId = `${crypto.randomUUID()}.${VIDEO_TYPES[input.type]}`;
           const { supabaseAdmin } = await import("@/integrations/supabase/client.server");

@@ -50,11 +50,11 @@ export const Route = createFileRoute("/api/public/app-reports")({
                   : input.kind === "freeComment"
                     ? `[Free item comment: ${(found.data.title ?? "").slice(0, 300)}] ${input.details}`
                   : input.kind === "shotComment"
-                    ? `[Shot comment: ${(found.data.title ?? "").slice(0, 300)}] ${input.details}`
+                    ? `[Story comment: ${(found.data.title ?? "").slice(0, 300)}] ${input.details}`
                   : input.kind === "heartNote"
                     ? `[Hearts note: ${(found.data.title ?? "").slice(0, 300)}] ${input.details}`
                   : input.kind === "shot"
-                    ? `[Shot: ${(found.data.title ?? "").slice(0, 300)}] ${input.details}`
+                    ? `[Story: ${(found.data.title ?? "").slice(0, 300)}] ${input.details}`
                   : input.details,
             targetType: reportTarget(input.kind),
             targetId: input.id,

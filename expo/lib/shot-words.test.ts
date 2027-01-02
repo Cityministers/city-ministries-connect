@@ -16,6 +16,6 @@ describe("shots", () => {
     expect(shotLength(84)).toBe("1:24");
   });
   test("an unknown kind is still a shot", () => {
-    expect(shotKind("__unknown__")).toBe("Shot");
+    expect(shotKind("__unknown__")).toBe("Story");
   });
 });

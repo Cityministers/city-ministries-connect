@@ -47,7 +47,7 @@ function Shot({ shot }: { shot: ShotItem }) {
   const picture = shotPicture(shot);
   const line = { fontFamily: fonts.body, fontSize: 17, lineHeight: 24 } as const;
   const sampleOnly = (what: string) =>
-    toast.show({ message: `This is a sample shot. ${what} on real shots.` });
+    toast.show({ message: `This is a sample story. ${what} on real stories.` });
 
   function play() {
     if (!shot.videoUrl) return toast.show({ message: "This video is unavailable right now." });
@@ -73,7 +73,7 @@ function Shot({ shot }: { shot: ShotItem }) {
     setRemoving(true);
     try {
       await removeShot({ id: shot.id });
-      toast.show({ message: "Your shot was removed" });
+      toast.show({ message: "Your story was removed" });
       router.back();
     } catch {
       toast.show({ message: "We couldn't remove it. Try again." });
@@ -142,10 +142,10 @@ function Shot({ shot }: { shot: ShotItem }) {
         </Text>
       ) : null}
       {shot.sample ? (
-        <Note>Sample shot with made-up details and a short sample video, for trying out this page.</Note>
+        <Note>Sample story with made-up details and a short sample video, for trying out this page.</Note>
       ) : null}
       {shot.waiting ? (
-        <Note>Waiting for approval. Only you can see this shot until it is approved.</Note>
+        <Note>Waiting for approval. Only you can see this story until it is approved.</Note>
       ) : null}
       <PosterRow
         label="Posted by"
@@ -211,7 +211,7 @@ function Shot({ shot }: { shot: ShotItem }) {
       )}
       {shot.mine ? (
         <Action
-          label="Remove my shot"
+          label="Remove my story"
           kind="danger"
           busy={removing}
           onPress={() => void remove()}
@@ -219,7 +219,7 @@ function Shot({ shot }: { shot: ShotItem }) {
       ) : more ? (
         <View className="flex-row flex-wrap gap-x-group">
           <TextLink
-            label="Report this shot"
+            label="Report this story"
             onPress={() =>
               shot.sample ? sampleOnly("Reporting works") : router.push(`/report/shot/${shot.id}`)
             }
@@ -273,8 +273,8 @@ export default function ShotScreen() {
             }}
           >
             {found.status === "failed"
-              ? "We couldn't load this shot. Check your connection and try again."
-              : "This shot is no longer here."}
+              ? "We couldn't load this story. Check your connection and try again."
+              : "This story is no longer here."}
           </Text>
           {found.status === "failed" ? (
             <Button onPress={found.retry}>Try again</Button>
