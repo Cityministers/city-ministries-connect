@@ -6,7 +6,6 @@ import { Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Heading } from "@/components/Form";
-import { useDonate } from "@/lib/donate";
 import { useHome } from "@/lib/home";
 import { fonts } from "@/lib/kinds";
 import { readable } from "@/lib/layout";
@@ -64,7 +63,6 @@ export default function MenuScreen() {
   const insets = useSafeAreaInsets();
   const home = useHome();
   const { signedIn, me } = useMe();
-  const donate = useDonate();
   const open = (url: string | undefined) => {
     if (url) void WebBrowser.openBrowserAsync(url);
   };
@@ -119,7 +117,6 @@ export default function MenuScreen() {
           onPress={() => router.push("/blocked")}
         />
       ) : null}
-      <Row icon="heart" label="Donate" onPress={donate} />
       <Row icon="info.circle" label="About" onPress={() => router.push("/about")} />
       <Row
         icon="envelope"

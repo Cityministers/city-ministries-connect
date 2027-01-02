@@ -22,12 +22,9 @@ import { KindIcon } from "@/components/KindIcon";
 import { MinisterShelf } from "@/components/MinisterShelf";
 import { SearchField } from "@/components/SearchField";
 import { ShotShelf } from "@/components/ShotShelf";
-import { Button } from "@/components/ui/Button";
-import { useDonate } from "@/lib/donate";
 import { useChurchSearch, zipIn } from "@/lib/home-search";
 import { fonts, kinds, type Kind } from "@/lib/kinds";
 import { readable } from "@/lib/layout";
-import { useMe } from "@/lib/me";
 import { useNotices } from "@/lib/notices";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
@@ -47,9 +44,7 @@ export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const clearance = useTabBarClearance();
-  const { signedIn, loading: meLoading } = useMe();
   const notices = useNotices();
-  const donate = useDonate();
   const [text, setText] = useState("");
   // The page follows the typing a moment behind, so each keystroke is not its own request.
   const [q, setQ] = useState("");
@@ -296,16 +291,6 @@ export default function HomeScreen() {
         }}
       >
         {header}
-        <View className="mt-group gap-item px-margin">
-          <Button variant="tinted" className="min-h-[56px]" onPress={donate}>
-            Donate
-          </Button>
-          {signedIn || meLoading ? null : (
-            <Button className="min-h-[56px]" onPress={() => router.push("/sign-up")}>
-              Start Your Ministry
-            </Button>
-          )}
-        </View>
       </ScrollView>
     </KeyboardAvoidingView>
   );
