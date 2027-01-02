@@ -4,7 +4,91 @@ import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { listMinisters, type ListMinistersOutput } from "@/lib/api.gen";
 import { useSession } from "@/lib/supabase-auth";
 
-export type Minister = ListMinistersOutput["people"][number];
+/** A person offering to serve; a sample carries a bundled `picture` instead of a photo address. */
+export type Minister = ListMinistersOutput["people"][number] & { picture?: number };
+
+/**
+ * Sample people for trying out the home page's row and a person's page. They live only in the
+ * app, never in the database. Set SHOW_MINISTER_SAMPLES to false (or delete this block and
+ * assets/minister-samples) once real members fill the row.
+ */
+export const SHOW_MINISTER_SAMPLES = true;
+const sample = (
+  key: string,
+  name: string,
+  place: string,
+  picture: number,
+  offers: [wayId: string, title: string][],
+): Minister => ({
+  id: `sample-${key}`,
+  name,
+  place,
+  photoUrl: null,
+  picture,
+  offers: offers.map(([wayId, title]) => ({ id: `sample-${key}-${wayId}`, title, wayId })),
+});
+export const SAMPLE_MINISTERS: readonly Minister[] = [
+  sample("ruth", "Ruth A.", "Portland, OR 97211", require("../assets/minister-samples/ruth.jpg"), [
+    ["pray-with-or-for-someone", "Pray with or for someone"],
+    ["dine-in-dinner-host", "Sunday dinner at my table"],
+    ["reach-out-to-hurting", "A listening ear"],
+    ["lend-a-book", "Lend a book"],
+  ]),
+  sample(
+    "marcus",
+    "Marcus R.",
+    "Portland, OR 97206",
+    require("../assets/minister-samples/marcus.jpg"),
+    [
+      ["help-with-handyman-services", "Small home repairs"],
+      ["help-move-or-labor", "Help moving"],
+    ],
+  ),
+  sample(
+    "esther",
+    "Esther K.",
+    "Portland, OR 97209",
+    require("../assets/minister-samples/esther.jpg"),
+    [
+      ["babysit", "Babysitting"],
+      ["buy-or-give-food", "Home-cooked meals"],
+      ["coffee-chat", "Coffee chat"],
+    ],
+  ),
+  sample(
+    "samuel",
+    "Samuel T.",
+    "Portland, OR 97202",
+    require("../assets/minister-samples/samuel.jpg"),
+    [
+      ["a-local-ride", "Rides to appointments"],
+      ["fishing-or-camping", "Fishing trips"],
+    ],
+  ),
+  sample(
+    "priya",
+    "Priya N.",
+    "Portland, OR 97214",
+    require("../assets/minister-samples/priya.jpg"),
+    [
+      ["community-service", "Community garden help"],
+      ["free-clothes", "Free clothes"],
+      ["host-small-group-meeting", "Host a small group"],
+    ],
+  ),
+  sample(
+    "daniel",
+    "Daniel O.",
+    "Portland, OR 97217",
+    require("../assets/minister-samples/daniel.jpg"),
+    [
+      ["walk-your-dog", "Dog walking"],
+      ["game-nite-or-play-date", "Game night"],
+    ],
+  ),
+];
+export const sampleMinister = (id: string) =>
+  SHOW_MINISTER_SAMPLES ? SAMPLE_MINISTERS.find((person) => person.id === id) : undefined;
 
 // People offering their service, shared by the home page's row and a person's own page.
 let cache: Minister[] | undefined;

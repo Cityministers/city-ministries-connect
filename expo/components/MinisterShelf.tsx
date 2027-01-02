@@ -4,10 +4,15 @@ import { SymbolView } from "expo-symbols";
 import { Pressable, Text, View } from "react-native";
 
 import { TextLink } from "@/components/Form";
-import { KindBadge } from "@/components/KindBadge";
 import { Shelf } from "@/components/ui/Shelf";
 import { fonts } from "@/lib/kinds";
-import { ministerName, useMinisters, type Minister } from "@/lib/ministers";
+import {
+  ministerName,
+  SAMPLE_MINISTERS,
+  SHOW_MINISTER_SAMPLES,
+  useMinisters,
+  type Minister,
+} from "@/lib/ministers";
 import { symbolProps } from "@/lib/symbols";
 import { useSession } from "@/lib/supabase-auth";
 import { useThemeColors } from "@/lib/theme";
@@ -15,16 +20,30 @@ import { useThemeColors } from "@/lib/theme";
 const WIDE = 164;
 // The picture fills the card from side to side: 164 less the card's 12 on each side.
 const FACE = 140;
-const ICON = 34;
-/** Icons that fit on one line under a name; any more are counted. */
-const SHOWN = 3;
 
 /** A person's profile picture as a square, or a plain person tile when there is none to show. */
-export function MinisterFace({ url, size }: { url: string | null; size: number }) {
+export function MinisterFace({
+  url,
+  size,
+  picture,
+}: {
+  url: string | null;
+  size: number;
+  /** A sample's bundled picture. */
+  picture?: number;
+}) {
   const colors = useThemeColors();
   const { session } = useSession();
   const ring = { width: size, height: size, borderRadius: Math.round(size * 0.1) } as const;
-  return url && session ? (
+  return picture ? (
+    <Image
+      source={picture}
+      contentFit="cover"
+      transition={150}
+      accessibilityLabel=""
+      style={{ ...ring, backgroundColor: colors.muted }}
+    />
+  ) : url && session ? (
     <Image
       source={{ uri: url, headers: { Authorization: `Bearer ${session.access_token}` } }}
       cachePolicy="none"
@@ -51,75 +70,48 @@ function openMinister(person: Minister) {
   router.push({ pathname: "/minister/[id]", params: { id: person.id } });
 }
 
+/** A home page card carries only the picture and the name; what they offer is on their page. */
 function MinisterCard({ person }: { person: Minister }) {
   const colors = useThemeColors();
   const name = ministerName(person);
-  const extra = person.offers.length - SHOWN;
   return (
     <Pressable
       onPress={() => openMinister(person)}
       accessibilityRole="button"
-      accessibilityLabel={`${name}${person.place ? `, ${person.place}` : ""}. Offers ${person.offers
-        .map((offer) => offer.title)
-        .join(", ")}`}
-      className="min-h-[264px] items-center gap-stack rounded-card bg-card p-item active:bg-secondary"
+      accessibilityLabel={`${name}${person.picture ? ", Sample profile" : ""}`}
+      className="min-h-[200px] items-center gap-stack rounded-card bg-card p-item active:bg-secondary"
     >
-      <MinisterFace url={person.photoUrl} size={FACE} />
-      <View className="items-center self-stretch">
-        <Text
-          numberOfLines={1}
-          style={{
-            fontFamily: fonts.bodyBold,
-            fontSize: 18,
-            lineHeight: 23,
-            color: colors.foreground,
-            textAlign: "center",
-          }}
-        >
-          {name}
-        </Text>
-        {person.place ? (
-          <Text
-            numberOfLines={1}
-            style={{
-              fontFamily: fonts.body,
-              fontSize: 15,
-              lineHeight: 20,
-              color: colors.mutedForeground,
-              textAlign: "center",
-            }}
-          >
-            {person.place}
-          </Text>
-        ) : null}
-      </View>
-      <View className="flex-row items-center justify-center gap-inline">
-        {person.offers.slice(0, SHOWN).map((offer) => (
-          <KindBadge key={offer.id} kind="ministries" iconId={offer.wayId} size={ICON} />
-        ))}
-        {extra > 0 ? (
-          <Text
-            style={{
-              fontFamily: fonts.bodyBold,
-              fontSize: 15,
-              lineHeight: 20,
-              color: colors.mutedForeground,
-            }}
-          >
-            +{extra}
-          </Text>
-        ) : null}
-      </View>
+      <MinisterFace url={person.photoUrl} picture={person.picture} size={FACE} />
+      <Text
+        numberOfLines={1}
+        className="self-stretch"
+        style={{
+          fontFamily: fonts.bodyBold,
+          fontSize: 18,
+          lineHeight: 23,
+          color: colors.foreground,
+          textAlign: "center",
+        }}
+      >
+        {name}
+      </Text>
     </Pressable>
   );
 }
 
-/** The home page's row of people offering their service: picture, name, then icons for what they offer. */
+/** The home page's row of people offering their service: picture and name. */
 export function MinisterShelf({ zip = "" }: { zip?: string }) {
   const colors = useThemeColors();
   const ministers = useMinisters(zip);
+  // The samples have no place, so a search by ZIP shows only real people.
+  const samples = SHOW_MINISTER_SAMPLES && !zip ? SAMPLE_MINISTERS : [];
+  const people = ministers.people
+    ? [...ministers.people, ...samples]
+    : samples.length > 0
+      ? [...samples]
+      : undefined;
   // With nobody offering anything yet the row is left out; the buttons above it start the first one.
-  if (ministers.people?.length === 0 && !zip) return null;
+  if (people?.length === 0 && !zip) return null;
   return (
     <View className="mt-group gap-item">
       <Text
@@ -134,7 +126,7 @@ export function MinisterShelf({ zip = "" }: { zip?: string }) {
       >
         People offering to serve
       </Text>
-      {ministers.people?.length === 0 ? (
+      {people?.length === 0 ? (
         <Text
           className="px-margin"
           style={{
@@ -146,9 +138,9 @@ export function MinisterShelf({ zip = "" }: { zip?: string }) {
         >
           Nobody is offering to serve near {zip} yet.
         </Text>
-      ) : ministers.people ? (
+      ) : people ? (
         <Shelf
-          data={ministers.people}
+          data={people}
           keyExtractor={(person) => person.id}
           itemWidth={WIDE}
           accessibilityLabel="People offering their service"
@@ -173,7 +165,7 @@ export function MinisterShelf({ zip = "" }: { zip?: string }) {
           {[0, 1, 2].map((i) => (
             <View
               key={i}
-              className="min-h-[264px] items-center gap-stack rounded-card bg-card p-item"
+              className="min-h-[200px] items-center gap-stack rounded-card bg-card p-item"
               style={{ width: WIDE }}
             >
               <View
@@ -181,7 +173,6 @@ export function MinisterShelf({ zip = "" }: { zip?: string }) {
                 style={{ width: FACE, height: FACE, borderRadius: Math.round(FACE * 0.1) }}
               />
               <View className="h-[16px] w-2/3 rounded-control bg-muted" />
-              <View className="h-[12px] w-1/2 rounded-control bg-muted" />
             </View>
           ))}
         </View>
