@@ -338,7 +338,7 @@ function Account({ me }: { me: Me }) {
   const header = (
     <View className="gap-inset px-margin pb-item">
       <View className="flex-row items-center gap-inset">
-        <ContactFace url={me.photoUrl} size={96} />
+        <ContactFace url={me.photoUrl} size={96} enlarge />
         <View className="flex-1 items-start">
           {canPickPhoto ? (
             <Pressable

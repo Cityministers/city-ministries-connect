@@ -98,7 +98,7 @@ function PersonPage({
       {person ? (
         <>
           <View className="items-center gap-stack">
-            <MinisterFace url={person.photoUrl} picture={person.picture} size={160} />
+            <MinisterFace url={person.photoUrl} picture={person.picture} size={160} enlarge />
             <Text
               accessibilityRole="header"
               style={{

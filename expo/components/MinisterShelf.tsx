@@ -1,3 +1,4 @@
+import { EnlargePhoto } from "@/components/EnlargePhoto";
 import { Image } from "expo-image";
 import { router } from "expo-router";
 import { SymbolView } from "expo-symbols";
@@ -26,27 +27,27 @@ export function MinisterFace({
   url,
   size,
   picture,
+  enlarge = false,
 }: {
   url: string | null;
   size: number;
   /** A sample's bundled picture. */
   picture?: number;
+  /** On a person's own page a tap shows the picture large; elsewhere a tap opens that page. */
+  enlarge?: boolean;
 }) {
   const colors = useThemeColors();
   const { session } = useSession();
   const ring = { width: size, height: size, borderRadius: Math.round(size * 0.1) } as const;
-  return picture ? (
+  const source = picture
+    ? picture
+    : url && session
+      ? { uri: url, headers: { Authorization: `Bearer ${session.access_token}` } }
+      : null;
+  const face = source ? (
     <Image
-      source={picture}
-      contentFit="cover"
-      transition={150}
-      accessibilityLabel=""
-      style={{ ...ring, backgroundColor: colors.muted }}
-    />
-  ) : url && session ? (
-    <Image
-      source={{ uri: url, headers: { Authorization: `Bearer ${session.access_token}` } }}
-      cachePolicy="none"
+      source={source}
+      {...(picture ? {} : { cachePolicy: "none" as const })}
       contentFit="cover"
       transition={150}
       accessibilityLabel=""
@@ -62,6 +63,7 @@ export function MinisterFace({
       />
     </View>
   );
+  return enlarge ? <EnlargePhoto source={source}>{face}</EnlargePhoto> : face;
 }
 
 /** Where a tap on a person goes: straight to their one ministry, or to the list of all of them. */

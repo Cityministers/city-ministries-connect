@@ -65,7 +65,7 @@ function ContactPage({ id }: { id: string }) {
       ) : (
         <>
           <View className="flex-row items-center gap-inset">
-            <ContactFace url={contact.photoUrl} size={120} />
+            <ContactFace url={contact.photoUrl} size={120} enlarge />
             <View className="flex-1 gap-inline">
               <Heading>{contact.name}</Heading>
               {contact.profession ? (
