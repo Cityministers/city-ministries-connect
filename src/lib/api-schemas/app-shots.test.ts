@@ -1,4 +1,5 @@
-import { describe, expect, test } from "bun:test";
+import assert from "node:assert/strict";
+import { describe, test } from "node:test";
 
 import { NewShot, ownShotFile, shotHasPlace } from "./app-shots";
 
@@ -11,22 +12,22 @@ const base = {
 
 describe("shots", () => {
   test("a shot is between one and three minutes", () => {
-    expect(NewShot.safeParse({ ...base, seconds: 59 }).success).toBe(false);
-    expect(NewShot.safeParse({ ...base, seconds: 60 }).success).toBe(true);
-    expect(NewShot.safeParse({ ...base, seconds: 180 }).success).toBe(true);
-    expect(NewShot.safeParse({ ...base, seconds: 181 }).success).toBe(false);
+    assert.equal(NewShot.safeParse({ ...base, seconds: 59 }).success, false);
+    assert.equal(NewShot.safeParse({ ...base, seconds: 60 }).success, true);
+    assert.equal(NewShot.safeParse({ ...base, seconds: 180 }).success, true);
+    assert.equal(NewShot.safeParse({ ...base, seconds: 181 }).success, false);
   });
   test("an upload is named only as the server named it", () => {
-    expect(NewShot.safeParse({ ...base, seconds: 90, uploadId: "../x.mp4" }).success).toBe(false);
+    assert.equal(NewShot.safeParse({ ...base, seconds: 90, uploadId: "../x.mp4" }).success, false);
   });
   test("a shot needs a city or a postal code", () => {
-    expect(shotHasPlace("", "97")).toBe(false);
-    expect(shotHasPlace("Portland", "")).toBe(true);
+    assert.equal(shotHasPlace("", "97"), false);
+    assert.equal(shotHasPlace("Portland", ""), true);
   });
   test("files belong to their member's own folder", () => {
-    expect(ownShotFile("me/a.mp4", "me")).toBe(true);
-    expect(ownShotFile("you/a.mp4", "me")).toBe(false);
-    expect(ownShotFile("me/deep/a.mp4", "me")).toBe(false);
-    expect(ownShotFile(null, "me")).toBe(false);
+    assert.equal(ownShotFile("me/a.mp4", "me"), true);
+    assert.equal(ownShotFile("you/a.mp4", "me"), false);
+    assert.equal(ownShotFile("me/deep/a.mp4", "me"), false);
+    assert.equal(ownShotFile(null, "me"), false);
   });
 });
