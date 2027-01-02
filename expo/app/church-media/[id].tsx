@@ -17,6 +17,7 @@ import {
   type GetChurchEditingOutput,
 } from "@/lib/api.gen";
 import { serverWords } from "@/lib/api-words";
+import { churchMediaFull } from "@/lib/church-media";
 import { fonts } from "@/lib/kinds";
 import { churchMediaLimits } from "@/lib/limits";
 import { canPickPhoto, pickPhoto, pickVideo, sendFile } from "@/lib/photo";
@@ -25,10 +26,7 @@ import { videoStills } from "@/lib/video-cover";
 
 type Media = GetChurchEditingOutput["media"];
 
-function full(media: Media, what: "photo" | "video") {
-  if (media.length >= churchMediaLimits.items) return true;
-  return what === "video" && media.filter((m) => m.video).length >= churchMediaLimits.videos;
-}
+const full = churchMediaFull;
 
 /** The church adds and removes the photos and videos shown above its name. */
 function MediaForm({ id }: { id: string }) {
