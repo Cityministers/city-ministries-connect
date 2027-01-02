@@ -111,12 +111,7 @@ export function ShotShelf({ zip = "" }: { zip?: string }) {
   const items = [...(shots ?? []), ...(samples ? sampleShots() : [])];
   return (
     <View className="mt-item gap-item">
-      <SectionHeader
-        title="Stories"
-        view="/shots"
-        addLabel="Add a story"
-        onAdd={() => router.push("/shots/new")}
-      />
+      <SectionHeader title="Stories" view="/shots" />
       <FlatList
         horizontal
         showsHorizontalScrollIndicator={false}

@@ -115,12 +115,7 @@ export function MinisterShelf({ zip = "" }: { zip?: string }) {
       : undefined;
   return (
     <View className="mt-group gap-item">
-      <SectionHeader
-        title="People offering to serve"
-        view="/ministers"
-        addLabel="Start Ministering"
-        onAdd={() => router.push({ pathname: "/new/[kind]", params: { kind: "ministries" } })}
-      />
+      <SectionHeader title="People offering to serve" view="/ministers" />
       {people?.length === 0 ? (
         <Text
           className="px-margin"

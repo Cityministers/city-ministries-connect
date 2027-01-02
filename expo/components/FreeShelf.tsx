@@ -130,12 +130,7 @@ export function FreeShelf({ zip = "" }: { zip?: string }) {
   const line = { fontFamily: fonts.body, fontSize: 17, lineHeight: 23 } as const;
   return (
     <View className="mt-inset gap-item">
-      <SectionHeader
-        title="Free"
-        view="/free"
-        addLabel="Post free item"
-        onAdd={() => router.push("/free/new")}
-      />
+      <SectionHeader title="Free" view="/free" />
       {SHOW_FREE_SAMPLES && !zip ? (
         <Shelf<FreeListing | SampleFreeItem>
           data={[...(free.items ?? []), ...SAMPLE_FREE_ITEMS]}

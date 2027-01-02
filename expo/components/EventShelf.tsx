@@ -65,12 +65,7 @@ export function EventShelf({ zip = "" }: { zip?: string }) {
   const items = [...events, ...(samples ? sampleEvents() : [])];
   return (
     <View className="mt-item gap-item">
-      <SectionHeader
-        title="Community events"
-        view="/events"
-        addLabel="Post community event"
-        onAdd={() => router.push("/events/new")}
-      />
+      <SectionHeader title="Community events" view="/events" />
       <FlatList
         horizontal
         showsHorizontalScrollIndicator={false}
