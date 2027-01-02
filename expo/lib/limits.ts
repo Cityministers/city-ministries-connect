@@ -55,3 +55,11 @@ export const eventLimits = {
   videoBytes: 50 * 1024 * 1024,
   comment: { min: 1, max: 600 },
 } as const;
+
+/** A shot: a neighborhood video (SHOT_LIMITS in src/lib/api-schemas/app-shots.ts). */
+export const shotLimits = {
+  title: { min: 3, max: 120 },
+  description: 1200,
+  seconds: { min: 60, max: 180 },
+  coverBytes: 300_000,
+} as const;

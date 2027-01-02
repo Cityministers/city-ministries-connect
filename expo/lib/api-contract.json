@@ -341,7 +341,8 @@
               "ministry",
               "need",
               "prayer",
-              "free"
+              "free",
+              "shot"
             ]
           },
           "id": {
@@ -3669,6 +3670,126 @@
       }
     },
     {
+      "name": "listShots",
+      "method": "GET",
+      "path": "/api/public/app-shots",
+      "file": "src/routes/api/public/app-shots.ts",
+      "public": true,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "zip": {
+            "type": "string",
+            "maxLength": 12
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        }
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "shots": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "tour",
+                    "concern"
+                  ]
+                },
+                "title": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "place": {
+                  "type": "string"
+                },
+                "author": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "seconds": {
+                  "type": "number"
+                },
+                "coverUrl": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "videoUrl": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "mine": {
+                  "type": "boolean"
+                },
+                "waiting": {
+                  "type": "boolean"
+                },
+                "postedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "title",
+                "description",
+                "place",
+                "author",
+                "seconds",
+                "coverUrl",
+                "videoUrl",
+                "mine",
+                "waiting",
+                "postedAt"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "shots"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "markConversationRead",
       "method": "PATCH",
       "path": "/api/public/app-conversation",
@@ -3957,6 +4078,40 @@
       }
     },
     {
+      "name": "removeShot",
+      "method": "DELETE",
+      "path": "/api/public/app-shots",
+      "file": "src/routes/api/public/app-shots.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "reportPost",
       "method": "POST",
       "path": "/api/public/app-reports",
@@ -3974,7 +4129,8 @@
               "prayer",
               "free",
               "comment",
-              "freeComment"
+              "freeComment",
+              "shot"
             ]
           },
           "id": {
@@ -4451,6 +4607,188 @@
       }
     },
     {
+      "name": "startShot",
+      "method": "PUT",
+      "path": "/api/public/app-shots",
+      "file": "src/routes/api/public/app-shots.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "video/mp4",
+              "video/quicktime"
+            ]
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "uploadUrl": {
+            "type": "string"
+          },
+          "uploadId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "uploadUrl",
+          "uploadId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "submitShot",
+      "method": "POST",
+      "path": "/api/public/app-shots",
+      "file": "src/routes/api/public/app-shots.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "uploadId": {
+            "type": "string",
+            "pattern": "^[0-9a-f-]{36}\\.(mp4|mov)$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "tour",
+              "concern"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 120
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 1200
+          },
+          "city": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "zip": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "seconds": {
+            "type": "integer",
+            "minimum": 60,
+            "maximum": 180
+          },
+          "cover": {
+            "type": "string",
+            "maxLength": 400000
+          }
+        },
+        "required": [
+          "uploadId",
+          "kind",
+          "title",
+          "seconds"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "tour",
+              "concern"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "place": {
+            "type": "string"
+          },
+          "author": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "seconds": {
+            "type": "number"
+          },
+          "coverUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "videoUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mine": {
+            "type": "boolean"
+          },
+          "waiting": {
+            "type": "boolean"
+          },
+          "postedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "description",
+          "place",
+          "author",
+          "seconds",
+          "coverUrl",
+          "videoUrl",
+          "mine",
+          "waiting",
+          "postedAt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "unblockMember",
       "method": "DELETE",
       "path": "/api/public/app-blocks",
@@ -4769,7 +5107,7 @@
     "src/lib/account.server.ts": "sha256:5ada5f0a1358d7889f96a0659b62a81bb7b8f8ff7ca6779c503b121235829692",
     "src/lib/api-auth.server.ts": "sha256:c12e6943f3a7e396340aff50f630e1f78ec789352ce58ed69c778f0b11e953cc",
     "src/lib/api-route.ts": "sha256:fabfcda897ac0e5479e85ec6c8ea0939a3d89058eb8966cede6b41ce746247c0",
-    "src/lib/api-schemas/app-blocks.ts": "sha256:a854c9901fdb22c2482a6bb751ea6c7b61cf28aec10b054ae139b3079529b063",
+    "src/lib/api-schemas/app-blocks.ts": "sha256:590e0eeb0819b7d0c595e967cbfb7cd1233ae99d18f630a13158c49c9ec1c270",
     "src/lib/api-schemas/app-church.ts": "sha256:739f6b4a9c4513323c3616ca78585711b51bfd4dd13c904e67a827f27dbe93e3",
     "src/lib/api-schemas/app-contacts.ts": "sha256:e003ae8ae50422069c6ae96d47711a7bb7a24e6fc2431efed091584773115317",
     "src/lib/api-schemas/app-events.ts": "sha256:5dd153db22a6f6449f072870b370ee7e6069c36f0363bee09ec6a5f48a289d55",
@@ -4780,8 +5118,9 @@
     "src/lib/api-schemas/app-notifications.ts": "sha256:fbb1f17ea247dbf754f7bb6933bc3d695ad85b149d4d6bb4b30be45d56a2afce",
     "src/lib/api-schemas/app-people.ts": "sha256:ebe2fe7227f244f06ce3acab48e41e9f80ca3f79a7739e75797de811ee69975f",
     "src/lib/api-schemas/app-place.ts": "sha256:2be6a5ed31fbfaa56e507e9160dfb077c0d6c89a91a67f3129ce19bfaf29bfe4",
-    "src/lib/api-schemas/app-posting.ts": "sha256:ffae4c215bf4bd5d5f947bc84f2134bc116305221e8d8302fe3f9901c07bcc9a",
+    "src/lib/api-schemas/app-posting.ts": "sha256:754ef57e43bce7cfd1e9cc570cc9a99ef3492f9e4bcee4943d9046e474f056ba",
     "src/lib/api-schemas/app-search.ts": "sha256:954dd82c1238d611d5ff1e2a5c97db5e79b9de2697bde94bf21ca0ecc8a50379",
+    "src/lib/api-schemas/app-shots.ts": "sha256:fe29c7c892944e61b864ab4591ab1df66d9cb1b373055b36b0af9b701141781a",
     "src/lib/app-place.server.ts": "sha256:f54516ca089ff75d771fd3a5faf94cf0a32e182dd5110a51921bc9bce987d2c0",
     "src/lib/avatar-photo.server.ts": "sha256:4feb55fb14a05ef57ba7f58d85bda72a83972eaaa4b6c7b6683ea9d48da854a8",
     "src/lib/blocks.server.ts": "sha256:526e22830644672a19c5b6646733511451610aca5d51bd8270dab9dcd1fd08d7",
@@ -4798,13 +5137,14 @@
     "src/lib/geocode.server.ts": "sha256:42771d74943ac3162a5974b53212e3c94f4eb594f2546422973a7d5afc702fd4",
     "src/lib/meetup-reminders.server.ts": "sha256:4dabd4820491678065075e866618a97fa4d6a4a6534b9dc0600d5e075f3c37b6",
     "src/lib/people.server.ts": "sha256:00c17a502e1ea3edbf08db4b451f844a5a2da20fd855408ea9c6fa8bedf01921",
-    "src/lib/report.server.ts": "sha256:94af99e59e3c0c63401a10e447e29e798937858fa2181293ef27ce98a47f865a",
+    "src/lib/report.server.ts": "sha256:b362a6e0b3f43ce26c9f8fbda32c43b5085427a0574cd1855f09324ecb24437e",
+    "src/lib/shots.server.ts": "sha256:feac4802a079dd7e94598f264aef2cf6101f08885d850da20e777031470014cb",
     "src/lib/site-text.ts": "sha256:cfdedcef6d907e9fe84d249f7ab6dbc3dec65588e274d668d11e81b18f1a6dd4",
     "src/lib/social.server.ts": "sha256:31745d59ebe62fc994dc51cbd8873e4068d0165e597f0b19e417c8da52ebb6d8",
     "src/lib/supabase-auth-api.server.ts": "sha256:ef4eb2aba0cab401a98c3f07bc1e8b3a748971547d926c8e2f48db452efbd640",
     "src/router.tsx": "sha256:72b68964d3f55ba4f7dcf2a04aad9d97d7c61fabad13aec1d298f1e39ee59fcc",
     "src/routes/api/public/activity-alert.ts": "sha256:f970c4b3df1d7ed31d7ff4b9ba6c6deaf20ac564e8ae7d3fdf1b8d23a67e67ce",
-    "src/routes/api/public/app-blocks.ts": "sha256:5dbf3dff70a76a562b43754437689f95e4f4534992e4c303ea34582fc7d47024",
+    "src/routes/api/public/app-blocks.ts": "sha256:84fdd7d66f6bde809721773a826ef2d132dfdb357a289fdb68552739563cd081",
     "src/routes/api/public/app-church-requests.ts": "sha256:ff1875f54195f953193e20b28c11ac71bb679a97cdb4bccadc73282b39bd0b85",
     "src/routes/api/public/app-church.ts": "sha256:13037e3923d954e41e8c56d215680b185fc722ddd1be87b906480777eaac007a",
     "src/routes/api/public/app-churches.ts": "sha256:a6d5238b4199fd13bec7d6840b5385d0e5f3294042c2fbe216572ed6f614334b",
@@ -4833,7 +5173,8 @@
     "src/routes/api/public/app-people.ts": "sha256:c6965037515df17c3e9048bc07fd5aa68e2849d77714e9a225390a2c9de54d12",
     "src/routes/api/public/app-place.ts": "sha256:f93d05d2784f419cb6a70184cb252bde5ec12bb3fd472875bc75ebe760961245",
     "src/routes/api/public/app-prayers.ts": "sha256:5bc1b7a471afc8600a4fabfabbc6511e5ee0ded4ed36b2b64b92fdc022288067",
-    "src/routes/api/public/app-reports.ts": "sha256:5c9c40ed0a64abc98263a8aa634b4a435d9d1cd0bbdeebe6550f31b6b9ffbc1e",
+    "src/routes/api/public/app-reports.ts": "sha256:c53813659ee301f7f915b6f0b4be3f57fb616fd552799cd5540ca3442ccdc84f",
+    "src/routes/api/public/app-shots.ts": "sha256:0aa1d9542de51d1ede5910c1fe1e2d80c49536e6a50d332f375a8a9867032ffc",
     "src/routes/api/public/app-team-messages.ts": "sha256:e93ced3c29244e3aa66a213c02ca13ac9556efb5c12a28a7cc526f0eb2a32b5c",
     "src/routes/api/public/free-giver-photo.$id.ts": "sha256:5178105e3c8289ad079794fa7ec1e2276e559c929a305cd8ac471a199383c8ef",
     "src/routes/api/public/meetup-reminders.ts": "sha256:15dede22959b3413d50ff56059b48ae5c069bd569e12bcc56034d8f36fd89040",

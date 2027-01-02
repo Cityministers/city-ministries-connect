@@ -21,6 +21,7 @@ import { KindBadge } from "@/components/KindBadge";
 import { KindIcon } from "@/components/KindIcon";
 import { MinisterShelf } from "@/components/MinisterShelf";
 import { SearchField } from "@/components/SearchField";
+import { ShotShelf } from "@/components/ShotShelf";
 import { Button } from "@/components/ui/Button";
 import { useDonate } from "@/lib/donate";
 import { useChurchSearch, zipIn } from "@/lib/home-search";
@@ -227,6 +228,8 @@ export default function HomeScreen() {
           )}
         </View>
       ) : null}
+
+      <ShotShelf zip={zip} />
 
       <EventShelf zip={zip} />
 

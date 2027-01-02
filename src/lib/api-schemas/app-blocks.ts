@@ -27,4 +27,4 @@ export function blockedName(hiddenName: boolean, displayName: string | null | un
 }
 
 /** The member to block, named by something they posted: a post, or an item in a church's Free section. */
-export const BlockRef = z.object({ kind: z.enum(["ministry", "need", "prayer", "free"]), id: z.uuid() });
+export const BlockRef = z.object({ kind: z.enum(["ministry", "need", "prayer", "free", "shot"]), id: z.uuid() });

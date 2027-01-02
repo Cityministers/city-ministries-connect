@@ -409,6 +409,24 @@ export default function RootLayout() {
                           }}
                         />
                         <Stack.Screen
+                          name="shots/[id]"
+                          options={{
+                            headerShown: true,
+                            title: "",
+                            headerBackTitle: "Back",
+                            headerShadowVisible: false,
+                          }}
+                        />
+                        <Stack.Screen
+                          name="shots/new"
+                          options={{
+                            headerShown: true,
+                            title: "",
+                            headerBackTitle: "Back",
+                            headerShadowVisible: false,
+                          }}
+                        />
+                        <Stack.Screen
                           name="report/[kind]/[id]"
                           options={{
                             headerShown: true,

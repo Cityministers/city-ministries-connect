@@ -10,11 +10,12 @@ import { findPost } from "@/lib/feed";
 import type { Kind } from "@/lib/kinds";
 
 // A free item sits on a church's page, so it has no list of its own to return to.
-const kinds: Record<string, { api: "ministry" | "need" | "prayer" | "free"; feed: Kind | null }> = {
+const kinds: Record<string, { api: "ministry" | "need" | "prayer" | "free" | "shot"; feed: Kind | null }> = {
   ministries: { api: "ministry", feed: "ministries" },
   needs: { api: "need", feed: "needs" },
   prayers: { api: "prayer", feed: "prayers" },
   free: { api: "free", feed: null },
+  shot: { api: "shot", feed: null },
 };
 
 function BlockForm({ kind, id }: { kind: (typeof kinds)[string]; id: string }) {

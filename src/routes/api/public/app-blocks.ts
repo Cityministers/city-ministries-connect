@@ -61,7 +61,14 @@ export const Route = createFileRoute("/api/public/app-blocks")({
                       .eq("id", input.id)
                       .eq("status", "active")
                       .maybeSingle()
-                  : await supabase
+                  : input.kind === "shot"
+                    ? await supabase
+                        .from("neighborhood_videos")
+                        .select("owner_id")
+                        .eq("id", input.id)
+                        .eq("status", "approved")
+                        .maybeSingle()
+                    : await supabase
                       .from("prayers")
                       .select("owner_id, anonymous")
                       .eq("id", input.id)

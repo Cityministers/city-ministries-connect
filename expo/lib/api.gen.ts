@@ -119,7 +119,7 @@ export function answerFriendRequest(input: AnswerFriendRequestInput): Promise<An
 }
 
 export interface BlockMemberInput {
-  kind: "ministry" | "need" | "prayer" | "free";
+  kind: "ministry" | "need" | "prayer" | "free" | "shot";
   id: string;
 }
 export interface BlockMemberOutput {
@@ -855,6 +855,30 @@ export function listPrayers(input: ListPrayersInput = {}): Promise<ListPrayersOu
   return api.get<ListPrayersOutput>(`/api/public/app-prayers` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface ListShotsInput {
+  zip?: string;
+  id?: string;
+}
+export interface ListShotsOutput {
+  shots: {
+    id: string;
+    kind: "tour" | "concern" | "__unknown__";
+    title: string;
+    description: string;
+    place: string;
+    author: string | null;
+    seconds: number;
+    coverUrl: string | null;
+    videoUrl: string | null;
+    mine: boolean;
+    waiting: boolean;
+    postedAt: string;
+  }[];
+}
+export function listShots(input: ListShotsInput = {}): Promise<ListShotsOutput> {
+  return api.get<ListShotsOutput>(`/api/public/app-shots` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"shots":{"items":{"props":{"kind":{"enum":["tour","concern"]}}}}}}) as ListShotsOutput);
+}
+
 export interface MarkConversationReadInput {
   id: string;
 }
@@ -939,8 +963,18 @@ export function removeFriend(input: RemoveFriendInput): Promise<RemoveFriendOutp
   return api.delete<RemoveFriendOutput>(`/api/public/app-friends` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface RemoveShotInput {
+  id: string;
+}
+export interface RemoveShotOutput {
+  ok: boolean;
+}
+export function removeShot(input: RemoveShotInput): Promise<RemoveShotOutput> {
+  return api.delete<RemoveShotOutput>(`/api/public/app-shots` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface ReportPostInput {
-  kind: "ministry" | "need" | "prayer" | "free" | "comment" | "freeComment";
+  kind: "ministry" | "need" | "prayer" | "free" | "comment" | "freeComment" | "shot";
   id: string;
   reason: "unsafe" | "harassment" | "scam" | "spam" | "other";
   details: string;
@@ -1063,6 +1097,45 @@ export interface StartEventVideoOutput {
 }
 export function startEventVideo(input: StartEventVideoInput): Promise<StartEventVideoOutput> {
   return api.put<StartEventVideoOutput>(`/api/public/app-event-media`, input);
+}
+
+export interface StartShotInput {
+  type: "video/mp4" | "video/quicktime";
+}
+export interface StartShotOutput {
+  uploadUrl: string;
+  uploadId: string;
+}
+export function startShot(input: StartShotInput): Promise<StartShotOutput> {
+  return api.put<StartShotOutput>(`/api/public/app-shots`, input);
+}
+
+export interface SubmitShotInput {
+  uploadId: string;
+  kind: "tour" | "concern";
+  title: string;
+  description?: string;
+  city?: string;
+  zip?: string;
+  seconds: number;
+  cover?: string;
+}
+export interface SubmitShotOutput {
+  id: string;
+  kind: "tour" | "concern" | "__unknown__";
+  title: string;
+  description: string;
+  place: string;
+  author: string | null;
+  seconds: number;
+  coverUrl: string | null;
+  videoUrl: string | null;
+  mine: boolean;
+  waiting: boolean;
+  postedAt: string;
+}
+export function submitShot(input: SubmitShotInput): Promise<SubmitShotOutput> {
+  return api.post<SubmitShotOutput>(`/api/public/app-shots`, input).then((data) => _knownEnums(data, {"props":{"kind":{"enum":["tour","concern"]}}}) as SubmitShotOutput);
 }
 
 export interface UnblockMemberInput {

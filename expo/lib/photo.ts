@@ -48,7 +48,12 @@ export async function pickPhoto(): Promise<PickedPhoto | null> {
   throw new Error("too-large");
 }
 
-export type PickedVideo = { uri: string; type: "video/mp4" | "video/quicktime" };
+export type PickedVideo = {
+  uri: string;
+  type: "video/mp4" | "video/quicktime";
+  /** The video's length when the library reports it. */
+  seconds: number | null;
+};
 
 /**
  * Lets the member choose one video from their library. Null when they cancel; throws "too-large"
@@ -68,7 +73,7 @@ export async function pickVideo(): Promise<PickedVideo | null> {
         ? "video/mp4"
         : null;
   if (!type) throw new Error("unsupported");
-  return { uri: asset.uri, type };
+  return { uri: asset.uri, type, seconds: asset.duration ? Math.round(asset.duration / 1000) : null };
 }
 
 /** Sends a chosen file to the one-time storage address the server handed out for it. */

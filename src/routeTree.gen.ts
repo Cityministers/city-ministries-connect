@@ -83,6 +83,7 @@ import { Route as ApiPublicAppPeopleRouteImport } from './routes/api/public/app-
 import { Route as ApiPublicAppPlaceRouteImport } from './routes/api/public/app-place'
 import { Route as ApiPublicAppPrayersRouteImport } from './routes/api/public/app-prayers'
 import { Route as ApiPublicAppReportsRouteImport } from './routes/api/public/app-reports'
+import { Route as ApiPublicAppShotsRouteImport } from './routes/api/public/app-shots'
 import { Route as ApiPublicAppTeamMessagesRouteImport } from './routes/api/public/app-team-messages'
 import { Route as ApiPublicMeetupRemindersRouteImport } from './routes/api/public/meetup-reminders'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
@@ -469,6 +470,11 @@ const ApiPublicAppReportsRoute = ApiPublicAppReportsRouteImport.update({
   path: '/api/public/app-reports',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicAppShotsRoute = ApiPublicAppShotsRouteImport.update({
+  id: '/api/public/app-shots',
+  path: '/api/public/app-shots',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicAppTeamMessagesRoute =
   ApiPublicAppTeamMessagesRouteImport.update({
     id: '/api/public/app-team-messages',
@@ -577,6 +583,7 @@ export interface FileRoutesByFullPath {
   '/api/public/app-place': typeof ApiPublicAppPlaceRoute
   '/api/public/app-prayers': typeof ApiPublicAppPrayersRoute
   '/api/public/app-reports': typeof ApiPublicAppReportsRoute
+  '/api/public/app-shots': typeof ApiPublicAppShotsRoute
   '/api/public/app-team-messages': typeof ApiPublicAppTeamMessagesRoute
   '/api/public/meetup-reminders': typeof ApiPublicMeetupRemindersRoute
   '/api/public/version': typeof ApiPublicVersionRoute
@@ -658,6 +665,7 @@ export interface FileRoutesByTo {
   '/api/public/app-place': typeof ApiPublicAppPlaceRoute
   '/api/public/app-prayers': typeof ApiPublicAppPrayersRoute
   '/api/public/app-reports': typeof ApiPublicAppReportsRoute
+  '/api/public/app-shots': typeof ApiPublicAppShotsRoute
   '/api/public/app-team-messages': typeof ApiPublicAppTeamMessagesRoute
   '/api/public/meetup-reminders': typeof ApiPublicMeetupRemindersRoute
   '/api/public/version': typeof ApiPublicVersionRoute
@@ -741,6 +749,7 @@ export interface FileRoutesById {
   '/api/public/app-place': typeof ApiPublicAppPlaceRoute
   '/api/public/app-prayers': typeof ApiPublicAppPrayersRoute
   '/api/public/app-reports': typeof ApiPublicAppReportsRoute
+  '/api/public/app-shots': typeof ApiPublicAppShotsRoute
   '/api/public/app-team-messages': typeof ApiPublicAppTeamMessagesRoute
   '/api/public/meetup-reminders': typeof ApiPublicMeetupRemindersRoute
   '/api/public/version': typeof ApiPublicVersionRoute
@@ -824,6 +833,7 @@ export interface FileRouteTypes {
     | '/api/public/app-place'
     | '/api/public/app-prayers'
     | '/api/public/app-reports'
+    | '/api/public/app-shots'
     | '/api/public/app-team-messages'
     | '/api/public/meetup-reminders'
     | '/api/public/version'
@@ -905,6 +915,7 @@ export interface FileRouteTypes {
     | '/api/public/app-place'
     | '/api/public/app-prayers'
     | '/api/public/app-reports'
+    | '/api/public/app-shots'
     | '/api/public/app-team-messages'
     | '/api/public/meetup-reminders'
     | '/api/public/version'
@@ -987,6 +998,7 @@ export interface FileRouteTypes {
     | '/api/public/app-place'
     | '/api/public/app-prayers'
     | '/api/public/app-reports'
+    | '/api/public/app-shots'
     | '/api/public/app-team-messages'
     | '/api/public/meetup-reminders'
     | '/api/public/version'
@@ -1056,6 +1068,7 @@ export interface RootRouteChildren {
   ApiPublicAppPlaceRoute: typeof ApiPublicAppPlaceRoute
   ApiPublicAppPrayersRoute: typeof ApiPublicAppPrayersRoute
   ApiPublicAppReportsRoute: typeof ApiPublicAppReportsRoute
+  ApiPublicAppShotsRoute: typeof ApiPublicAppShotsRoute
   ApiPublicAppTeamMessagesRoute: typeof ApiPublicAppTeamMessagesRoute
   ApiPublicMeetupRemindersRoute: typeof ApiPublicMeetupRemindersRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
@@ -1584,6 +1597,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicAppReportsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/app-shots': {
+      id: '/api/public/app-shots'
+      path: '/api/public/app-shots'
+      fullPath: '/api/public/app-shots'
+      preLoaderRoute: typeof ApiPublicAppShotsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/app-team-messages': {
       id: '/api/public/app-team-messages'
       path: '/api/public/app-team-messages'
@@ -1729,6 +1749,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicAppPlaceRoute: ApiPublicAppPlaceRoute,
   ApiPublicAppPrayersRoute: ApiPublicAppPrayersRoute,
   ApiPublicAppReportsRoute: ApiPublicAppReportsRoute,
+  ApiPublicAppShotsRoute: ApiPublicAppShotsRoute,
   ApiPublicAppTeamMessagesRoute: ApiPublicAppTeamMessagesRoute,
   ApiPublicMeetupRemindersRoute: ApiPublicMeetupRemindersRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
