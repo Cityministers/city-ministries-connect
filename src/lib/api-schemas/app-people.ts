@@ -1,5 +1,7 @@
 import { z } from "zod/v4";
 
+import { Deal } from "./app-agreements";
+
 /** A person, named by one of their active ministry posts so the phone never handles a member's own id. */
 export const MinisterRef = z.object({ id: z.uuid() });
 
@@ -83,7 +85,14 @@ export const Thread = z.object({
   otherName: z.string(),
   subject: z.string(),
   messages: z.array(ChatMessage),
+  /** Where the agreement stands, when the conversation is about a free item or a ministry. */
+  deal: Deal.nullable().default(null),
 });
+
+/** A first message about a ministry or a need. */
+export const NewPostContact = z.object({ kind: z.enum(["ministry", "need"]), id: z.uuid(), body: Body });
+/** The one-tap "Are you available?" about a ministry or a need. */
+export const QuickAsk = z.object({ kind: z.enum(["ministry", "need"]), id: z.uuid() });
 
 /** Whether a conversation has something the member has not seen: a newer message from the other person. */
 export function isUnread(

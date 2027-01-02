@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
+import { ANONYMOUS_GIVER } from "@/lib/api-schemas/app-agreements";
 import { FreeComment, NewFreeComment } from "@/lib/api-schemas/app-free";
 import { apiDelete, apiError, apiGet, apiHandlers, apiPost } from "@/lib/api-route";
 
@@ -37,10 +38,16 @@ export const Route = createFileRoute("/api/public/app-free-comments")({
             ? await supabase.from("profiles").select("id, display_name").in("id", authors)
             : { data: [] };
           const nameById = new Map((profiles ?? []).map((p) => [p.id, p.display_name]));
+          const { personRefs } = await import("@/lib/people.server");
+          const refs = await personRefs(supabase, authors);
           return {
             comments: data.map((c) => ({
+              personId: item.anonymous && c.author_id === item.ownerId ? null : (refs.get(c.author_id) ?? null),
               id: c.id,
-              author: nameById.get(c.author_id)?.trim() || "A neighbor",
+              author:
+                item.anonymous && c.author_id === item.ownerId
+                  ? ANONYMOUS_GIVER
+                  : nameById.get(c.author_id)?.trim() || "A neighbor",
               body: c.body,
               createdAt: new Date(c.created_at).toISOString(),
               mine: c.author_id === userId,
@@ -69,7 +76,8 @@ export const Route = createFileRoute("/api/public/app-free-comments")({
             .single();
           if (error) throw error;
           const { notifyUser, displayNameOf } = await import("@/lib/social.server");
-          const author = await displayNameOf(userId);
+          const author =
+            item.anonymous && item.ownerId === userId ? ANONYMOUS_GIVER : await displayNameOf(userId);
           if (item.ownerId !== userId)
             await notifyUser({
               userId: item.ownerId,

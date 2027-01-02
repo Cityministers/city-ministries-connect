@@ -43,6 +43,8 @@ export const NewChurchVideo = z.object({ id: z.uuid(), type: z.enum(["video/mp4"
 export const FinishedChurchVideo = z.object({
   id: z.uuid(),
   uploadId: z.string().regex(/^church-[0-9a-f-]{36}\.(mp4|mov)$/),
+  /** Up to three stills from the video as base64 JPEG, looked at before the video is shown. */
+  frames: z.array(z.string().max(400_000)).max(3).optional(),
 });
 export const ChurchMediaRef = z.object({ id: z.uuid(), mediaId: z.string().min(1).max(300) });
 

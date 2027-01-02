@@ -15,7 +15,7 @@ export const Route = createFileRoute("/api/public/app-prayers")({
         public: true,
         input: SearchInput,
         output: z.object({ posts: z.array(AppPost) }),
-        handler: async ({ input, supabase, userId }) => {
+        handler: async ({ input, supabase, userId, request }) => {
           const term = searchTerm(input.q);
           const by = input.by ?? "any";
           let query = supabase
@@ -54,18 +54,16 @@ export const Route = createFileRoute("/api/public/app-prayers")({
             .limit(200);
           if (error) throw error;
           // An anonymous prayer never carries its author's name to the phone.
-          const ownerIds = [...new Set(data.filter((row) => !row.anonymous).map((row) => row.owner_id))];
-          const { data: profiles } = ownerIds.length
-            ? await supabase.from("profiles").select("id, display_name").in("id", ownerIds)
-            : { data: [] };
-          const nameById = new Map((profiles ?? []).map((p) => [p.id, p.display_name]));
+          const { postAuthors } = await import("@/lib/people.server");
+          const who = await postAuthors(supabase, userId, request.url, "prayer", data);
           return {
             posts: data.map((row) => ({
               id: row.id,
               title: row.short_title ?? "",
               body: row.body ?? "",
               place: placeLabel(row.city, row.zip),
-              author: prayerAuthor(row.anonymous, nameById.get(row.owner_id)),
+              ...who.get(row.id)!,
+              author: prayerAuthor(row.anonymous, who.get(row.id)?.author),
               lat: row.lat,
               lng: row.lng,
               verseRef: null,

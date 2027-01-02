@@ -83,6 +83,18 @@ export const Route = createFileRoute("/api/public/app-church-media")({
             await removeChurchFile(userId, path);
             throw apiError(400, "The video didn't finish uploading or is too large.");
           }
+          {
+            const { framesOf, scanPictures, SCAN_VIDEO_REFUSED } = await import("@/lib/media-scan.server");
+            const stills = framesOf(input.frames);
+            const verdict = stills.length > 0 ? await scanPictures(stills) : "unsure";
+            if (verdict !== "ok") {
+              await removeChurchFile(userId, path);
+              throw apiError(
+                verdict === "refuse" ? 400 : 503,
+                verdict === "refuse" ? SCAN_VIDEO_REFUSED : "We couldn't check this video right now. Try again in a minute.",
+              );
+            }
+          }
           const { data, error } = await supabase
             .from("churches")
             .update({ gallery: [...shown, { path, kind: "video" }] })

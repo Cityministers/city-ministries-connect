@@ -37,8 +37,11 @@ export const Route = createFileRoute("/api/public/app-event-comments")({
             ? await supabase.from("profiles").select("id, display_name").in("id", authors)
             : { data: [] };
           const nameById = new Map((profiles ?? []).map((p) => [p.id, p.display_name]));
+          const { personRefs } = await import("@/lib/people.server");
+          const refs = await personRefs(supabase, authors);
           return {
             comments: data.map((c) => ({
+              personId: refs.get(c.author_id) ?? null,
               id: c.id,
               author: nameById.get(c.author_id)?.trim() || "A neighbor",
               body: c.body,

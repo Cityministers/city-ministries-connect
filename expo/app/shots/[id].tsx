@@ -9,7 +9,7 @@ import { Comments } from "@/components/Comments";
 
 import { Action, FormScreen, Note, TextLink } from "@/components/Form";
 import { KindIcon } from "@/components/KindIcon";
-import { MinisterFace } from "@/components/MinisterShelf";
+import { PosterRow } from "@/components/PosterRow";
 import { Choice, symbol } from "@/components/PersonActions";
 import { shotPicture } from "@/components/ShotShelf";
 import { Button } from "@/components/ui/Button";
@@ -147,22 +147,12 @@ function Shot({ shot }: { shot: ShotItem }) {
       {shot.waiting ? (
         <Note>Waiting for approval. Only you can see this shot until it is approved.</Note>
       ) : null}
-      <View className="flex-row items-center gap-item">
-        <MinisterFace url={shot.authorPhotoUrl} size={52} />
-        <View className="flex-1">
-          <Text style={{ ...line, color: colors.mutedForeground }}>Posted by</Text>
-          <Text
-            style={{
-              fontFamily: fonts.bodyBold,
-              fontSize: 19,
-              lineHeight: 25,
-              color: colors.foreground,
-            }}
-          >
-            {shot.mine ? "You" : shot.author || "A neighbor"}
-          </Text>
-        </View>
-      </View>
+      <PosterRow
+        label="Posted by"
+        name={shot.mine ? "You" : shot.author || "A neighbor"}
+        photoUrl={shot.authorPhotoUrl}
+        personId={shot.mine ? null : shot.personId}
+      />
       <View className="gap-stack">
         {shot.mine || shot.waiting ? null : (
           <Action

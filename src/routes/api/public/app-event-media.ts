@@ -71,6 +71,18 @@ export const Route = createFileRoute("/api/public/app-event-media")({
             .list(event.id, { search: input.uploadId, limit: 5 });
           if (!files?.some((f) => f.name === input.uploadId))
             throw apiError(400, "The video didn't finish uploading. Try again.");
+          {
+            const { framesOf, scanPictures, SCAN_VIDEO_REFUSED } = await import("@/lib/media-scan.server");
+            const stills = framesOf(input.frames);
+            const verdict = stills.length > 0 ? await scanPictures(stills) : "unsure";
+            if (verdict !== "ok") {
+              await supabaseAdmin.storage.from(EVENT_BUCKET).remove([path]);
+              throw apiError(
+                verdict === "refuse" ? 400 : 503,
+                verdict === "refuse" ? SCAN_VIDEO_REFUSED : "We couldn't check this video right now. Try again in a minute.",
+              );
+            }
+          }
           return addEventMedia(event.id, "video", path);
         },
       }),

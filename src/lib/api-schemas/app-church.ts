@@ -26,6 +26,8 @@ export const FreeItem = z.object({
   mine: z.boolean(),
   /** A short-lived address of the item's photo, when it has one. */
   photoUrl: z.string().nullable(),
+  /** Given without a name: no giver, no picture and no way to their page is sent. */
+  anonymous: z.boolean().default(false),
 });
 
 /** A free item on the home page's shelf: any member's, or one from a church's open Free section. */
@@ -38,6 +40,8 @@ export const FreeListing = FreeItem.extend({
   /** The caller said Amen to it. */
   amened: z.boolean(),
   comments: z.number(),
+  /** One of the giver's active ministry posts, which opens their page; null without one or when given anonymously. */
+  personId: z.string().nullable().default(null),
 });
 
 /** A part of a church's page that the church opens to everyone or keeps for its members. */
@@ -135,12 +139,19 @@ export const NewFreeItem = z.object({
   churchId: z.uuid().optional(),
   title: z.string().trim().min(FREE_LIMITS.title.min).max(FREE_LIMITS.title.max),
   description: z.string().trim().max(FREE_LIMITS.description).default(""),
-  /** The photo as base64, already shrunk by the phone. */
+  /** The photo as base64, already shrunk by the phone. Every free item needs one: no photo, no post. */
   photo: z
-    .string()
-    .max(Math.ceil(FREE_LIMITS.photoBytes / 3) * 4)
-    .optional(),
+    .string({ error: "Add a photo of the item. A free item can't be posted without one." })
+    .min(1, "Add a photo of the item. A free item can't be posted without one.")
+    .max(Math.ceil(FREE_LIMITS.photoBytes / 3) * 4),
+  /** The giver's name and picture stay off the item. */
+  anonymous: z.boolean().optional(),
 });
+
+/** Who an item says it is from: nobody, when it was given anonymously. */
+export function giverShown(anonymous: boolean, name: string | null | undefined): string | null {
+  return anonymous ? null : (name ?? null);
+}
 
 /** The kind of picture these bytes are, read from their first bytes; null for anything that is not a photo. */
 export function photoType(bytes: Uint8Array): "image/jpeg" | "image/png" | "image/webp" | null {

@@ -29,6 +29,8 @@ export const Shot = z.object({
   coverUrl: z.string().nullable(),
   videoUrl: z.string().nullable(),
   mine: z.boolean(),
+  /** One of the poster's active ministry posts, which opens their page; null when they have none. */
+  personId: z.string().nullable().default(null),
   /** The caller's own shot that is not approved yet; only they see it. */
   waiting: z.boolean(),
   postedAt: z.iso.datetime({ offset: true }),
@@ -60,6 +62,8 @@ export const ShotComment = z.object({
   mine: z.boolean(),
   /** The caller may remove it: its writer, or the shot's poster. */
   canRemove: z.boolean(),
+  /** One of the writer's active ministry posts, which opens their page; null when they have none. */
+  personId: z.string().nullable().default(null),
 });
 export const NewShotComment = z.object({
   id: z.uuid(),
@@ -90,6 +94,8 @@ export const NewShot = z.object({
   seconds: z.number().int().min(SHOT_LIMITS.seconds.min).max(SHOT_LIMITS.seconds.max),
   /** Left out or true: also in the home row. False: on the poster's profile only. */
   onHome: z.boolean().optional(),
+  /** Up to three stills from the video as base64 JPEG, looked at before the video is shown. */
+  frames: z.array(z.string().max(400_000)).max(3).optional(),
   /** A still from the video as base64 JPEG, when the phone could make one. */
   cover: z
     .string()

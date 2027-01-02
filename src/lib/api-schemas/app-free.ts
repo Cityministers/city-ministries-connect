@@ -15,6 +15,8 @@ export const FreeComment = z.object({
   mine: z.boolean(),
   /** The caller may remove it: its writer, or the item's giver. */
   canRemove: z.boolean(),
+  /** One of the writer's active ministry posts, which opens their page; null when they have none. */
+  personId: z.string().nullable().default(null),
 });
 export const NewFreeComment = z.object({
   id: z.uuid(),

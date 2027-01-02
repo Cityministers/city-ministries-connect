@@ -1,5 +1,6 @@
 import { useLocalSearchParams } from "expo-router";
 import { SymbolView } from "expo-symbols";
+import type React from "react";
 import { useRef, useState } from "react";
 import {
   FlatList,
@@ -14,8 +15,10 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AuthGate } from "@/components/AuthGate";
 import { Action, Note } from "@/components/Form";
-import { ApiError, sendMessage } from "@/lib/api.gen";
-import { useThread, type ChatMessage } from "@/lib/chats";
+import { HeartPicker } from "@/components/Hearts";
+import { agreeInConversation, ApiError, leaveHearts, sendMessage } from "@/lib/api.gen";
+import { serverWords } from "@/lib/api-words";
+import { useThread, type ChatMessage, type Thread } from "@/lib/chats";
 import { fonts } from "@/lib/kinds";
 import { readable } from "@/lib/layout";
 import { chatLimits } from "@/lib/limits";
@@ -56,6 +59,117 @@ function Bubble({ message }: { message: ChatMessage }) {
       >
         {when(message.createdAt)}
       </Text>
+    </View>
+  );
+}
+
+type Deal = NonNullable<Thread["deal"]>;
+
+/**
+ * The agreement in a conversation about a free item or a ministry. The poster agrees, after
+ * reading who will be able to review them; then that one person leaves hearts.
+ */
+function DealCard({
+  id,
+  deal,
+  name,
+  onChange,
+}: {
+  id: string;
+  deal: Deal;
+  name: string;
+  onChange: () => Promise<void>;
+}) {
+  const colors = useThemeColors();
+  const [asking, setAsking] = useState(false);
+  const [hearts, setHearts] = useState(0);
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const free = deal.kind === "free";
+
+  async function run(work: () => Promise<unknown>) {
+    setBusy(true);
+    setError("");
+    try {
+      await work();
+      setAsking(false);
+      await onChange();
+    } catch (problem) {
+      setError(serverWords(problem) || "That didn't go through. Check your connection and try again.");
+    }
+    setBusy(false);
+  }
+
+  let inside: React.ReactNode = null;
+  if (deal.canAgree) {
+    inside = asking ? (
+      <>
+        <Note tone="plain">
+          {`Only ${name} will be able to leave hearts and a review on your profile for this. No one else can.`}
+        </Note>
+        {free ? <Note>Your item comes off the Free board once you agree.</Note> : null}
+        <Action label="Yes, agree" busy={busy} onPress={() => void run(() => agreeInConversation({ conversationId: id }))} />
+        <Action label="Not yet" kind="quiet" disabled={busy} onPress={() => setAsking(false)} />
+      </>
+    ) : (
+      <>
+        <Action
+          label={free ? `Agree to give this to ${name}` : `Agree to serve ${name}`}
+          onPress={() => setAsking(true)}
+        />
+        <Note>After you agree, only {name} can leave hearts for this on your profile.</Note>
+      </>
+    );
+  } else if (deal.canReview) {
+    inside = (
+      <>
+        <Note tone="plain">
+          {free
+            ? `${name} agreed to give this to you. Once you have it, leave them hearts.`
+            : `${name} agreed to serve you. Once it is done, leave them hearts.`}
+        </Note>
+        <HeartPicker value={hearts} onChange={setHearts} />
+        <TextInput
+          accessibilityLabel="A few words (optional)"
+          placeholder="A few words (optional)"
+          placeholderTextColor={colors.mutedForeground}
+          value={note}
+          onChangeText={setNote}
+          multiline
+          maxLength={300}
+          className="min-h-[72px] rounded-control bg-input px-inset py-item"
+          style={{
+            fontFamily: fonts.body,
+            fontSize: 17,
+            lineHeight: 24,
+            color: colors.foreground,
+            borderWidth: 1,
+            borderColor: colors.border,
+            textAlignVertical: "top",
+          }}
+        />
+        <Action
+          label="Leave hearts"
+          busy={busy}
+          disabled={hearts === 0}
+          onPress={() =>
+            void run(() => leaveHearts({ conversationId: id, hearts, note: note.trim() }))
+          }
+        />
+        <Note>Only you can leave hearts for this, and only once.</Note>
+      </>
+    );
+  } else if (deal.reviewed) {
+    inside = <Note tone="plain">Hearts were left for this. They show on the profile.</Note>;
+  } else if (deal.agreed) {
+    inside = <Note tone="plain">{`You agreed. Only ${name} can leave hearts for this.`}</Note>;
+  }
+  if (!inside) return null;
+  return (
+    <View className="gap-stack rounded-card bg-card p-inset">
+      {inside}
+      {error ? <Note tone="error">{error}</Note> : null}
     </View>
   );
 }
@@ -118,6 +232,11 @@ function Conversation({ id }: { id: string }) {
         >
           {`About: ${data.subject}`}
         </Text>
+      ) : null}
+      {data.deal ? (
+        <View className="pt-stack">
+          <DealCard id={id} deal={data.deal} name={data.otherName} onChange={reload} />
+        </View>
       ) : null}
     </View>
   ) : undefined;

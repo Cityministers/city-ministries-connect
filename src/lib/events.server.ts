@@ -186,6 +186,8 @@ export async function storeEventPhoto(eventId: string, base64: string): Promise<
   }
   const type = photoType(bytes);
   if (!type || bytes.length > EVENT_LIMITS.photoBytes) return null;
+  const { requireCleanPhoto } = await import("@/lib/media-scan.server");
+  await requireCleanPhoto(bytes);
   const path = `${eventId}/${crypto.randomUUID()}.${EXT[type]}`;
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { error } = await supabaseAdmin.storage

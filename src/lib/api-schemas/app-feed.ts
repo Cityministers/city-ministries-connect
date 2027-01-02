@@ -13,7 +13,18 @@ export const AppPost = z.object({
   verseText: z.string().nullable(),
   /** The way to minister this post was started from, so the app can draw that ministry's own icon. */
   wayId: z.string().nullable().default(null),
+  /** The poster's picture, for signed-in members only; it names the post, never the member. */
+  authorPhotoUrl: z.string().nullable().default(null),
+  /** One of the poster's active ministry posts, which opens their page; null when they have none or posted without a name. */
+  personId: z.string().nullable().default(null),
+  /** The caller posted it, so nothing offers to message them about it. */
+  mine: z.boolean().default(false),
 });
+
+/** Photo links name a post, never its poster's account or storage folder. */
+export function postAuthorPhotoUrl(kind: "need" | "prayer", postId: string, requestUrl: string): string {
+  return new URL(`/api/public/post-author-photo/${kind}/${postId}`, requestUrl).href;
+}
 
 export const AppChurch = z.object({
   id: z.string(),

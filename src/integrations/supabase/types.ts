@@ -60,6 +60,129 @@ export type Database = {
         }
         Relationships: []
       }
+      agreement_reviews: {
+        Row: {
+          agreement_id: string
+          created_at: string
+          hearts: number
+          id: string
+          note: string
+          reviewee_id: string
+          reviewer_id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          agreement_id: string
+          created_at?: string
+          hearts: number
+          id?: string
+          note?: string
+          reviewee_id: string
+          reviewer_id: string
+          status?: string
+        }
+        Update: {
+          agreement_id?: string
+          created_at?: string
+          hearts?: number
+          id?: string
+          note?: string
+          reviewee_id?: string
+          reviewer_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agreement_reviews_agreement_id_fkey"
+            columns: ["agreement_id"]
+            isOneToOne: true
+            referencedRelation: "agreements"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "agreement_reviews_reviewee_id_fkey"
+            columns: ["reviewee_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "agreement_reviews_reviewer_id_fkey"
+            columns: ["reviewer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      agreements: {
+        Row: {
+          conversation_id: string
+          created_at: string
+          free_item_id: string | null
+          id: string
+          ministry_id: string | null
+          poster_id: string
+          receiver_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          conversation_id: string
+          created_at?: string
+          free_item_id?: string | null
+          id?: string
+          ministry_id?: string | null
+          poster_id: string
+          receiver_id: string
+        }
+        Update: {
+          conversation_id?: string
+          created_at?: string
+          free_item_id?: string | null
+          id?: string
+          ministry_id?: string | null
+          poster_id?: string
+          receiver_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agreements_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: true
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "agreements_free_item_id_fkey"
+            columns: ["free_item_id"]
+            isOneToOne: true
+            referencedRelation: "church_free_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "agreements_ministry_id_fkey"
+            columns: ["ministry_id"]
+            isOneToOne: false
+            referencedRelation: "user_ministries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "agreements_poster_id_fkey"
+            columns: ["poster_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "agreements_receiver_id_fkey"
+            columns: ["receiver_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       app_feedback: {
         Row: {
           additions: string
@@ -108,6 +231,7 @@ export type Database = {
       }
       church_free_items: {
         Row: {
+          anonymous: boolean
           church_id: string | null
           city: string
           created_at: string
@@ -122,6 +246,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          anonymous?: boolean
           church_id?: string | null
           city?: string
           created_at?: string
@@ -135,6 +260,7 @@ export type Database = {
           zip?: string
         }
         Update: {
+          anonymous?: boolean
           church_id?: string | null
           city?: string
           created_at?: string
@@ -1474,6 +1600,7 @@ export type Database = {
           country_code: string
           created_at: string
           display_name: string | null
+          home_church_id: string | null
           id: string
           is_demo: boolean
           onboarded_at: string | null
@@ -1491,6 +1618,7 @@ export type Database = {
           country_code?: string
           created_at?: string
           display_name?: string | null
+          home_church_id?: string | null
           id: string
           is_demo?: boolean
           onboarded_at?: string | null
@@ -1507,6 +1635,7 @@ export type Database = {
           country_code?: string
           created_at?: string
           display_name?: string | null
+          home_church_id?: string | null
           id?: string
           is_demo?: boolean
           onboarded_at?: string | null
@@ -1516,7 +1645,15 @@ export type Database = {
           suspended_at?: string | null
           zip?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "profiles_home_church_id_fkey"
+            columns: ["home_church_id"]
+            isOneToOne: false
+            referencedRelation: "churches"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       room_memberships: {
         Row: {
@@ -2193,6 +2330,14 @@ export type Database = {
       get_site_activity_stats: {
         Args: Record<PropertyKey, never>
         Returns: Json
+      }
+      heart_summary: {
+        Args: { ids: string[] }
+        Returns: {
+          hearts: number
+          member_id: string
+          reviews: number
+        }[]
       }
       is_church_insider: { Args: { _church_id: string }; Returns: boolean }
       is_church_moderator: {

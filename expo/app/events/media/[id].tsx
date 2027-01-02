@@ -16,10 +16,12 @@ import {
   startEventVideo,
   type GetCommunityEventOutput,
 } from "@/lib/api.gen";
+import { serverWords } from "@/lib/api-words";
 import { fonts } from "@/lib/kinds";
 import { eventLimits } from "@/lib/limits";
 import { canPickPhoto, pickPhoto, pickVideo, sendFile } from "@/lib/photo";
 import { radius, useThemeColors } from "@/lib/theme";
+import { videoStills } from "@/lib/video-cover";
 
 type Media = GetCommunityEventOutput["media"];
 
@@ -53,6 +55,11 @@ function MediaForm({ id, fresh }: { id: string; fresh: boolean }) {
 
   const words = (problem: unknown, what: "photo" | "video") => {
     const reason = problem instanceof Error ? problem.message : "";
+    // The safety check's own words: the photo or video may not be shown, or could not be checked.
+    const said = serverWords(problem);
+    if (/can't be posted|couldn't check/i.test(said)) return said;
+    if (problem instanceof ApiError && problem.status === 503)
+      return `We couldn't check this ${what} right now. Try again in a minute.`;
     if (problem instanceof ApiError && problem.status === 403)
       return "Only the approved hosting church can add to this event.";
     if (problem instanceof ApiError && problem.status === 400 && media && full(media, what))
@@ -80,9 +87,10 @@ function MediaForm({ id, fresh }: { id: string; fresh: boolean }) {
         const video = await pickVideo();
         if (!video) return;
         setBusy("video");
+        const frames = await videoStills(video.uri, video.seconds);
         const { uploadUrl, uploadId } = await startEventVideo({ id, type: video.type });
         await sendFile(uploadUrl, video);
-        const added = await finishEventVideo({ id, uploadId });
+        const added = await finishEventVideo({ id, uploadId, frames });
         setMedia((now) => [...(now ?? []), added]);
       }
     } catch (problem) {

@@ -16,6 +16,8 @@ export const Route = createFileRoute("/api/public/free-giver-photo/$id")({
             .select("owner_id")
             .eq("id", params.id)
             .eq("status", "active")
+            // An item given anonymously has no picture of its giver.
+            .eq("anonymous", false)
             .maybeSingle();
           if (error) throw error;
           return data?.owner_id ?? null;

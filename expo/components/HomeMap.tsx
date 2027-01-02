@@ -17,7 +17,20 @@ const MAP_TALL = 320;
 function postPins(kind: Kind, posts: Post[] | undefined): Pin[] {
   return (posts ?? []).flatMap((p) =>
     p.lat !== null && p.lng !== null
-      ? [{ id: p.id, kind, title: p.title, lat: p.lat, lng: p.lng, iconId: p.wayId ?? null }]
+      ? [
+          {
+            id: p.id,
+            kind,
+            title: p.title,
+            lat: p.lat,
+            lng: p.lng,
+            iconId: p.wayId ?? null,
+            author: p.author,
+            authorPhotoUrl: p.authorPhotoUrl,
+            personId: p.personId,
+            mine: p.mine,
+          },
+        ]
       : [],
   );
 }

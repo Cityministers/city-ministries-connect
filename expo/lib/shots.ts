@@ -95,6 +95,7 @@ export function sampleShots(): ShotItem[] {
     waiting: false,
     postedAt: new Date().toISOString(),
     authorPhotoUrl: null,
+    personId: null,
     amens: 5 + i * 7,
     amened: false,
     comments: SAMPLE_SHOT_COMMENTS.length,

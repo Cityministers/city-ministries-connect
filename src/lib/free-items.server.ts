@@ -16,6 +16,8 @@ export async function storeFreePhoto(userId: string, base64: string): Promise<st
   }
   const type = photoType(bytes);
   if (!type || bytes.length > FREE_LIMITS.photoBytes) return null;
+  const { requireCleanPhoto } = await import("@/lib/media-scan.server");
+  await requireCleanPhoto(bytes);
   const path = `${userId}/${crypto.randomUUID()}.${EXT[type]}`;
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { error } = await supabaseAdmin.storage.from(BUCKET).upload(path, bytes, { contentType: type });
@@ -74,10 +76,10 @@ export async function openFreeItem(
   >,
   userId: string | null,
   id: string,
-): Promise<{ id: string; ownerId: string; title: string } | null> {
+): Promise<{ id: string; ownerId: string; title: string; anonymous: boolean } | null> {
   const { data, error } = await supabase
     .from("church_free_items")
-    .select("id, owner_id, title")
+    .select("id, owner_id, title, anonymous")
     .eq("id", id)
     .eq("status", "active")
     .maybeSingle();
@@ -85,7 +87,7 @@ export async function openFreeItem(
   if (!data) return null;
   const { blockedBy } = await import("@/lib/blocks.server");
   if ((await blockedBy(supabase, userId)).includes(data.owner_id)) return null;
-  return { id: data.id, ownerId: data.owner_id, title: data.title };
+  return { id: data.id, ownerId: data.owner_id, title: data.title, anonymous: data.anonymous };
 }
 
 /** Amen and comment totals only; no member's Amen is read out. */

@@ -160,6 +160,86 @@ export async function startConversationWithShotPoster(
   return openThread(userId, shot.ownerId, { shot_id: shotId }, body);
 }
 
+export const AVAILABLE_QUESTION = "Are you available?";
+
+/**
+ * Sends the one-tap "Are you available?" about a ministry or a need. It goes through the same
+ * path as every first message, so blocks apply; asking twice in a row sends nothing new.
+ */
+export async function askIfAvailable(
+  supabase: SupabaseClient<Database>,
+  userId: string,
+  postType: "ministry" | "need",
+  postId: string,
+): Promise<string> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data: threads } = await supabase
+    .from("conversations")
+    .select("id")
+    .eq("post_type", postType)
+    .eq("post_id", postId);
+  const ids = (threads ?? []).map((t) => t.id);
+  if (ids.length > 0) {
+    const { data: last } = await supabaseAdmin
+      .from("messages")
+      .select("conversation_id, sender_id, body")
+      .in("conversation_id", ids)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (last && last.sender_id === userId && last.body === AVAILABLE_QUESTION)
+      throw new ConversationError(400, "You already asked. Find the answer under Messages.");
+  }
+  return startConversationAbout(supabase, userId, postType, postId, AVAILABLE_QUESTION);
+}
+
+/** The name a message is sent under: nothing that names the giver of an anonymous free item. */
+async function senderName(conversationId: string, senderId: string): Promise<string> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data: convo } = await supabaseAdmin
+    .from("conversations")
+    .select("free_item_id")
+    .eq("id", conversationId)
+    .maybeSingle();
+  if (convo?.free_item_id) {
+    const { data: item } = await supabaseAdmin
+      .from("church_free_items")
+      .select("owner_id, anonymous")
+      .eq("id", convo.free_item_id)
+      .maybeSingle();
+    if (item?.anonymous && item.owner_id === senderId) {
+      const { ANONYMOUS_GIVER } = await import("./api-schemas/app-agreements");
+      return ANONYMOUS_GIVER;
+    }
+  }
+  const { displayNameOf } = await import("./social.server");
+  return displayNameOf(senderId);
+}
+
+/**
+ * For the caller's conversations about free items given anonymously, the ones where the other
+ * person is that giver: their name is never sent.
+ */
+export async function anonymousGivers(
+  convos: { id: string; free_item_id: string | null }[],
+  otherByConvo: Map<string, string>,
+): Promise<Set<string>> {
+  const hidden = new Set<string>();
+  const itemIds = [...new Set(convos.map((c) => c.free_item_id).filter((id): id is string => Boolean(id)))];
+  if (itemIds.length === 0) return hidden;
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data: items } = await supabaseAdmin
+    .from("church_free_items")
+    .select("id, owner_id")
+    .in("id", itemIds)
+    .eq("anonymous", true);
+  const ownerByItem = new Map((items ?? []).map((i) => [i.id, i.owner_id]));
+  for (const c of convos) {
+    if (c.free_item_id && ownerByItem.get(c.free_item_id) === otherByConvo.get(c.id)) hidden.add(c.id);
+  }
+  return hidden;
+}
+
 type Subject =
   | { post_type: PostKind; post_id: string }
   | { event_id: string }
@@ -282,12 +362,12 @@ export async function sendMessageIn(
 
   const other = others?.[0];
   if (other) {
-    const { notifyUser, displayNameOf } = await import("./social.server");
+    const { notifyUser } = await import("./social.server");
     await notifyUser({
       userId: other.user_id,
       actorId: userId,
       kind: "message",
-      title: `${await displayNameOf(userId)} sent you a message`,
+      title: `${await senderName(conversationId, userId)} sent you a message`,
       body: body.slice(0, 140),
       link: `/messages/${conversationId}`,
     });

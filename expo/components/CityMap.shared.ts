@@ -7,6 +7,11 @@ export type Pin = {
   lat: number;
   lng: number;
   iconId?: string | null;
+  /** Who posted it, for the card under the map. Churches and posts made without a name have none. */
+  author?: string | null;
+  authorPhotoUrl?: string | null;
+  personId?: string | null;
+  mine?: boolean;
 };
 
 export type CityMapProps = {

@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
 import { ConversationList, isUnread, NewReply } from "@/lib/api-schemas/app-people";
+import { ANONYMOUS_GIVER } from "@/lib/api-schemas/app-agreements";
 import { apiError, apiGet, apiHandlers, apiPost } from "@/lib/api-route";
 
 /** Turns a refused message into the answer the phone shows. */
@@ -106,6 +107,8 @@ export const Route = createFileRoute("/api/public/app-messages")({
 
           const { blockedBy } = await import("@/lib/blocks.server");
           const blocked = new Set(await blockedBy(supabase, userId));
+          const { anonymousGivers } = await import("@/lib/conversations.server");
+          const unnamed = await anonymousGivers(convos.data, otherByConvo);
 
           return {
             conversations: convos.data
@@ -120,7 +123,9 @@ export const Route = createFileRoute("/api/public/app-messages")({
                 const lastRead = mine.find((m) => m.conversation_id === c.id)?.last_read_at;
                 return {
                   id: c.id,
-                  otherName: nameById.get(otherByConvo.get(c.id) ?? "")?.trim() || "A neighbor",
+                  otherName: unnamed.has(c.id)
+                    ? ANONYMOUS_GIVER
+                    : nameById.get(otherByConvo.get(c.id) ?? "")?.trim() || "A neighbor",
                   subject: titleByPost.get(c.event_id ?? c.free_item_id ?? c.shot_id ?? c.post_id ?? "") ?? "",
                   lastMessage: last?.body ?? "",
                   lastMessageAt: new Date(c.last_message_at).toISOString(),

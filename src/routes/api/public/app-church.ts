@@ -80,7 +80,7 @@ export const Route = createFileRoute("/api/public/app-church")({
             .eq("status", "active");
           let freeQuery = supabase
             .from("church_free_items")
-            .select("id, owner_id, title, description, photo_path")
+            .select("id, owner_id, title, description, photo_path, anonymous")
             .eq("church_id", row.id)
             .eq("status", "active");
           if (hidden) {
@@ -92,7 +92,7 @@ export const Route = createFileRoute("/api/public/app-church")({
           const { data: offered } = userId
             ? await supabase
                 .from("church_free_items")
-                .select("id, owner_id, title, description, photo_path")
+                .select("id, owner_id, title, description, photo_path, anonymous")
                 .eq("church_id", row.id)
                 .eq("status", "pending")
                 .order("created_at", { ascending: true })
@@ -206,7 +206,8 @@ export const Route = createFileRoute("/api/public/app-church")({
                 id: item.id,
                 title: item.title,
                 description: item.description,
-                giver: nameById.get(item.owner_id) ?? null,
+                giver: item.anonymous ? null : (nameById.get(item.owner_id) ?? null),
+                anonymous: item.anonymous,
                 mine: item.owner_id === userId,
                 photoUrl: photoById.get(item.id) ?? null,
               })),

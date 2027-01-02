@@ -158,6 +158,8 @@ export async function storeChurchPhoto(ownerId: string, base64: string): Promise
   }
   const type = photoType(bytes);
   if (!type || bytes.length > CHURCH_MEDIA.photoBytes) return null;
+  const { requireCleanPhoto } = await import("@/lib/media-scan.server");
+  await requireCleanPhoto(bytes);
   const path = `${ownerId}/church-${crypto.randomUUID()}.${PHOTO_EXT[type]}`;
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { error } = await supabaseAdmin.storage.from(CHURCH_BUCKET).upload(path, bytes, { contentType: type });

@@ -292,7 +292,7 @@ function FreeRow({
           color: colors.mutedForeground,
         }}
       >
-        {item.mine ? "Offered by you" : item.giver ? `Offered by ${item.giver}` : "Offered here"}
+        {item.mine ? "Offered by you" : item.anonymous ? "Offered anonymously" : item.giver ? `Offered by ${item.giver}` : "Offered here"}
       </Text>
       {waiting && !onDecide ? (
         <Text

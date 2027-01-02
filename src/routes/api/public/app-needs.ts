@@ -16,7 +16,7 @@ export const Route = createFileRoute("/api/public/app-needs")({
         public: true,
         input: SearchInput,
         output: z.object({ posts: z.array(AppPost) }),
-        handler: async ({ input, supabase, userId }) => {
+        handler: async ({ input, supabase, userId, request }) => {
           const term = searchTerm(input.q);
           let query = supabase
             .from("user_needs")
@@ -39,18 +39,15 @@ export const Route = createFileRoute("/api/public/app-needs")({
             .order("id", { ascending: true })
             .limit(200);
           if (error) throw error;
-          const ownerIds = [...new Set(data.map((row) => row.owner_id))];
-          const { data: profiles } = ownerIds.length
-            ? await supabase.from("profiles").select("id, display_name").in("id", ownerIds)
-            : { data: [] };
-          const nameById = new Map((profiles ?? []).map((p) => [p.id, p.display_name]));
+          const { postAuthors } = await import("@/lib/people.server");
+          const who = await postAuthors(supabase, userId, request.url, "need", data);
           return {
             posts: data.map((row) => ({
               id: row.id,
               title: row.short_title || row.title || "",
               body: row.description ?? "",
               place: placeLabel(row.city, row.zip),
-              author: nameById.get(row.owner_id) ?? null,
+              ...who.get(row.id)!,
               lat: row.lat,
               lng: row.lng,
               verseRef: null,

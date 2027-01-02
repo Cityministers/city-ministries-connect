@@ -4,6 +4,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { TextLink } from "@/components/Form";
 import { KindBadge } from "@/components/KindBadge";
+import { PosterRow } from "@/components/PosterRow";
+import { QuickAsk } from "@/components/QuickAsk";
 import { findPost, useFeed } from "@/lib/feed";
 import { fonts, kinds, type Kind } from "@/lib/kinds";
 import { readable } from "@/lib/layout";
@@ -78,17 +80,16 @@ export default function PostScreen() {
               {post.body}
             </Text>
           ) : null}
-          {post.author ? (
-            <Text
-              style={{
-                fontFamily: fonts.body,
-                fontSize: 15,
-                lineHeight: 20,
-                color: colors.mutedForeground,
-              }}
-            >
-              {`Posted by ${post.author}`}
-            </Text>
+          {post.author || post.mine ? (
+            <PosterRow
+              label="Posted by"
+              name={post.mine ? "You" : (post.author ?? "")}
+              photoUrl={post.authorPhotoUrl}
+              personId={post.mine ? null : post.personId}
+            />
+          ) : null}
+          {(kind === "ministries" || kind === "needs") && !post.mine ? (
+            <QuickAsk kind={kind} id={post.id} />
           ) : null}
           {post.verseText ? (
             <View className="mt-inset gap-stack">
@@ -127,12 +128,6 @@ export default function PostScreen() {
             </View>
           ) : null}
           <View className="mt-group">
-            {kind === "ministries" ? (
-              <TextLink
-                label="Message this member"
-                onPress={() => router.push({ pathname: "/contact/[id]", params: { id: post.id } })}
-              />
-            ) : null}
             <TextLink
               label="Report this post"
               onPress={() =>

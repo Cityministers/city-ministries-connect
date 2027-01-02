@@ -6,7 +6,7 @@ import { Comments } from "@/components/Comments";
 import { Action, FormScreen, Note, TextLink } from "@/components/Form";
 import { FreePhoto } from "@/components/FreeShelf";
 import { KindIcon } from "@/components/KindIcon";
-import { MinisterFace } from "@/components/MinisterShelf";
+import { PosterRow } from "@/components/PosterRow";
 import { Choice, symbol } from "@/components/PersonActions";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
@@ -36,6 +36,8 @@ type Shown = {
   photoUrl: string | null;
   source?: number;
   giverPhotoUrl: string | null;
+  anonymous: boolean;
+  personId: string | null;
   church: { id: string; name: string } | null;
   amens: number;
   amened: boolean;
@@ -113,22 +115,12 @@ function FreeItem({ item, onTaken }: { item: Shown; onTaken: () => void }) {
       {item.sample ? (
         <Note>Sample item with made-up details, for trying out this page.</Note>
       ) : null}
-      <View className="flex-row items-center gap-item">
-        <MinisterFace url={item.giverPhotoUrl} size={52} />
-        <View className="flex-1">
-          <Text style={{ ...line, color: colors.mutedForeground }}>Offered by</Text>
-          <Text
-            style={{
-              fontFamily: fonts.bodyBold,
-              fontSize: 19,
-              lineHeight: 25,
-              color: colors.foreground,
-            }}
-          >
-            {item.mine ? "You" : item.giver}
-          </Text>
-        </View>
-      </View>
+      <PosterRow
+        label="Offered by"
+        name={item.mine ? (item.anonymous ? "You, anonymously" : "You") : item.giver}
+        photoUrl={item.giverPhotoUrl}
+        personId={item.mine ? null : item.personId}
+      />
       <View className="gap-stack">
         {item.mine ? (
           <Button className="min-h-[56px]" onPress={onTaken}>
@@ -239,12 +231,18 @@ export default function FreeItemScreen() {
         mine: false,
         photoUrl: null,
         giverPhotoUrl: null,
+        anonymous: false,
+        personId: null,
         church: null,
         amened: false,
         comments: SAMPLE_FREE_COMMENTS.length,
       }
     : item
-      ? { ...item, sample: false, giver: item.giver?.trim() || "a member" }
+      ? {
+          ...item,
+          sample: false,
+          giver: item.anonymous ? "Anonymous giver" : item.giver?.trim() || "a member",
+        }
       : undefined;
 
   return (

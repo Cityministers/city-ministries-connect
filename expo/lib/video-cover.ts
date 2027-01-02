@@ -42,3 +42,29 @@ export async function videoCover(
     return { cover: null, seconds: null };
   }
 }
+
+/**
+ * Up to three stills from across a chosen video, as base64 JPEG. They are looked at for nudity
+ * and violence before the video is shown to anyone. Empty when this copy of the app cannot make them.
+ */
+export async function videoStills(uri: string, seconds?: number | null): Promise<string[]> {
+  if (!Thumbnails || !Manipulator) return [];
+  const length = seconds && seconds > 0 ? seconds * 1000 : null;
+  const times = length ? [length * 0.1, length * 0.5, length * 0.9] : [1000, 5000, 15000];
+  const stills: string[] = [];
+  for (const time of times) {
+    try {
+      const still = await Thumbnails.getThumbnailAsync(uri, { time: Math.round(time), quality: 0.7 });
+      const out = await Manipulator.manipulateAsync(still.uri, [{ resize: { width: 360 } }], {
+        compress: 0.5,
+        format: Manipulator.SaveFormat.JPEG,
+        base64: true,
+      });
+      const base64 = (out.base64 ?? "").replace(/^data:[^,]*,/, "");
+      if (base64 && base64.length <= 400_000) stills.push(base64);
+    } catch {
+      // A time past the end of a short video gives no still; the others still count.
+    }
+  }
+  return stills;
+}

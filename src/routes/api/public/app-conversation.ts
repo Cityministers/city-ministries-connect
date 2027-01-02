@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
-import { NewContact, Thread } from "@/lib/api-schemas/app-people";
-import { apiError, apiGet, apiHandlers, apiPatch, apiPost } from "@/lib/api-route";
+import { ANONYMOUS_GIVER } from "@/lib/api-schemas/app-agreements";
+import { NewContact, NewPostContact, Thread } from "@/lib/api-schemas/app-people";
+import { apiError, apiGet, apiHandlers, apiPatch, apiPost, apiPut } from "@/lib/api-route";
 
 /** Turns a refused message into the answer the phone shows. */
 async function sending<T>(work: () => Promise<T>): Promise<T> {
@@ -27,7 +28,7 @@ export const Route = createFileRoute("/api/public/app-conversation")({
         handler: async ({ input, supabase, userId }) => {
           const { data: convo, error } = await supabase
             .from("conversations")
-            .select("post_type, post_id")
+            .select("id, post_type, post_id, free_item_id, event_id, shot_id")
             .eq("id", input.id)
             .maybeSingle();
           if (error) throw error;
@@ -67,8 +68,18 @@ export const Route = createFileRoute("/api/public/app-conversation")({
               .maybeSingle();
             subject = post?.short_title ?? "";
           }
+          const { dealIn, dealSubject } = await import("@/lib/agreements.server");
+          const about = await dealSubject(supabase, userId, input.id);
+          if (about?.subject) subject = about.subject;
+          const { anonymousGivers } = await import("@/lib/conversations.server");
+          const unnamed = other.data
+            ? await anonymousGivers([convo], new Map([[convo.id, other.data.user_id]]))
+            : new Set<string>();
           return {
-            otherName: profile?.display_name?.trim() || "A neighbor",
+            otherName: unnamed.has(convo.id)
+              ? ANONYMOUS_GIVER
+              : profile?.display_name?.trim() || "A neighbor",
+            deal: await dealIn(supabase, userId, input.id),
             subject,
             messages: rows.data.reverse().map((r) => ({
               id: r.id,
@@ -106,6 +117,19 @@ export const Route = createFileRoute("/api/public/app-conversation")({
           const { startConversationAbout } = await import("@/lib/conversations.server");
           const conversationId = await sending(() =>
             startConversationAbout(supabase, userId, "ministry", input.id, input.body),
+          );
+          return { conversationId };
+        },
+      }),
+      apiPut({
+        name: "contactPoster",
+        summary: "A first message to the member behind a ministry or a need; blocks apply.",
+        input: NewPostContact,
+        output: z.object({ conversationId: z.uuid() }),
+        handler: async ({ input, supabase, userId }) => {
+          const { startConversationAbout } = await import("@/lib/conversations.server");
+          const conversationId = await sending(() =>
+            startConversationAbout(supabase, userId, input.kind, input.id, input.body),
           );
           return { conversationId };
         },

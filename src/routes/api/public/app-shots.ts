@@ -139,6 +139,15 @@ export const Route = createFileRoute("/api/public/app-shots")({
             await removeShotFiles(userId, [videoPath]);
             throw apiError(422, "We couldn't find that place on the map.");
           }
+          // The stills are looked at first; a video that may not be shown is never stored as a shot.
+          const { bytesOf, framesOf, scanPictures, SCAN_VIDEO_REFUSED } = await import("@/lib/media-scan.server");
+          const cover = input.cover ? bytesOf(input.cover) : null;
+          const stills = [...framesOf(input.frames), ...(cover ? [cover] : [])].slice(0, 4);
+          // With no stills, or when the check cannot tell, the shot simply waits for approval as always.
+          if (stills.length > 0 && (await scanPictures(stills)) === "refuse") {
+            await removeShotFiles(userId, [videoPath]);
+            throw apiError(400, SCAN_VIDEO_REFUSED);
+          }
           const coverPath = input.cover
             ? await storeShotCover(userId, input.uploadId, input.cover)
             : null;

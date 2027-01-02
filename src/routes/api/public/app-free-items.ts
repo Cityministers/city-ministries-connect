@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
 import { exceptOwners } from "@/lib/api-schemas/app-blocks";
-import { FreeDecision, FreeListing, freeStartsAs, NewFreeItem } from "@/lib/api-schemas/app-church";
+import { FreeDecision, FreeListing, freeStartsAs, giverShown, NewFreeItem } from "@/lib/api-schemas/app-church";
 import { placeLabel } from "@/lib/api-schemas/app-feed";
 import { giverPhotoUrl } from "@/lib/api-schemas/app-free";
 import { ownAvatarPath } from "@/lib/api-schemas/app-ministers";
@@ -22,7 +22,7 @@ export const Route = createFileRoute("/api/public/app-free-items")({
           // Row-level security leaves out items in a Free section the caller may not see.
           let query = supabase
             .from("church_free_items")
-            .select("id, owner_id, church_id, title, description, photo_path, city, zip")
+            .select("id, owner_id, church_id, title, description, photo_path, city, zip, anonymous")
             // A church's own board is on its page, not here.
             .is("church_id", null)
             .eq("status", "active");
@@ -64,6 +64,11 @@ export const Route = createFileRoute("/api/public/app-free-items")({
               ? await supabase.from("free_item_amens").select("item_id").in("item_id", ids)
               : { data: [] };
           const amened = new Set((mine ?? []).map((a) => a.item_id));
+          const { personRefs } = await import("@/lib/people.server");
+          const refs = await personRefs(
+            supabase,
+            data.filter((row) => !row.anonymous).map((row) => row.owner_id),
+          );
 
           return {
             items: data.map((row) => {
@@ -72,14 +77,18 @@ export const Route = createFileRoute("/api/public/app-free-items")({
                 id: row.id,
                 title: row.title,
                 description: row.description,
-                giver: nameById.get(row.owner_id) ?? null,
+                giver: giverShown(row.anonymous, nameById.get(row.owner_id)),
+                anonymous: row.anonymous,
+                personId: row.anonymous ? null : (refs.get(row.owner_id) ?? null),
                 mine: row.owner_id === userId,
                 photoUrl: photoById.get(row.id) ?? null,
                 place: church ? placeLabel(church.city, church.zip) : placeLabel(row.city, row.zip),
                 church: church ? { id: church.id, name: church.name } : null,
                 // Pictures are for signed-in members, as in People offering to serve.
                 giverPhotoUrl:
-                  userId && facedOwners.has(row.owner_id) ? giverPhotoUrl(row.id, request.url) : null,
+                  userId && !row.anonymous && facedOwners.has(row.owner_id)
+                    ? giverPhotoUrl(row.id, request.url)
+                    : null,
                 amens: counts.get(row.id)?.amens ?? 0,
                 amened: amened.has(row.id),
                 comments: counts.get(row.id)?.comments ?? 0,
@@ -117,11 +126,9 @@ export const Route = createFileRoute("/api/public/app-free-items")({
           }
           const status = freeStartsAs(church?.owner_id ?? null, userId);
           const { storeFreePhoto, removeFreePhoto } = await import("@/lib/free-items.server");
-          let photoPath: string | null = null;
-          if (input.photo) {
-            photoPath = await storeFreePhoto(userId, input.photo);
-            if (!photoPath) throw apiError(400, "That photo could not be used. Choose a different one.");
-          }
+          // No photo, no post: the photo is looked at before anything is stored.
+          const photoPath = await storeFreePhoto(userId, input.photo);
+          if (!photoPath) throw apiError(400, "That photo could not be used. Choose a different one.");
           const { data, error } = await supabase
             .from("church_free_items")
             .insert({
@@ -130,13 +137,14 @@ export const Route = createFileRoute("/api/public/app-free-items")({
               title: input.title,
               description: input.description,
               photo_path: photoPath,
+              anonymous: input.anonymous ?? false,
               city,
               zip,
               status,
             })
             .select("id")
             .single();
-          if (error && photoPath) await removeFreePhoto(photoPath);
+          if (error) await removeFreePhoto(photoPath);
           // The database keeps a members-only board closed to everyone else.
           if (error?.code === "42501") throw apiError(403, "Only members of this church can offer something here.");
           if (error?.code === "23503") throw apiError(404, "This church is no longer listed.");

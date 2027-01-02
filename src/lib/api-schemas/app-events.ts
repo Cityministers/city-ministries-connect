@@ -105,6 +105,8 @@ export const VideoUpload = z.object({
 export const FinishedEventVideo = z.object({
   id: z.uuid(),
   uploadId: z.string().regex(/^[0-9a-f-]{36}\.(mp4|mov)$/),
+  /** Up to three stills from the video as base64 JPEG, looked at before the video is shown. */
+  frames: z.array(z.string().max(400_000)).max(3).optional(),
 });
 
 /** Whether another photo or video still fits on an event. */
@@ -130,6 +132,8 @@ export const EventComment = z.object({
   mine: z.boolean(),
   /** The caller may remove it: its writer, or the hosting church. */
   canRemove: z.boolean(),
+  /** One of the writer's active ministry posts, which opens their page; null when they have none. */
+  personId: z.string().nullable().default(null),
 });
 export const NewEventComment = z.object({
   id: z.uuid(),

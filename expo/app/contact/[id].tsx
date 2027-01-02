@@ -3,11 +3,11 @@ import { useState } from "react";
 
 import { AuthGate } from "@/components/AuthGate";
 import { Action, Field, FormScreen, Heading, Note } from "@/components/Form";
-import { ApiError, contactMinister } from "@/lib/api.gen";
+import { ApiError, contactMinister, contactPoster } from "@/lib/api.gen";
 import { chatLimits } from "@/lib/limits";
 import { ministerName, useMinisters } from "@/lib/ministers";
 
-function ContactForm({ id }: { id: string }) {
+function ContactForm({ id, need }: { id: string; need: boolean }) {
   const ministers = useMinisters("", id);
   const person = ministers.people?.find(
     (entry) => entry.id === id || entry.offers.some((offer) => offer.id === id),
@@ -25,7 +25,9 @@ function ContactForm({ id }: { id: string }) {
     setBusy(true);
     setError("");
     try {
-      const { conversationId } = await contactMinister({ id, body: body.trim() });
+      const { conversationId } = need
+        ? await contactPoster({ kind: "need", id, body: body.trim() })
+        : await contactMinister({ id, body: body.trim() });
       // The conversation takes this form's place, so Back returns to the person.
       router.replace(`/messages/${conversationId}`);
     } catch (problem) {
@@ -34,9 +36,13 @@ function ContactForm({ id }: { id: string }) {
         status === 403
           ? "You can't message this member."
           : status === 404
-            ? "This person isn't offering anything right now."
+            ? need
+              ? "This need is no longer listed."
+              : "This person isn't offering anything right now."
             : status === 400
-              ? "This is your own post."
+              ? need
+                ? "This need has already been met, or it is your own."
+                : "This is your own post."
               : "We couldn't send that. Check your connection and try again.",
       );
       setBusy(false);
@@ -45,7 +51,7 @@ function ContactForm({ id }: { id: string }) {
 
   return (
     <FormScreen>
-      <Heading>{`Contact ${name}`}</Heading>
+      <Heading>{need ? "Message about this need" : `Contact ${name}`}</Heading>
       <Note>
         Your message goes to them inside City Ministers. They see your name, not your email or phone
         number. Find their answer under Messages in the menu.
@@ -65,6 +71,6 @@ function ContactForm({ id }: { id: string }) {
 }
 
 export default function ContactScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
-  return <AuthGate>{() => <ContactForm id={id} />}</AuthGate>;
+  const { id, kind } = useLocalSearchParams<{ id: string; kind?: string }>();
+  return <AuthGate>{() => <ContactForm id={id} need={kind === "need"} />}</AuthGate>;
 }

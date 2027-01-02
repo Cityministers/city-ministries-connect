@@ -18,7 +18,7 @@ export async function fileReport(report: {
   details: string;
   targetType: "need" | "ministry" | "other";
   targetId: string | null;
-  hide: "need" | "ministry" | "prayer" | "free" | "comment" | "freeComment" | "shot" | "shotComment" | null;
+  hide: "need" | "ministry" | "prayer" | "free" | "comment" | "freeComment" | "shot" | "shotComment" | "heartNote" | null;
 }): Promise<string> {
   const trackingCode = makeTrackingCode();
   const { error } = await supabaseAdmin.from("abuse_reports").insert({
@@ -39,6 +39,7 @@ export async function fileReport(report: {
     else if (report.hide === "comment") await supabaseAdmin.from("event_comments").update({ status: "hidden" }).eq("id", report.targetId);
     else if (report.hide === "freeComment") await supabaseAdmin.from("free_item_comments").update({ status: "hidden" }).eq("id", report.targetId);
     else if (report.hide === "shotComment") await supabaseAdmin.from("shot_comments").update({ status: "hidden" }).eq("id", report.targetId);
+    else if (report.hide === "heartNote") await supabaseAdmin.from("agreement_reviews").update({ status: "hidden" }).eq("id", report.targetId);
     else if (report.hide === "shot") await supabaseAdmin.from("neighborhood_videos").update({ status: "hidden" }).eq("id", report.targetId);
     else await supabaseAdmin.from("prayers").update({ status: "hidden" }).eq("id", report.targetId);
   }

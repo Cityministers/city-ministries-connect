@@ -2,7 +2,7 @@ import { Image } from "expo-image";
 import { router } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useState } from "react";
-import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, Switch, Text, View } from "react-native";
 
 import { Action, Field, FormScreen, Heading, Note, TextLink } from "@/components/Form";
 import { useToast } from "@/components/ui/Toast";
@@ -25,6 +25,7 @@ export function OfferFreeForm({ churchId }: { churchId?: string }) {
   const [busy, setBusy] = useState(false);
   const [tried, setTried] = useState(false);
   const [error, setError] = useState("");
+  const [anonymous, setAnonymous] = useState(false);
 
   const titleError =
     title.trim().length < freeLimits.title.min ? "Say what you are giving away." : "";
@@ -47,7 +48,8 @@ export function OfferFreeForm({ churchId }: { churchId?: string }) {
 
   async function send() {
     setTried(true);
-    if (titleError) return;
+    // No photo, no post.
+    if (titleError || !photo) return;
     setBusy(true);
     setError("");
     try {
@@ -55,7 +57,8 @@ export function OfferFreeForm({ churchId }: { churchId?: string }) {
         ...(churchId ? { churchId } : {}),
         title: title.trim(),
         description: description.trim(),
-        ...(photo ? { photo: photo.base64 } : {}),
+        photo: photo.base64,
+        ...(anonymous ? { anonymous: true } : {}),
       });
       toast.show({
         message: made.pending ? "Sent to the church for approval" : "Your item is listed",
@@ -70,8 +73,12 @@ export function OfferFreeForm({ churchId }: { churchId?: string }) {
             : "Only members of this church can offer something here."
           : status === 404
             ? "This church is no longer listed."
-            : status === 400 || status === 413
-              ? "That photo could not be used. Choose a different one."
+            : status === 503
+              ? "We couldn't check your photo right now. Try again in a minute."
+              : status === 400 && /can't be posted/i.test(JSON.stringify(failure instanceof ApiError ? (failure.body ?? "") : ""))
+                ? "This photo can't be posted here. Choose a different one."
+                : status === 400 || status === 413
+                  ? "That photo could not be used. Choose a different one."
               : "We couldn't list your item. Check your connection and try again.",
       );
       setBusy(false);
@@ -95,7 +102,7 @@ export function OfferFreeForm({ churchId }: { churchId?: string }) {
             color: colors.foreground,
           }}
         >
-          Photo (optional)
+          Photo
         </Text>
         {photo ? (
           <View className="gap-stack">
@@ -141,9 +148,14 @@ export function OfferFreeForm({ churchId }: { churchId?: string }) {
             </Text>
           </Pressable>
         ) : (
-          <Note>Update the app to add a photo. You can still list your item without one.</Note>
+          <Note>Update the app to add a photo. A free item needs one.</Note>
         )}
         {photoError ? <Note tone="error">{photoError}</Note> : null}
+        {tried && !photo && !photoError ? (
+          <Note tone="error">Add a photo of the item. It can't be posted without one.</Note>
+        ) : (
+          <Note>Every photo is checked before it appears. No nudity or violence.</Note>
+        )}
       </View>
 
       <Field
@@ -162,6 +174,22 @@ export function OfferFreeForm({ churchId }: { churchId?: string }) {
         multiline
         max={freeLimits.description}
       />
+      <View className="min-h-[56px] flex-row items-center gap-item rounded-control bg-secondary px-inset py-stack">
+        <View className="flex-1">
+          <Note tone="plain">Give anonymously</Note>
+          <Note>
+            {anonymous
+              ? "Your name and picture stay off this item. People can still message you about it."
+              : "Your name and picture show on this item."}
+          </Note>
+        </View>
+        <Switch
+          accessibilityLabel="Give anonymously"
+          value={anonymous}
+          onValueChange={setAnonymous}
+          trackColor={{ true: colors.primary }}
+        />
+      </View>
       {error ? <Note tone="error">{error}</Note> : null}
       <Action label="List this item" onPress={() => void send()} busy={busy} />
     </FormScreen>

@@ -86,6 +86,7 @@ export interface AddEventCommentOutput {
   createdAt: string;
   mine: boolean;
   canRemove: boolean;
+  personId: string | null;
 }
 export function addEventComment(input: AddEventCommentInput): Promise<AddEventCommentOutput> {
   return api.post<AddEventCommentOutput>(`/api/public/app-event-comments`, input);
@@ -115,6 +116,7 @@ export interface AddFreeCommentOutput {
   createdAt: string;
   mine: boolean;
   canRemove: boolean;
+  personId: string | null;
 }
 export function addFreeComment(input: AddFreeCommentInput): Promise<AddFreeCommentOutput> {
   return api.post<AddFreeCommentOutput>(`/api/public/app-free-comments`, input);
@@ -131,9 +133,21 @@ export interface AddShotCommentOutput {
   createdAt: string;
   mine: boolean;
   canRemove: boolean;
+  personId: string | null;
 }
 export function addShotComment(input: AddShotCommentInput): Promise<AddShotCommentOutput> {
   return api.post<AddShotCommentOutput>(`/api/public/app-shot-comments`, input);
+}
+
+export interface AgreeInConversationInput {
+  conversationId: string;
+}
+export interface AgreeInConversationOutput {
+  ok: boolean;
+}
+/** The poster agrees to give their free item to, or to serve, the other person in a conversation; only that person may then leave hearts. */
+export function agreeInConversation(input: AgreeInConversationInput): Promise<AgreeInConversationOutput> {
+  return api.post<AgreeInConversationOutput>(`/api/public/app-agreements`, input);
 }
 
 export interface AnswerFriendRequestInput {
@@ -145,6 +159,18 @@ export interface AnswerFriendRequestOutput {
 }
 export function answerFriendRequest(input: AnswerFriendRequestInput): Promise<AnswerFriendRequestOutput> {
   return api.post<AnswerFriendRequestOutput>(`/api/public/app-friends`, input);
+}
+
+export interface AskIfAvailableInput {
+  kind: "ministry" | "need";
+  id: string;
+}
+export interface AskIfAvailableOutput {
+  conversationId: string;
+}
+/** Sends the one-tap question "Are you available?" about a ministry or a need; asking twice in a row sends nothing new. */
+export function askIfAvailable(input: AskIfAvailableInput): Promise<AskIfAvailableOutput> {
+  return api.post<AskIfAvailableOutput>(`/api/public/app-quick-ask`, input);
 }
 
 export interface BlockMemberInput {
@@ -210,6 +236,19 @@ export interface ContactMinisterOutput {
 }
 export function contactMinister(input: ContactMinisterInput): Promise<ContactMinisterOutput> {
   return api.post<ContactMinisterOutput>(`/api/public/app-conversation`, input);
+}
+
+export interface ContactPosterInput {
+  kind: "ministry" | "need";
+  id: string;
+  body: string;
+}
+export interface ContactPosterOutput {
+  conversationId: string;
+}
+/** A first message to the member behind a ministry or a need; blocks apply. */
+export function contactPoster(input: ContactPosterInput): Promise<ContactPosterOutput> {
+  return api.put<ContactPosterOutput>(`/api/public/app-conversation`, input);
 }
 
 export interface ContactShotPosterInput {
@@ -407,6 +446,10 @@ export function findPlace(input: FindPlaceInput): Promise<FindPlaceOutput> {
 export interface FinishChurchVideoInput {
   id: string;
   uploadId: string;
+  /**
+   * @maxItems 3
+   */
+  frames?: string[];
 }
 export interface FinishChurchVideoOutput {
   id: string;
@@ -420,6 +463,10 @@ export function finishChurchVideo(input: FinishChurchVideoInput): Promise<Finish
 export interface FinishEventVideoInput {
   id: string;
   uploadId: string;
+  /**
+   * @maxItems 3
+   */
+  frames?: string[];
 }
 export interface FinishEventVideoOutput {
   id: string;
@@ -475,6 +522,7 @@ export interface GetChurchOutput {
       giver: string | null;
       mine: boolean;
       photoUrl: string | null;
+      anonymous: boolean;
     }[];
     canApprove: boolean;
     waiting: {
@@ -484,6 +532,7 @@ export interface GetChurchOutput {
       giver: string | null;
       mine: boolean;
       photoUrl: string | null;
+      anonymous: boolean;
     }[];
   };
   requests: number;
@@ -613,9 +662,35 @@ export interface GetConversationOutput {
     mine: boolean;
     createdAt: string;
   }[];
+  deal: {
+    kind: "free" | "service" | "__unknown__";
+    canAgree: boolean;
+    agreed: boolean;
+    canReview: boolean;
+    reviewed: boolean;
+  } | null;
 }
 export function getConversation(input: GetConversationInput): Promise<GetConversationOutput> {
-  return api.get<GetConversationOutput>(`/api/public/app-conversation` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+  return api.get<GetConversationOutput>(`/api/public/app-conversation` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"deal":{"anyOf":{"object":{"props":{"kind":{"enum":["free","service"]}}}}}}}) as GetConversationOutput);
+}
+
+export interface GetHeartsInput {
+  id: string;
+}
+export interface GetHeartsOutput {
+  hearts: number | null;
+  reviews: number;
+  notes: {
+    id: string;
+    hearts: number;
+    note: string;
+    author: string;
+    createdAt: string;
+  }[];
+}
+/** A person's hearts, named by one of their ministry posts: the average and count, and the notes for signed-in members. */
+export function getHearts(input: GetHeartsInput): Promise<GetHeartsOutput> {
+  return api.get<GetHeartsOutput>(`/api/public/app-agreements` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
 export interface GetHomeOutput {
@@ -646,6 +721,18 @@ export interface GetHomeOutput {
 }
 export function getHome(): Promise<GetHomeOutput> {
   return api.get<GetHomeOutput>(`/api/public/app-home`);
+}
+
+export interface GetHomeChurchOutput {
+  church: {
+    id: string;
+    name: string;
+    place: string;
+  } | null;
+}
+/** The church the member chose as their home church, when it is still listed. */
+export function getHomeChurch(): Promise<GetHomeChurchOutput> {
+  return api.get<GetHomeChurchOutput>(`/api/public/app-home-church`);
 }
 
 export interface GetMeOutput {
@@ -684,6 +771,19 @@ export interface LeaveChurchOutput {
 /** Withdraws a request to join, or leaves a church the member belongs to. */
 export function leaveChurch(input: LeaveChurchInput): Promise<LeaveChurchOutput> {
   return api.delete<LeaveChurchOutput>(`/api/public/app-church` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface LeaveHeartsInput {
+  conversationId: string;
+  hearts: number;
+  note?: string;
+}
+export interface LeaveHeartsOutput {
+  ok: boolean;
+}
+/** The person the poster agreed with leaves 1 to 5 hearts and an optional note, once. */
+export function leaveHearts(input: LeaveHeartsInput): Promise<LeaveHeartsOutput> {
+  return api.put<LeaveHeartsOutput>(`/api/public/app-agreements`, input);
 }
 
 export interface ListBlockedMembersOutput {
@@ -817,6 +917,7 @@ export interface ListEventCommentsOutput {
     createdAt: string;
     mine: boolean;
     canRemove: boolean;
+    personId: string | null;
   }[];
 }
 export function listEventComments(input: ListEventCommentsInput): Promise<ListEventCommentsOutput> {
@@ -846,6 +947,7 @@ export interface ListFreeCommentsOutput {
     createdAt: string;
     mine: boolean;
     canRemove: boolean;
+    personId: string | null;
   }[];
 }
 export function listFreeComments(input: ListFreeCommentsInput): Promise<ListFreeCommentsOutput> {
@@ -864,6 +966,7 @@ export interface ListFreeItemsOutput {
     giver: string | null;
     mine: boolean;
     photoUrl: string | null;
+    anonymous: boolean;
     place: string;
     church: {
       id: string;
@@ -873,6 +976,7 @@ export interface ListFreeItemsOutput {
     amens: number;
     amened: boolean;
     comments: number;
+    personId: string | null;
   }[];
 }
 /** The community free board: the newest things members are giving away to everyone. */
@@ -946,6 +1050,9 @@ export interface ListMinistriesOutput {
     verseRef: string | null;
     verseText: string | null;
     wayId: string | null;
+    authorPhotoUrl: string | null;
+    personId: string | null;
+    mine: boolean;
   }[];
 }
 export function listMinistries(): Promise<ListMinistriesOutput> {
@@ -982,6 +1089,7 @@ export interface ListMyUploadsOutput {
     coverUrl: string | null;
     videoUrl: string | null;
     mine: boolean;
+    personId: string | null;
     waiting: boolean;
     postedAt: string;
     authorPhotoUrl: string | null;
@@ -1023,6 +1131,9 @@ export interface ListNeedsOutput {
     verseRef: string | null;
     verseText: string | null;
     wayId: string | null;
+    authorPhotoUrl: string | null;
+    personId: string | null;
+    mine: boolean;
   }[];
 }
 export function listNeeds(input: ListNeedsInput = {}): Promise<ListNeedsOutput> {
@@ -1060,6 +1171,9 @@ export interface ListPrayersOutput {
     verseRef: string | null;
     verseText: string | null;
     wayId: string | null;
+    authorPhotoUrl: string | null;
+    personId: string | null;
+    mine: boolean;
   }[];
 }
 export function listPrayers(input: ListPrayersInput = {}): Promise<ListPrayersOutput> {
@@ -1077,6 +1191,7 @@ export interface ListShotCommentsOutput {
     createdAt: string;
     mine: boolean;
     canRemove: boolean;
+    personId: string | null;
   }[];
 }
 export function listShotComments(input: ListShotCommentsInput): Promise<ListShotCommentsOutput> {
@@ -1100,6 +1215,7 @@ export interface ListShotsOutput {
     coverUrl: string | null;
     videoUrl: string | null;
     mine: boolean;
+    personId: string | null;
     waiting: boolean;
     postedAt: string;
     authorPhotoUrl: string | null;
@@ -1146,7 +1262,8 @@ export interface OfferFreeItemInput {
   churchId?: string;
   title: string;
   description?: string;
-  photo?: string;
+  photo: string;
+  anonymous?: boolean;
 }
 export interface OfferFreeItemOutput {
   id: string;
@@ -1253,7 +1370,7 @@ export function removeShotComment(input: RemoveShotCommentInput): Promise<Remove
 }
 
 export interface ReportPostInput {
-  kind: "ministry" | "need" | "prayer" | "free" | "comment" | "freeComment" | "shot" | "shotComment";
+  kind: "ministry" | "need" | "prayer" | "free" | "comment" | "freeComment" | "shot" | "shotComment" | "heartNote";
   id: string;
   reason: "unsafe" | "harassment" | "scam" | "spam" | "other";
   details: string;
@@ -1379,6 +1496,21 @@ export function setFriend(input: SetFriendInput): Promise<SetFriendOutput> {
   return api.patch<SetFriendOutput>(`/api/public/app-friends`, input).then((data) => _knownEnums(data, {"props":{"friend":{"enum":["none","requested","incoming","friends"]}}}) as SetFriendOutput);
 }
 
+export interface SetHomeChurchInput {
+  churchId: string | null;
+}
+export interface SetHomeChurchOutput {
+  church: {
+    id: string;
+    name: string;
+    place: string;
+  } | null;
+}
+/** The member chooses one listed church as their home church, or clears the choice. */
+export function setHomeChurch(input: SetHomeChurchInput): Promise<SetHomeChurchOutput> {
+  return api.put<SetHomeChurchOutput>(`/api/public/app-home-church`, input);
+}
+
 export interface SetShotAmenInput {
   id: string;
   on: boolean;
@@ -1435,6 +1567,10 @@ export interface SubmitShotInput {
   zip?: string;
   seconds: number;
   onHome?: boolean;
+  /**
+   * @maxItems 3
+   */
+  frames?: string[];
   cover?: string;
 }
 export interface SubmitShotOutput {
@@ -1448,6 +1584,7 @@ export interface SubmitShotOutput {
   coverUrl: string | null;
   videoUrl: string | null;
   mine: boolean;
+  personId: string | null;
   waiting: boolean;
   postedAt: string;
   authorPhotoUrl: string | null;

@@ -109,6 +109,7 @@ export default function MenuScreen() {
       {signedIn ? (
         <Row icon="person.2" label="Friends" onPress={() => router.push("/friends")} />
       ) : null}
+      <Row icon="house" label="Home Church" onPress={() => router.push("/home-church")} />
       {signedIn ? (
         <Row
           icon="person.crop.circle.badge.xmark"

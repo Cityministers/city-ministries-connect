@@ -1,3 +1,4 @@
+import { HeartNotes, HeartRow, HeartSummary, useHearts } from "@/components/Hearts";
 import { router, useLocalSearchParams } from "expo-router";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -80,6 +81,7 @@ function PersonPage({
   const toast = useToast();
   const ministers = { status, reload: reload ?? (() => undefined) };
   const home = useHome();
+  const hearts = useHearts(person && !person.picture ? person.id : undefined);
   const line = { fontFamily: fonts.body, fontSize: 17, lineHeight: 24 } as const;
 
   return (
@@ -112,6 +114,7 @@ function PersonPage({
             {person.place ? (
               <Text style={{ ...line, color: colors.mutedForeground }}>{person.place}</Text>
             ) : null}
+            {person.picture ? <HeartRow value={5} /> : <HeartSummary hearts={hearts} />}
           </View>
           {person.picture ? (
             <SampleActions amens={person.offers.length * 4 + 3} />
@@ -174,6 +177,7 @@ function PersonPage({
             ))}
           </View>
           {person.picture ? null : <PersonShots person={person.id} />}
+          {person.picture ? null : <HeartNotes hearts={hearts} path={`/minister/${person.id}`} />}
         </>
       ) : ministers.status === "failed" ? (
         <View className="items-start gap-stack">

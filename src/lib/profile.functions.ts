@@ -87,7 +87,13 @@ export const updateMyProfile = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const patch: ProfileUpdate = {};
     if (data.displayName !== undefined) patch["display_name"] = data.displayName;
-    if (data.avatarPath !== undefined) patch["avatar_url"] = data.avatarPath;
+    if (data.avatarPath !== undefined) {
+      if (data.avatarPath) {
+        const { requireCleanAvatar } = await import("./media-scan.server");
+        await requireCleanAvatar(context.userId, data.avatarPath);
+      }
+      patch["avatar_url"] = data.avatarPath;
+    }
     if (Object.keys(patch).length === 0) return { ok: true };
 
     const { error } = await context.supabase
@@ -131,7 +137,11 @@ export const completeOnboarding = createServerFn({ method: "POST" })
       country_code: data.country,
       onboarded_at: new Date().toISOString(),
     };
-    if (data.avatarPath) patch["avatar_url"] = data.avatarPath;
+    if (data.avatarPath) {
+      const { requireCleanAvatar } = await import("./media-scan.server");
+      await requireCleanAvatar(context.userId, data.avatarPath);
+      patch["avatar_url"] = data.avatarPath;
+    }
 
     // Upsert: a member row may not exist yet for accounts created before the
     // signup trigger, and an update on a missing row would silently do nothing.

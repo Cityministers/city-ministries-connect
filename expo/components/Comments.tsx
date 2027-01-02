@@ -1,8 +1,9 @@
 import { router } from "expo-router";
 import { useCallback, useEffect, useState, type RefObject } from "react";
-import { Text, TextInput, View, type TextInputInstance } from "react-native";
+import { Pressable, Text, TextInput, View, type TextInputInstance } from "react-native";
 
 import { Action, Note, TextLink } from "@/components/Form";
+import { openPerson } from "@/components/PosterRow";
 import { useToast } from "@/components/ui/Toast";
 import { ApiError } from "@/lib/api.gen";
 import { goSignIn } from "@/lib/auth-flow";
@@ -18,6 +19,8 @@ export type Comment = {
   createdAt: string;
   mine: boolean;
   canRemove: boolean;
+  /** Opens the writer's page, when they have one. */
+  personId?: string | null;
 };
 
 /** What the comments sit under, and how they are read and written. */
@@ -178,13 +181,26 @@ export function Comments({
       ) : (
         comments.map((c) => (
           <View key={c.id} className="gap-stack rounded-control bg-card p-inset">
-            <View className="flex-row items-baseline gap-stack">
-              <Text
-                className="flex-1"
-                style={{ ...line, fontFamily: fonts.bodyBold, color: colors.foreground }}
-              >
-                {c.author}
-              </Text>
+            <View className="flex-row items-center gap-stack">
+              {c.personId && !c.mine ? (
+                <Pressable
+                  className="min-h-[44px] flex-1 justify-center active:opacity-60"
+                  onPress={() => openPerson(c.personId!)}
+                  accessibilityRole="link"
+                  accessibilityLabel={`${c.author}. Open their profile`}
+                >
+                  <Text style={{ ...line, fontFamily: fonts.bodyBold, color: colors.primary }}>
+                    {c.author}
+                  </Text>
+                </Pressable>
+              ) : (
+                <Text
+                  className="flex-1"
+                  style={{ ...line, fontFamily: fonts.bodyBold, color: colors.foreground }}
+                >
+                  {c.author}
+                </Text>
+              )}
               <Text style={{ fontFamily: fonts.body, fontSize: 15, color: colors.mutedForeground }}>
                 {when(c.createdAt)}
               </Text>

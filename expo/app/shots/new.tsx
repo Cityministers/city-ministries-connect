@@ -1,3 +1,4 @@
+import { serverWords } from "@/lib/api-words";
 import { Image } from "expo-image";
 import { router } from "expo-router";
 import { SymbolView } from "expo-symbols";
@@ -15,9 +16,9 @@ import { canPickPhoto, pickVideo, sendFile, type PickedVideo } from "@/lib/photo
 import { lengthProblem, shotKind, shotLength } from "@/lib/shots";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
-import { videoCover, type VideoCover } from "@/lib/video-cover";
+import { videoCover, type VideoCover, videoStills } from "@/lib/video-cover";
 
-type Chosen = { video: PickedVideo; seconds: number; cover: VideoCover | null };
+type Chosen = { video: PickedVideo; seconds: number; cover: VideoCover | null; frames: string[] };
 
 function ShotForm() {
   const colors = useThemeColors();
@@ -59,7 +60,7 @@ function ShotForm() {
         const seconds = video.seconds ?? facts.seconds;
         const problem = lengthProblem(seconds, shotLimits.seconds);
         if (problem || seconds == null) setVideoError(problem);
-        else setChosen({ video, seconds, cover: facts.cover });
+        else setChosen({ video, seconds, cover: facts.cover, frames: await videoStills(video.uri, seconds) });
       }
     } catch (failure) {
       const reason = failure instanceof Error ? failure.message : "";
@@ -93,6 +94,7 @@ function ShotForm() {
         seconds: chosen.seconds,
         onHome,
         ...(chosen.cover ? { cover: chosen.cover.base64 } : {}),
+        ...(chosen.frames.length ? { frames: chosen.frames } : {}),
       });
       toast.show({
         message: "Sent for approval. You'll get a notice when it's live.",
@@ -102,7 +104,9 @@ function ShotForm() {
     } catch (failure) {
       const status = failure instanceof ApiError ? failure.status : 0;
       setError(
-        status === 409
+        /can't be posted/i.test(serverWords(failure))
+          ? "This video can't be posted here. Choose a different one."
+          : status === 409
           ? "You already have shots waiting for approval. Wait for those first."
           : status === 422
             ? "We couldn't find that place on the map. Check the city or postal code."

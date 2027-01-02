@@ -1,6 +1,6 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { freeStartsAs, mediaPaths, membershipOf, NewFreeItem, ownPhoto, photoType, sectionVisible } from "./app-church";
+import { freeStartsAs, giverShown, mediaPaths, membershipOf, NewFreeItem, ownPhoto, photoType, sectionVisible } from "./app-church";
 
 describe("who sees a church's Ministry Board and Free section", () => {
   test("a public section is seen by everyone, signed in or not", () => {
@@ -64,8 +64,16 @@ describe("photos on free items", () => {
     assert.equal(ownPhoto(null, "giver-1"), null);
   });
   test("any member can offer an item without a church", () => {
-    assert.equal(NewFreeItem.safeParse({ title: "Winter coats" }).success, true);
-    assert.equal(NewFreeItem.safeParse({ title: "W" }).success, false);
+    assert.equal(NewFreeItem.safeParse({ title: "Winter coats", photo: "aGk=" }).success, true);
+    assert.equal(NewFreeItem.safeParse({ title: "W", photo: "aGk=" }).success, false);
+  });
+  test("no photo, no post", () => {
+    assert.equal(NewFreeItem.safeParse({ title: "Winter coats" }).success, false);
+    assert.equal(NewFreeItem.safeParse({ title: "Winter coats", photo: "" }).success, false);
+  });
+  test("an item given anonymously names nobody", () => {
+    assert.equal(giverShown(true, "Maria"), null);
+    assert.equal(giverShown(false, "Maria"), "Maria");
   });
 });
 

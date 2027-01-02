@@ -98,3 +98,60 @@ export async function severTies(a: string, b: string): Promise<void> {
     supabaseAdmin.from("member_amens").delete().eq("giver_id", b).eq("member_id", a),
   ]);
 }
+
+/** For each of these members, one of their active ministry posts: the way the app opens a person's page. */
+export async function personRefs(supabase: Db, ownerIds: string[]): Promise<Map<string, string>> {
+  const refs = new Map<string, string>();
+  const ids = [...new Set(ownerIds)];
+  if (ids.length === 0) return refs;
+  const { data } = await supabase
+    .from("user_ministries")
+    .select("id, owner_id")
+    .in("owner_id", ids)
+    .eq("status", "active")
+    .order("updated_at", { ascending: false })
+    .order("id", { ascending: true })
+    .limit(1000);
+  for (const row of data ?? []) if (!refs.has(row.owner_id)) refs.set(row.owner_id, row.id);
+  return refs;
+}
+
+/**
+ * Who posted each of these posts, as the phone shows it: name, picture (signed-in members only)
+ * and the way to their page. A post made without a name carries none of the three.
+ */
+export async function postAuthors(
+  supabase: Db,
+  userId: string | null,
+  requestUrl: string,
+  kind: "ministry" | "need" | "prayer",
+  rows: { id: string; owner_id: string; anonymous?: boolean | null }[],
+): Promise<Map<string, { author: string | null; authorPhotoUrl: string | null; personId: string | null; mine: boolean }>> {
+  const named = rows.filter((row) => !row.anonymous);
+  const ownerIds = [...new Set(named.map((row) => row.owner_id))];
+  const [{ data: profiles }, refs] = await Promise.all([
+    ownerIds.length
+      ? supabase.from("profiles").select("id, display_name, avatar_url").in("id", ownerIds)
+      : Promise.resolve({ data: [] as { id: string; display_name: string | null; avatar_url: string | null }[] }),
+    kind === "ministry" ? Promise.resolve(new Map<string, string>()) : personRefs(supabase, ownerIds),
+  ]);
+  const { ministerPhotoUrl, ownAvatarPath } = await import("./api-schemas/app-ministers");
+  const { postAuthorPhotoUrl } = await import("./api-schemas/app-feed");
+  const byOwner = new Map((profiles ?? []).map((p) => [p.id, p]));
+  const out = new Map<string, { author: string | null; authorPhotoUrl: string | null; personId: string | null; mine: boolean }>();
+  for (const row of rows) {
+    const profile = row.anonymous ? undefined : byOwner.get(row.owner_id);
+    const faced = Boolean(userId && profile && ownAvatarPath(profile.id, profile.avatar_url));
+    out.set(row.id, {
+      author: profile?.display_name ?? null,
+      authorPhotoUrl: !faced
+        ? null
+        : kind === "ministry"
+          ? ministerPhotoUrl(row.id, requestUrl)
+          : postAuthorPhotoUrl(kind, row.id, requestUrl),
+      mine: row.owner_id === userId,
+      personId: row.anonymous ? null : kind === "ministry" ? row.id : (refs.get(row.owner_id) ?? null),
+    });
+  }
+  return out;
+}

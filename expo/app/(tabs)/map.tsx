@@ -46,10 +46,14 @@ export default function MapScreen() {
             lat: p.lat,
             lng: p.lng,
             iconId: p.wayId ?? null,
+            author: p.author,
+            authorPhotoUrl: p.authorPhotoUrl,
+            personId: p.personId,
+            mine: p.mine,
           }));
     return rows.flatMap((row) =>
       row.lat !== null && row.lng !== null
-        ? [{ id: row.id, kind, title: row.title, lat: row.lat, lng: row.lng, iconId: row.iconId }]
+        ? [{ ...row, kind, lat: row.lat, lng: row.lng }]
         : [],
     );
   }, [feed.data, kind]);

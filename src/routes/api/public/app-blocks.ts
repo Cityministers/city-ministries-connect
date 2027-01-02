@@ -57,7 +57,7 @@ export const Route = createFileRoute("/api/public/app-blocks")({
                 : input.kind === "free"
                   ? await supabase
                       .from("church_free_items")
-                      .select("owner_id")
+                      .select("owner_id, anonymous")
                       .eq("id", input.id)
                       .eq("status", "active")
                       .maybeSingle()

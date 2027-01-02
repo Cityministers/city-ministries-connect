@@ -53,6 +53,8 @@ export async function showShots(
   );
   const ids = rows.map((row) => row.id);
   const counts = await shotCounts(ids);
+  const { personRefs } = await import("./people.server");
+  const refs = await personRefs(supabase, owners);
   // Read as the member: the database returns only their own Amens.
   const { data: mine } = userId
     ? await supabase.from("shot_amens").select("video_id").in("video_id", ids)
@@ -84,6 +86,7 @@ export async function showShots(
     description: row.description,
     place: placeLabel(row.city, row.zip),
     author: names.get(row.owner_id) ?? null,
+    personId: refs.get(row.owner_id) ?? null,
     seconds: row.duration_seconds,
     coverUrl: row.thumbnail_path ? (urls.get(row.thumbnail_path) ?? null) : null,
     videoUrl: urls.get(row.video_path) ?? null,

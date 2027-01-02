@@ -1,3 +1,4 @@
+import { Image } from "expo-image";
 import { router } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useEffect, useState } from "react";
@@ -22,6 +23,7 @@ import { KindIcon } from "@/components/KindIcon";
 import { MinisterShelf } from "@/components/MinisterShelf";
 import { SearchField } from "@/components/SearchField";
 import { ShotShelf } from "@/components/ShotShelf";
+import { useHomeChurch } from "@/lib/home-church";
 import { useChurchSearch, zipIn } from "@/lib/home-search";
 import { fonts, kinds, type Kind } from "@/lib/kinds";
 import { readable } from "@/lib/layout";
@@ -60,25 +62,41 @@ export default function HomeScreen() {
   // A ZIP code narrows everything below to that area; anything typed also looks for churches.
   const zip = zipIn(q);
   const search = useChurchSearch(q);
+  const homeChurch = useHomeChurch();
   const more = (search.churches?.length ?? 0) - CHURCHES_SHOWN;
 
   const header = (
     <View>
       <View className="flex-row items-center gap-stack pl-margin pr-item">
-        <Text
-          className="flex-1"
-          accessibilityRole="header"
-          numberOfLines={1}
-          style={{
-            fontFamily: fonts.display,
-            // The smallest phones give the title less room beside the bell and the menu.
-            fontSize: width < 360 ? 21 : 26,
-            lineHeight: width < 360 ? 28 : 32,
-            color: colors.foreground,
-          }}
+        <View className="flex-1 flex-row items-center" accessibilityRole="header">
+          <Image
+            source={require("../../assets/icon.png")}
+            contentFit="cover"
+            accessibilityLabel="City Ministers"
+            style={{ width: 44, height: 44, borderRadius: 10 }}
+          />
+        </View>
+        <Pressable
+          onPress={() =>
+            router.push(
+              homeChurch.church
+                ? { pathname: "/church/[id]", params: { id: homeChurch.church.id } }
+                : "/home-church",
+            )
+          }
+          accessibilityRole="button"
+          accessibilityLabel={
+            homeChurch.church ? `My home church, ${homeChurch.church.name}` : "Connect my home church"
+          }
+          className="min-h-[48px] min-w-[48px] items-center justify-center rounded-full active:bg-secondary"
         >
-          City Ministers
-        </Text>
+          <SymbolView
+            {...symbolProps(homeChurch.church ? "house.fill" : "house")}
+            size={26}
+            tintColor={homeChurch.church ? colors.primary : colors.foreground}
+            style={{ width: 26, height: 26 }}
+          />
+        </Pressable>
         <Pressable
           onPress={() => router.push("/notifications")}
           accessibilityRole="button"
