@@ -2,7 +2,7 @@
   "expo": {
     "name": "City Ministers",
     "slug": "p88f94627527d40d9bcecaba6511ef576",
-    "version": "1.0.0",
+    "version": "1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
