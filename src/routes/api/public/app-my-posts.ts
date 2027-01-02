@@ -95,6 +95,18 @@ export const Route = createFileRoute("/api/public/app-my-posts")({
         input: EditMyPost,
         output: z.object({ ok: z.boolean() }),
         handler: async ({ input, supabase, userId }) => {
+          if (input.kind === "prayer") {
+            // Only the words change: the place, church, name choice and approval stay as they are.
+            const { data, error } = await supabase
+              .from("prayers")
+              .update({ short_title: input.title, body: input.description })
+              .eq("id", input.id)
+              .eq("owner_id", userId)
+              .select("id");
+            if (error) throw error;
+            if (data.length === 0) throw apiError(404, "Post not found");
+            return { ok: true };
+          }
           if (!hasPlace(input.city, input.zip)) throw apiError(400, "Enter a city or postal code.");
           const { memberCountry, pinFor } = await import("@/lib/app-place.server");
           const pin = await pinFor(input.city, input.zip, await memberCountry(supabase, userId));

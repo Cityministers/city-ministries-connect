@@ -8091,7 +8091,8 @@
             "type": "string",
             "enum": [
               "ministry",
-              "need"
+              "need",
+              "prayer"
             ]
           },
           "id": {
@@ -8101,13 +8102,11 @@
           },
           "title": {
             "type": "string",
-            "minLength": 2,
-            "maxLength": 24
+            "maxLength": 60
           },
           "description": {
             "type": "string",
-            "minLength": 10,
-            "maxLength": 400
+            "maxLength": 1000
           },
           "city": {
             "default": "",
@@ -8179,7 +8178,7 @@
     "src/lib/api-schemas/app-notifications.ts": "sha256:7dfbe4a3fa55a260e6c15108c63f2fe1774e3703991da2fbc415d514d93cace3",
     "src/lib/api-schemas/app-people.ts": "sha256:28d6e97df86f248a6b9b2aeabfb31e34302803cbf7455cd3b252293e207e9159",
     "src/lib/api-schemas/app-place.ts": "sha256:2be6a5ed31fbfaa56e507e9160dfb077c0d6c89a91a67f3129ce19bfaf29bfe4",
-    "src/lib/api-schemas/app-posting.ts": "sha256:92b525744d6699cc4ccfa9b0fe51bf566f823f4159f2677d9bbdd2a63de446b2",
+    "src/lib/api-schemas/app-posting.ts": "sha256:f1ab26463e1b0f8d827fc593e2bbe1c0f55b0cda9f70559b17bf150326e4c8ed",
     "src/lib/api-schemas/app-prayers.ts": "sha256:45ac87792f7e1c892ce8abeb48012b21b355ec36015999edc41985d203d1e143",
     "src/lib/api-schemas/app-search.ts": "sha256:e48983335970cc695cf18d8cede71a4c745f4de7e94c0c41e9debc4a6cdce5dd",
     "src/lib/api-schemas/app-shots.ts": "sha256:99955b80d9943f93a83c286e65a6e598dc13a96db795966e55c7897bc296fd98",
@@ -8243,7 +8242,7 @@
     "src/routes/api/public/app-ministers.ts": "sha256:aa2ad7ae93b9c1a8c9eca7268cdf42b480f3d20b7fd5f673b2d25a61e3543cf5",
     "src/routes/api/public/app-ministries.ts": "sha256:4f830034eeabe80403ed4c76e12d600ab728436a805b90e14f4fc9f32ce77af6",
     "src/routes/api/public/app-my-photo.ts": "sha256:80e6e7697e65f036255bd91e16a42cff8e27e48e695b4ac40666460e4a6c976d",
-    "src/routes/api/public/app-my-posts.ts": "sha256:47280875803845f9ba8206809e0bbb8a53da6ba8f6cc76d70c4b3965ce2d9f72",
+    "src/routes/api/public/app-my-posts.ts": "sha256:9f815152adfdf8c7d8920325fb295ff2009ad8d384e7d14490181816d5135060",
     "src/routes/api/public/app-my-uploads.ts": "sha256:bcfcadd4b89aaf1a6a2ee0393406c959d66aa5b6fd048da365ea12ce121ce6ca",
     "src/routes/api/public/app-needs.ts": "sha256:687d60435be62746f19291ddc2e4d20b2babe355c7b25aded60fc72e0ecdb898",
     "src/routes/api/public/app-notifications.ts": "sha256:41a0cc8d9a3ebf7325eb5672fdcba8a4b744ff23dc9b5c8e2f2dcf49c46a6157",

@@ -316,8 +316,10 @@ function PostForm({
   const titleError = title.trim().length < titleLimit.min ? "Give this a short title." : "";
   const bodyError =
     body.trim().length < bodyLimit.min ? `Write at least ${bodyLimit.min} characters.` : "";
+  // An edited prayer keeps the place, church and name choice it was posted with.
+  const editingPrayer = Boolean(editId) && kind === "prayer";
   const placeError =
-    church || hasPlace(city, zip)
+    church || editingPrayer || hasPlace(city, zip)
       ? ""
       : "Enter a city or ZIP code so this lands in the right place.";
 
@@ -337,7 +339,7 @@ function PostForm({
     setError("");
     const place = { city: city.trim(), zip: zip.trim() };
     try {
-      if (editId && kind !== "prayer") {
+      if (editId) {
         await updateMyPost({
           kind,
           id: editId,
@@ -463,8 +465,8 @@ function PostForm({
         max={bodyLimit.max}
         error={tried ? bodyError || undefined : undefined}
       />
-      {kind === "prayer" ? <ChurchChoice church={church} onChange={setChurch} /> : null}
-      {church ? null : (
+      {kind === "prayer" && !editId ? <ChurchChoice church={church} onChange={setChurch} /> : null}
+      {church || editingPrayer ? null : (
         <>
           <Field label="City" value={city} onChangeText={setCity} maxLength={limits.city} />
           <Field
@@ -484,7 +486,7 @@ function PostForm({
           error={tried ? audienceError || undefined : undefined}
         />
       ) : null}
-      {kind === "prayer" && !profileOnly ? (
+      {kind === "prayer" && !profileOnly && !editId ? (
         <View className="min-h-[56px] flex-row items-center gap-item">
           <View className="flex-1 gap-inline">
             <Note tone="plain">Post anonymously</Note>

@@ -1,6 +1,6 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { hasPlace, needIcon, NewMinistry, NewNeed, NewPrayer, prayerAuthor, prayerStatus } from "./app-posting";
+import { EditMyPost, hasPlace, needIcon, NewMinistry, NewNeed, NewPrayer, prayerAuthor, prayerStatus } from "./app-posting";
 
 const place = { city: "Portland", zip: "97205" };
 
@@ -62,5 +62,17 @@ describe("the icon a need is filed under", () => {
   });
   test("an older app that sends no icon still posts, with none", () => {
     assert.equal(needIcon(undefined, known), null);
+  });
+});
+
+describe("editing a prayer", () => {
+  const id = "3f2b8c1e-6a4d-4e2a-9b7c-1d2e3f4a5b6c";
+  test("allows a prayer title and words longer than a ministry's", () => {
+    const long = { id, title: "Pray for my mother's surgery on Friday", description: "x".repeat(900) };
+    assert.equal(EditMyPost.safeParse({ kind: "prayer", ...long }).success, true);
+    assert.equal(EditMyPost.safeParse({ kind: "need", ...long }).success, false);
+  });
+  test("refuses a prayer with too few words", () => {
+    assert.equal(EditMyPost.safeParse({ kind: "prayer", id, title: "Pray", description: "abc" }).success, false);
   });
 });

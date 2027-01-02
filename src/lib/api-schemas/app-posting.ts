@@ -100,14 +100,34 @@ export const MyPost = z.object({
   verseText: z.string().nullable(),
 });
 
-export const EditMyPost = z.object({
-  kind: z.enum(["ministry", "need"]),
-  id: z.uuid(),
-  title: Title,
-  description: Description,
-  city: City,
-  zip: Zip,
-});
+/** The length limits for the title and words of one kind of post; a prayer has its own. */
+export function editLimits(kind: "ministry" | "need" | "prayer") {
+  return kind === "prayer"
+    ? { title: LIMITS.prayerTitle, description: LIMITS.prayer }
+    : { title: LIMITS.title, description: LIMITS.description };
+}
+
+const within = (value: string, limit: { min: number; max: number }) =>
+  value.length >= limit.min && value.length <= limit.max;
+
+/** A prayer edit changes its title and words only: its place, church and name choice stay. */
+export const EditMyPost = z
+  .object({
+    kind: z.enum(["ministry", "need", "prayer"]),
+    id: z.uuid(),
+    title: z.string().trim().max(LIMITS.prayerTitle.max),
+    description: z.string().trim().max(LIMITS.prayer.max),
+    city: City,
+    zip: Zip,
+  })
+  .refine((post) => within(post.title, editLimits(post.kind).title), {
+    path: ["title"],
+    message: "The title is too short or too long.",
+  })
+  .refine((post) => within(post.description, editLimits(post.kind).description), {
+    path: ["description"],
+    message: "The words are too short or too long.",
+  });
 
 export const MyPostRef = z.object({ kind: z.enum(["ministry", "need", "prayer"]), id: z.uuid() });
 

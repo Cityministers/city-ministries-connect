@@ -1895,7 +1895,7 @@ export function updateMe(input: UpdateMeInput): Promise<UpdateMeOutput> {
 }
 
 export interface UpdateMyPostInput {
-  kind: "ministry" | "need";
+  kind: "ministry" | "need" | "prayer";
   id: string;
   title: string;
   description: string;

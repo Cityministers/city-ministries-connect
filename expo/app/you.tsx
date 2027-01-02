@@ -105,7 +105,7 @@ function PostRow({ post, onDelete }: { post: MyPost; onDelete: (post: MyPost) =>
         </View>
       ) : (
         <View className="flex-row gap-group">
-          {postKind === "ministry" || postKind === "need" ? (
+          {postKind ? (
             <TextLink
               label="Edit"
               onPress={() =>
