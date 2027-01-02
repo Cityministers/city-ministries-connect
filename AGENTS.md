@@ -43,8 +43,8 @@
 - Event Amens, comments and media rows are added only by the server (`src/lib/events.server.ts` and the `app-event-*` routes) after the block or approved-host check; event files live in the private `event-media` bucket under `<event id>/`, videos arriving through a one-time upload address and listed only once the file exists, so no member right or storage rule is ever opened.
 - A member's contact list (`contacts`, own rows only by row-level security) is read and written through `src/routes/api/public/app-contacts.ts`; photos sit in the private `contact-photos` bucket, written and signed only by `src/lib/contacts.server.ts` from the owner's folder, and sharing words live in `expo/lib/contact-share.ts` (the app only opens Messages or the share sheet, never sends), so notes and photos never leave their owner.
 - Who runs a church's board is decided in one place: `churchStaff` (`src/lib/church-board.server.ts`) and `is_church_staff` in row-level security (the church, or an accepted member with the moderator role). Member rows are never opened to moderators in the database; their join decisions are written by the server after the check, and a join request is only ever inserted as a plain member.
-- A member-owned table cascades from `profiles` or is cleared in `account.server.ts`; stores require full account deletion.
-- Church details and media change only via `ownedChurch`. App samples hang off `SHOW_SAMPLES`.
+- A member-owned table cascades from `profiles` or is cleared in `account.server.ts`; stores require it.
+- Church details/media change only via `ownedChurch`. Samples hang off `SHOW_SAMPLES`.
 - Shot Amens, comments, messages: server-only (`app-shot-*`); `on_home` gates the home row.
 - Uploads pass `media-scan.server.ts`; hearts via `agreements.server.ts`.
 - Message media: private `message-media` bucket under `<conversation id>/`, only via `message-media.server.ts` after its checks.
