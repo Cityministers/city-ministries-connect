@@ -1,6 +1,9 @@
+import { Image } from "expo-image";
 import { router } from "expo-router";
 import { SymbolView } from "expo-symbols";
+import { CalendarHeart } from "lucide-react-native";
 import { FlatList, Pressable, Text, View } from "react-native";
+import { eventTiles } from "@/components/EventMedia";
 import { Note } from "@/components/Form";
 import {
   sampleEvents,
@@ -12,26 +15,43 @@ import { fonts } from "@/lib/kinds";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
 
-/** A home page event card carries only the title; everything else the church added shows once it is opened. */
+/** A home page event card carries the event's first picture and its title; everything else shows once it is opened. */
 function EventCard({ item }: { item: EventItem }) {
   const colors = useThemeColors();
+  const first = eventTiles(item).find((tile) => !tile.video);
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${item.title}${item.sample ? ", Sample event" : ""}`}
       onPress={() => router.push({ pathname: "/events/[id]", params: { id: item.id } })}
-      className="min-h-[96px] w-[220px] justify-center rounded-control border border-border bg-card p-inset active:opacity-80"
+      className="w-[264px] overflow-hidden rounded-control border border-border bg-card active:opacity-80"
     >
-      <Text
-        style={{
-          fontFamily: fonts.display,
-          fontSize: 20,
-          lineHeight: 26,
-          color: colors.foreground,
-        }}
-      >
-        {item.title}
-      </Text>
+      {/* The height is fixed so the title never jumps as the picture arrives. */}
+      {first ? (
+        <Image
+          source={first.source}
+          contentFit="cover"
+          transition={150}
+          accessible={false}
+          style={{ width: "100%", height: 148, backgroundColor: colors.muted }}
+        />
+      ) : (
+        <View className="items-center justify-center bg-muted" style={{ height: 148 }}>
+          <CalendarHeart size={44} color={colors.mutedForeground} strokeWidth={1.5} />
+        </View>
+      )}
+      <View className="min-h-[76px] justify-center p-inset">
+        <Text
+          style={{
+            fontFamily: fonts.display,
+            fontSize: 20,
+            lineHeight: 26,
+            color: colors.foreground,
+          }}
+        >
+          {item.title}
+        </Text>
+      </View>
     </Pressable>
   );
 }
@@ -95,7 +115,7 @@ export function EventShelf({ zip = "" }: { zip?: string }) {
         </View>
       ) : waiting && !samples ? (
         <View
-          className="mx-margin h-[96px] rounded-control bg-muted"
+          className="mx-margin h-[224px] rounded-control bg-muted"
           accessibilityLabel="Loading events"
         />
       ) : items.length === 0 ? (
