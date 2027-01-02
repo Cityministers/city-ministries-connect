@@ -44,8 +44,8 @@ export const Route = createFileRoute("/api/public/app-shots")({
 
           // One member's videos, as their profile lists them: home or profile-only alike.
           if (input.person) {
-            const { ministerOwner } = await import("@/lib/people.server");
-            const ownerId = await ministerOwner(supabase, input.person);
+            const { personOwner } = await import("@/lib/people.server");
+            const ownerId = await personOwner(supabase, input.person);
             const { blockedBy: blocks } = await import("@/lib/blocks.server");
             if (!ownerId || (await blocks(supabase, userId)).includes(ownerId)) return { shots: [] };
             const { data, error } = await supabase

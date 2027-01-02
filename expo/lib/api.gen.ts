@@ -689,6 +689,10 @@ export interface GetConversationOutput {
     body: string;
     mine: boolean;
     createdAt: string;
+    media: {
+      video: boolean;
+      url: string;
+    } | null;
   }[];
   deal: {
     kind: "free" | "service" | "__unknown__";
@@ -1483,10 +1487,19 @@ export function requestToJoinChurch(input: RequestToJoinChurchInput): Promise<Re
 export interface SendMessageInput {
   conversationId: string;
   body: string;
+  photo?: string;
+  video?: {
+    uploadId: string;
+    /**
+     * @maxItems 3
+     */
+    frames?: string[];
+  };
 }
 export interface SendMessageOutput {
   ok: boolean;
 }
+/** A message in a conversation the caller is part of: words, one photo, or one video already uploaded. */
 export function sendMessage(input: SendMessageInput): Promise<SendMessageOutput> {
   return api.post<SendMessageOutput>(`/api/public/app-messages`, input);
 }
@@ -1657,6 +1670,18 @@ export interface StartEventVideoOutput {
 }
 export function startEventVideo(input: StartEventVideoInput): Promise<StartEventVideoOutput> {
   return api.put<StartEventVideoOutput>(`/api/public/app-event-media`, input);
+}
+
+export interface StartMessageVideoInput {
+  conversationId: string;
+  type: "video/mp4" | "video/quicktime";
+}
+export interface StartMessageVideoOutput {
+  uploadUrl: string;
+  uploadId: string;
+}
+export function startMessageVideo(input: StartMessageVideoInput): Promise<StartMessageVideoOutput> {
+  return api.put<StartMessageVideoOutput>(`/api/public/app-messages`, input);
 }
 
 export interface StartShotInput {

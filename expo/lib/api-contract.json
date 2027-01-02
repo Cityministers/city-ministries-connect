@@ -840,8 +840,8 @@
         "properties": {
           "id": {
             "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+            "minLength": 36,
+            "maxLength": 40
           },
           "body": {
             "type": "string",
@@ -2795,13 +2795,38 @@
                   "type": "string",
                   "format": "date-time",
                   "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                },
+                "media": {
+                  "default": null,
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "video": {
+                          "type": "boolean"
+                        },
+                        "url": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "video",
+                        "url"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 }
               },
               "required": [
                 "id",
                 "body",
                 "mine",
-                "createdAt"
+                "createdAt",
+                "media"
               ],
               "additionalProperties": false
             }
@@ -2869,8 +2894,8 @@
         "properties": {
           "id": {
             "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+            "minLength": 36,
+            "maxLength": 40
           }
         },
         "required": [
@@ -3187,8 +3212,8 @@
         "properties": {
           "id": {
             "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+            "minLength": 36,
+            "maxLength": 40
           }
         },
         "required": [
@@ -4096,8 +4121,8 @@
           },
           "id": {
             "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+            "minLength": 36,
+            "maxLength": 40
           }
         }
       },
@@ -4391,8 +4416,8 @@
           },
           "id": {
             "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+            "minLength": 36,
+            "maxLength": 40
           }
         }
       },
@@ -4406,9 +4431,7 @@
               "type": "object",
               "properties": {
                 "id": {
-                  "type": "string",
-                  "format": "uuid",
-                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                  "type": "string"
                 },
                 "name": {
                   "anyOf": [
@@ -5554,13 +5577,13 @@
           },
           "id": {
             "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+            "minLength": 36,
+            "maxLength": 40
           },
           "person": {
             "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+            "minLength": 36,
+            "maxLength": 40
           }
         }
       },
@@ -6356,6 +6379,7 @@
       "method": "POST",
       "path": "/api/public/app-messages",
       "file": "src/routes/api/public/app-messages.ts",
+      "summary": "A message in a conversation the caller is part of: words, one photo, or one video already uploaded.",
       "public": false,
       "input": {
         "$schema": "http://json-schema.org/draft-07/schema#",
@@ -6368,8 +6392,31 @@
           },
           "body": {
             "type": "string",
-            "minLength": 1,
             "maxLength": 1000
+          },
+          "photo": {
+            "type": "string",
+            "maxLength": 933336
+          },
+          "video": {
+            "type": "object",
+            "properties": {
+              "uploadId": {
+                "type": "string",
+                "pattern": "^[0-9a-f-]{36}\\.(mp4|mov)$"
+              },
+              "frames": {
+                "maxItems": 3,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 400000
+                }
+              }
+            },
+            "required": [
+              "uploadId"
+            ]
           }
         },
         "required": [
@@ -6445,8 +6492,8 @@
         "properties": {
           "id": {
             "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+            "minLength": 36,
+            "maxLength": 40
           },
           "on": {
             "type": "boolean"
@@ -6596,8 +6643,8 @@
         "properties": {
           "id": {
             "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+            "minLength": 36,
+            "maxLength": 40
           },
           "on": {
             "type": "boolean"
@@ -6698,8 +6745,8 @@
         "properties": {
           "id": {
             "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+            "minLength": 36,
+            "maxLength": 40
           },
           "want": {
             "type": "boolean"
@@ -7012,6 +7059,52 @@
         },
         "required": [
           "id",
+          "type"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "uploadUrl": {
+            "type": "string"
+          },
+          "uploadId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "uploadUrl",
+          "uploadId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "startMessageVideo",
+      "method": "PUT",
+      "path": "/api/public/app-messages",
+      "file": "src/routes/api/public/app-messages.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "conversationId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "video/mp4",
+              "video/quicktime"
+            ]
+          }
+        },
+        "required": [
+          "conversationId",
           "type"
         ]
       },
@@ -7661,7 +7754,7 @@
     "src/data/shape.ts": "sha256:e90b75bf3579e4acb237fb6bd5f77b0b876bf45f7c78055439dbfaa3cc20e683",
     "src/integrations/supabase/auth-middleware.ts": "sha256:ae40b141ce933b52252e00bfacd3e69fa7a8e6ef88a2c92809780bf7d1bb76cc",
     "src/integrations/supabase/client.server.ts": "sha256:56ec7f9ac40ccdf96d8aba4f7fe33a586590ac63420b81e6cd5dc1e4777ee28e",
-    "src/lib/account.server.ts": "sha256:3f7639bed73a45c9d16cf32ef953aa7f7ff633f7cfc630fafe79e3cb782f70d8",
+    "src/lib/account.server.ts": "sha256:f91f4ff4c93bf6d355c43fd5c4b00a4e0ac75ccb159db7c19ef64ede37b2b867",
     "src/lib/agreements.server.ts": "sha256:e5534d0c3f174166e8f6d9b54e1808e4288204602d06dd0175ae90ad803e4eaa",
     "src/lib/api-auth.server.ts": "sha256:c12e6943f3a7e396340aff50f630e1f78ec789352ce58ed69c778f0b11e953cc",
     "src/lib/api-route.ts": "sha256:fabfcda897ac0e5479e85ec6c8ea0939a3d89058eb8966cede6b41ce746247c0",
@@ -7675,17 +7768,17 @@
     "src/lib/api-schemas/app-feed.ts": "sha256:5c62b4a3a0164146be362756bf9c1da063a763bacf83491d20918c3842093e8e",
     "src/lib/api-schemas/app-free.ts": "sha256:e5c04ad06dcc62a8a2d60dabd0e966b5136ba1133684fd9cc5f9912b56f77184",
     "src/lib/api-schemas/app-home.ts": "sha256:7de26cb2c3387f5095d6bd81b3bc9922076aa00f7e384457324b2caa5dae00a5",
-    "src/lib/api-schemas/app-ministers.ts": "sha256:ffd256cdfa44f1aacf5f846ebda09c97d3d5478fe14ea2ff6e654cf369515ccf",
+    "src/lib/api-schemas/app-ministers.ts": "sha256:e8db53862acc2b48de1edd0293edb48df601d252f1e24b9ec754bb87771c633e",
     "src/lib/api-schemas/app-my-uploads.ts": "sha256:27aa45da4be65014611bf3cfc900279de8abe9e9b0bb6ead87535a2a84605218",
     "src/lib/api-schemas/app-notifications.ts": "sha256:7dfbe4a3fa55a260e6c15108c63f2fe1774e3703991da2fbc415d514d93cace3",
-    "src/lib/api-schemas/app-people.ts": "sha256:1151414a81d7c4d6f629ebb118ccb2c52e43faebfbd1dee33017d092f4c0ec58",
+    "src/lib/api-schemas/app-people.ts": "sha256:28d6e97df86f248a6b9b2aeabfb31e34302803cbf7455cd3b252293e207e9159",
     "src/lib/api-schemas/app-place.ts": "sha256:2be6a5ed31fbfaa56e507e9160dfb077c0d6c89a91a67f3129ce19bfaf29bfe4",
     "src/lib/api-schemas/app-posting.ts": "sha256:de9179271a8b8e8ba886da3bfa07028d1f0ab8d76f13dd8bf8c18e63b81df000",
     "src/lib/api-schemas/app-prayers.ts": "sha256:45ac87792f7e1c892ce8abeb48012b21b355ec36015999edc41985d203d1e143",
-    "src/lib/api-schemas/app-search.ts": "sha256:954dd82c1238d611d5ff1e2a5c97db5e79b9de2697bde94bf21ca0ecc8a50379",
-    "src/lib/api-schemas/app-shots.ts": "sha256:f57b0b19beebad368dc820483ccf734608376ec1f971e324822f8b9c8f6e7568",
+    "src/lib/api-schemas/app-search.ts": "sha256:c2f2ee60128f9c21952d75000f99c018d1c645f4e205047e6886a34d1858f3da",
+    "src/lib/api-schemas/app-shots.ts": "sha256:a43148820df0371052177563c019998647d48a0b9d8084fafd1c8c18dd995ecd",
     "src/lib/app-place.server.ts": "sha256:f54516ca089ff75d771fd3a5faf94cf0a32e182dd5110a51921bc9bce987d2c0",
-    "src/lib/avatar-photo.server.ts": "sha256:a69fae14e22efb55ad21a40c95095e48fc66b71ab25c38290492b07147d8ac1d",
+    "src/lib/avatar-photo.server.ts": "sha256:8c317a5fff8d0716e58f6789204014084cb2f02615fbace06861b06c4d3547a8",
     "src/lib/blocks.server.ts": "sha256:526e22830644672a19c5b6646733511451610aca5d51bd8270dab9dcd1fd08d7",
     "src/lib/church-board.server.ts": "sha256:3afaa769b5796c0e51c5fc67dc51a7e58efa61d7c85d0b6598546bde6ee910c7",
     "src/lib/church-members.server.ts": "sha256:d522b82d2bfb940b02b536c2ab3443118aa311b1e900bc5a50435ff8b6a43645",
@@ -7693,7 +7786,7 @@
     "src/lib/church-register.server.ts": "sha256:26bd58c24eaf96293e9f4e858745e56f72ee8defac825fa4725ee65c8c373a30",
     "src/lib/cms.functions.ts": "sha256:feb7ff0698bb2c7b376e6855c6ebdf40e6e93efdf26f91cdbceec8f71bea9ec1",
     "src/lib/contacts.server.ts": "sha256:65d12bf3da8b4ce66e8ba837bbbbeb499fd6191ac8faa7ec618be570220138ff",
-    "src/lib/conversations.server.ts": "sha256:bf140cf2e07c3fb487dc9c10ad0b5a5444d1ccddb3beed75cbc8edcdbe81dabc",
+    "src/lib/conversations.server.ts": "sha256:d514bea9076b4f4b1240b90d04c018feaf330b858dc8dbf6bfac82e4ad8dd843",
     "src/lib/country.ts": "sha256:eaa328ab70307aae756b6eaef478ae353c587ff7d350750d3a8d202728870f5a",
     "src/lib/emails/ActivityAlertEmail.tsx": "sha256:025aa6d8b55df6af605ec513d370f0da577c18b1b83ddd652ef4eceeb20465f8",
     "src/lib/events.server.ts": "sha256:6aa0e28d5157c2b993481ec814c6123abf7b909808db1904c1547a096afe5325",
@@ -7702,8 +7795,9 @@
     "src/lib/geocode.server.ts": "sha256:42771d74943ac3162a5974b53212e3c94f4eb594f2546422973a7d5afc702fd4",
     "src/lib/media-scan.server.ts": "sha256:ba6f4e91983259d0d7b1b97dd33ebd411c2991ebc1122f7c78feaf33a3c18b18",
     "src/lib/meetup-reminders.server.ts": "sha256:4dabd4820491678065075e866618a97fa4d6a4a6534b9dc0600d5e075f3c37b6",
+    "src/lib/message-media.server.ts": "sha256:280ea31cd9d3a3cdd6f9a5bee8f8f0e2e6f26b86a6ae533bd8683dc21808291b",
     "src/lib/my-photo.server.ts": "sha256:a3842618cf4b46ad12758f909cada9b985be977133fe8e83e9c9f8c71fabf3d0",
-    "src/lib/people.server.ts": "sha256:2418dc65cf7b36f5c3e7326f9a2f89c15da1ed9d1f91470bf5740bc823d48e5b",
+    "src/lib/people.server.ts": "sha256:1a125f7ddd504e18f692cb1343a823dbe3f356986f2d105234bd84623bb2ba43",
     "src/lib/prayer-responses.server.ts": "sha256:a9e00aa037f6faaa1174a1c87270c8fa5666b13feab9a3f1380dcbd35ce3dab8",
     "src/lib/report.server.ts": "sha256:548bf6371c519b224d726403e8ac0c40ed3a2d87122de3eacc65fa509e55bf88",
     "src/lib/shots.server.ts": "sha256:e0b1a98e40a15aab815923bb3a99cfe2ccd6b4ddd292414dcb7c00b9e7b379ce",
@@ -7712,7 +7806,7 @@
     "src/lib/supabase-auth-api.server.ts": "sha256:ef4eb2aba0cab401a98c3f07bc1e8b3a748971547d926c8e2f48db452efbd640",
     "src/router.tsx": "sha256:72b68964d3f55ba4f7dcf2a04aad9d97d7c61fabad13aec1d298f1e39ee59fcc",
     "src/routes/api/public/activity-alert.ts": "sha256:f970c4b3df1d7ed31d7ff4b9ba6c6deaf20ac564e8ae7d3fdf1b8d23a67e67ce",
-    "src/routes/api/public/app-agreements.ts": "sha256:fbf0d6b19138284c02b08d19f568465ac26da6a4fd8b5a9e87726581d89a198f",
+    "src/routes/api/public/app-agreements.ts": "sha256:98a34856077babb2c82990e6bcba7386c004cf1d85009b48145d99cf24a15805",
     "src/routes/api/public/app-blocks.ts": "sha256:f0852a5daf6e2eaab3784a6b42e4cbd2baf40364e6a08cf9e618cee1c33c02e9",
     "src/routes/api/public/app-church-board.ts": "sha256:fb68cf52fdd4fd933655dbd60efdd840c018f3ae47e0bd588732758419ee4efa",
     "src/routes/api/public/app-church-edit.ts": "sha256:8351b0a810f18f0f280b483ffe1c7d50044681e9d9b96d9fae1495a22e3f6803",
@@ -7722,7 +7816,7 @@
     "src/routes/api/public/app-church.ts": "sha256:bcfdbeee572231bdc0cf494496373337c84f19bed28fa2a8710d2c8e9dcd91f5",
     "src/routes/api/public/app-churches.ts": "sha256:a6d5238b4199fd13bec7d6840b5385d0e5f3294042c2fbe216572ed6f614334b",
     "src/routes/api/public/app-contacts.ts": "sha256:7d4733ad0f06e76072203078750b21434a01cb47e1992ba516345c6b24b3f857",
-    "src/routes/api/public/app-conversation.ts": "sha256:c5118e861466c5b177f9464b3c36597b9ca473daca406eceedbedb0bc9631551",
+    "src/routes/api/public/app-conversation.ts": "sha256:8b8db637c775ab11c24f9559362c0f1eb9a802cc7c856383f808b3ed2a086df3",
     "src/routes/api/public/app-event-amen.ts": "sha256:361e3beb5a608f73d83a3c8549e9ab9c253f689d83158b86beacf5ee3d6e0494",
     "src/routes/api/public/app-event-comments.ts": "sha256:e537360754adac7d276ec302e61c3f062dd4ec1fa86e006b80232b8da69f2dcb",
     "src/routes/api/public/app-event-contact.ts": "sha256:c21dc649e58fec70f44a9d8102703c96e060e62f12358d9112c90b352d43c4f5",
@@ -7734,19 +7828,19 @@
     "src/routes/api/public/app-free-comments.ts": "sha256:47c28ee485db4713643f7926df0bdc5182b321c340ba936c1e6e6b6c7d74b3b8",
     "src/routes/api/public/app-free-contact.ts": "sha256:97e02b673c705bab62685397a0227ab3737a8d678c9b24ae51dd5ddd3f47c542",
     "src/routes/api/public/app-free-items.ts": "sha256:142e304679616bf57555418cdeb91dad51d769341ff86326ce74d5d5614ed773",
-    "src/routes/api/public/app-friends.ts": "sha256:effd1180fee0191bf170b081ffb935c163d55868329d0dfc2b6546d5d232099a",
+    "src/routes/api/public/app-friends.ts": "sha256:efe13f1b5eeca6264df87f256e2f648645a4dadb7b4b5188d2e017e6f34d2cfc",
     "src/routes/api/public/app-home-church.ts": "sha256:6844b00fedf0ef67892d160547c049cadb5c009cfb3cb50158974333a6154aff",
     "src/routes/api/public/app-home.ts": "sha256:020745d52e7c0857137dd2fd6d1d2b7ef2df45751281dd1734a4a0f3184c6e41",
     "src/routes/api/public/app-me.ts": "sha256:6220158227694eb3a4d88cfcf12f1334c9919fc57aa9257602b3c5706318a171",
-    "src/routes/api/public/app-messages.ts": "sha256:95790d13db0905c7496d67e7310008ebbcc3f153e40d6d54b83b39552accf253",
-    "src/routes/api/public/app-ministers.ts": "sha256:e22315cbdb1e3a9e2b154bd84bfe88b6aa35014640f22e0cbb384b2c72751d70",
+    "src/routes/api/public/app-messages.ts": "sha256:7bd94a716ddb37c0ec9de2e8df0907d061c29c2a0e1d899e23e6ca6fb751625e",
+    "src/routes/api/public/app-ministers.ts": "sha256:af39356dcf55a9b96edf058a100b03896d86b70978bc0215a7ca4b8859932057",
     "src/routes/api/public/app-ministries.ts": "sha256:0e7b29c683e5523eee53f1bb61a07bf87529036e64ce789fd654511d1dc8f332",
     "src/routes/api/public/app-my-photo.ts": "sha256:80e6e7697e65f036255bd91e16a42cff8e27e48e695b4ac40666460e4a6c976d",
     "src/routes/api/public/app-my-posts.ts": "sha256:47280875803845f9ba8206809e0bbb8a53da6ba8f6cc76d70c4b3965ce2d9f72",
     "src/routes/api/public/app-my-uploads.ts": "sha256:bcfcadd4b89aaf1a6a2ee0393406c959d66aa5b6fd048da365ea12ce121ce6ca",
     "src/routes/api/public/app-needs.ts": "sha256:30e3b9744bfe7e6e8556b82965c9cb8e1693b9fc25617bdde85fd3f27dd1ccc1",
     "src/routes/api/public/app-notifications.ts": "sha256:41a0cc8d9a3ebf7325eb5672fdcba8a4b744ff23dc9b5c8e2f2dcf49c46a6157",
-    "src/routes/api/public/app-people.ts": "sha256:c6965037515df17c3e9048bc07fd5aa68e2849d77714e9a225390a2c9de54d12",
+    "src/routes/api/public/app-people.ts": "sha256:109460da8e925efc2690b857c9d6cb642ad33e4f52c12ce990ac4abb6aed66b6",
     "src/routes/api/public/app-place.ts": "sha256:f93d05d2784f419cb6a70184cb252bde5ec12bb3fd472875bc75ebe760961245",
     "src/routes/api/public/app-prayer-amen.ts": "sha256:ee2ec3c14bdcaed84d0bb88772d352a51dcdcc65b914514506f8f0f85bc33585",
     "src/routes/api/public/app-prayer-comments.ts": "sha256:11c19550b178b16ed68c025529ae41f92ef0b403ba59118617dfbae104648a74",
@@ -7756,12 +7850,12 @@
     "src/routes/api/public/app-shot-amen.ts": "sha256:e92d76926a41eee027451f49392fdab0bef42b21b8ce49b4bd9f16d8673cee8d",
     "src/routes/api/public/app-shot-comments.ts": "sha256:d72335902c975ca1cf754c6b84a387b47b7eb481239872eda7071180d2cc06f0",
     "src/routes/api/public/app-shot-contact.ts": "sha256:aec0a536d9838d8833decf249506953951cd3812dc8576ff5cab302fcbcb5637",
-    "src/routes/api/public/app-shots.ts": "sha256:201fab91ce7dd6b635d1ab472bfcbf8326009c2748d996bf547a9a812b6e8812",
+    "src/routes/api/public/app-shots.ts": "sha256:b5eef7efbf6bb6b728a52c9f3406bbe7429bdc642df39ac512e3d36857083e36",
     "src/routes/api/public/app-team-messages.ts": "sha256:e93ced3c29244e3aa66a213c02ca13ac9556efb5c12a28a7cc526f0eb2a32b5c",
     "src/routes/api/public/church-member-photo.$churchId.$ref.ts": "sha256:5cd2b26e79033434a13123d5a8c7183a104bd7a5799d68f905542a87ec45fea6",
     "src/routes/api/public/free-giver-photo.$id.ts": "sha256:68cde61d4e788b001446c5b7c325033bdf09aa8cfb44009b0ef084523bd07374",
     "src/routes/api/public/meetup-reminders.ts": "sha256:15dede22959b3413d50ff56059b48ae5c069bd569e12bcc56034d8f36fd89040",
-    "src/routes/api/public/minister-photo.$id.ts": "sha256:043678ff7015cab0e3b656de993a4cac16a9d5b18617f67027ad8ead7e087f05",
+    "src/routes/api/public/minister-photo.$id.ts": "sha256:c7fabf3f0efd6fe2cb3d75c661a9afd7a45b350076d5ffed4ceeecaa6a074b93",
     "src/routes/api/public/post-author-photo.$kind.$id.ts": "sha256:be566d59f8e89d6d0484228824a97710e7f0707ee5d5449830cf9ccc153a58d9",
     "src/routes/api/public/shot-author-photo.$id.ts": "sha256:88cba254c6ee7a71e7aee6924d7e17e2a05922d786544691ce2c65608292b661",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b",

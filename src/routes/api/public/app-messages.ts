@@ -1,9 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
-import { ConversationList, isUnread, NewReply } from "@/lib/api-schemas/app-people";
+import {
+  ConversationList,
+  isUnread,
+  NewMessageVideo,
+  NewReply,
+  replyProblem,
+} from "@/lib/api-schemas/app-people";
+import { VIDEO_TYPES, VideoUpload } from "@/lib/api-schemas/app-events";
 import { ANONYMOUS_GIVER } from "@/lib/api-schemas/app-agreements";
-import { apiError, apiGet, apiHandlers, apiPost } from "@/lib/api-route";
+import { apiError, apiGet, apiHandlers, apiPost, apiPut } from "@/lib/api-route";
 
 /** Turns a refused message into the answer the phone shows. */
 async function sending<T>(work: () => Promise<T>): Promise<T> {
@@ -137,12 +144,39 @@ export const Route = createFileRoute("/api/public/app-messages")({
       }),
       apiPost({
         name: "sendMessage",
+        summary: "A message in a conversation the caller is part of: words, one photo, or one video already uploaded.",
         input: NewReply,
         output: z.object({ ok: z.boolean() }),
         handler: async ({ input, supabase, userId }) => {
+          const problem = replyProblem(input);
+          if (problem) throw apiError(400, problem);
           const { sendMessageIn } = await import("@/lib/conversations.server");
-          await sending(() => sendMessageIn(supabase, userId, input.conversationId, input.body));
+          const { photo, video } = input;
+          const attach = photo
+            ? async () => {
+                const { storeMessagePhoto } = await import("@/lib/message-media.server");
+                return storeMessagePhoto(input.conversationId, photo);
+              }
+            : video
+              ? async () => {
+                  const { acceptMessageVideo } = await import("@/lib/message-media.server");
+                  return acceptMessageVideo(input.conversationId, video.uploadId, video.frames);
+                }
+              : undefined;
+          await sending(() => sendMessageIn(supabase, userId, input.conversationId, input.body, attach));
           return { ok: true };
+        },
+      }),
+      // A video is too large to pass through this server, so the phone sends it straight to storage.
+      apiPut({
+        name: "startMessageVideo",
+        input: NewMessageVideo,
+        output: VideoUpload,
+        handler: async ({ input, supabase, userId }) => {
+          const { mayWriteIn } = await import("@/lib/conversations.server");
+          await sending(() => mayWriteIn(supabase, userId, input.conversationId));
+          const { startMessageVideo } = await import("@/lib/message-media.server");
+          return startMessageVideo(input.conversationId, VIDEO_TYPES[input.type]);
         },
       }),
     ),

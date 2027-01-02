@@ -87,9 +87,9 @@ export const Route = createFileRoute("/api/public/app-friends")({
         input: SetFriend,
         output: Ties,
         handler: async ({ input, supabase, userId }) => {
-          const { ministerOwner, tiesFor, friendTie, FRIENDS_LINK } =
+          const { personOwner, tiesFor, friendTie, FRIENDS_LINK } =
             await import("@/lib/people.server");
-          const ownerId = await ministerOwner(supabase, input.id);
+          const ownerId = await personOwner(supabase, input.id);
           if (!ownerId) throw apiError(404, "This person isn't offering anything right now.");
           if (ownerId === userId) throw apiError(400, "This is your own page.");
           const tie = await friendTie(supabase, userId, ownerId);

@@ -55,3 +55,30 @@ describe("messages", () => {
     assert.equal(opensFor("/profile"), "");
   });
 });
+
+describe("photos and videos in messages", () => {
+  test("a message needs words or one attachment, never a photo and a video together", async () => {
+    const { replyProblem } = await import("./app-people");
+    assert.notEqual(replyProblem({ body: "  " }), "");
+    assert.equal(replyProblem({ body: "Hello" }), "");
+    assert.equal(replyProblem({ body: "", photo: "abc" }), "");
+    assert.equal(replyProblem({ body: "", video: { uploadId: "x" } }), "");
+    assert.notEqual(replyProblem({ body: "Both", photo: "abc", video: { uploadId: "x" } }), "");
+  });
+
+  test("an attachment sent without words is named in plain words, and the member's own words are kept", async () => {
+    const { onlyNamesMedia, replyWords } = await import("./app-people");
+    assert.equal(replyWords("", "photo"), "Sent a photo");
+    assert.equal(replyWords(" ", "video"), "Sent a video");
+    assert.equal(replyWords("Here is the couch", "photo"), "Here is the couch");
+    assert.equal(onlyNamesMedia("Sent a photo", false), true);
+    assert.equal(onlyNamesMedia("Here is the couch", false), false);
+  });
+
+  test("an attachment is only ever read from its own conversation's folder", async () => {
+    const { ownMessageMedia } = await import("./app-people");
+    assert.equal(ownMessageMedia("c1/a.jpg", "c1"), true);
+    assert.equal(ownMessageMedia("c2/a.jpg", "c1"), false);
+    assert.equal(ownMessageMedia("c1/../c2/a.jpg", "c1"), false);
+  });
+});

@@ -46,7 +46,7 @@ export const Shot = z.object({
 export const ShotList = z.object({ shots: z.array(Shot) });
 export const ShotsInput = AreaDetailInput.extend({
   /** One of a member's active ministry posts: lists that member's approved videos, as their profile does. */
-  person: z.uuid().optional(),
+  person: z.string().min(36).max(40).optional(),
 });
 
 /** What members can say under a shot, the same room as under a free item. */

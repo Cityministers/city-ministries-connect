@@ -26,8 +26,8 @@ export const Route = createFileRoute("/api/public/app-agreements")({
         input: MinisterRef,
         output: HeartSummary,
         handler: async ({ input, supabase, userId }) => {
-          const { ministerOwner } = await import("@/lib/people.server");
-          const ownerId = await ministerOwner(supabase, input.id);
+          const { personOwner } = await import("@/lib/people.server");
+          const ownerId = await personOwner(supabase, input.id);
           if (!ownerId) throw apiError(404, "This person isn't offering anything right now.");
           const { blockedBy } = await import("@/lib/blocks.server");
           if ((await blockedBy(supabase, userId)).includes(ownerId))

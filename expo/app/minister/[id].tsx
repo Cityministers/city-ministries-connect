@@ -123,26 +123,32 @@ function PersonPage({
               id={person.id}
               name={ministerName(person)}
               shareText={[
-                `${ministerName(person)}${person.place ? ` in ${person.place}` : ""} is offering ${person.offers
-                  .map((offer) => offer.title)
-                  .join(", ")} on City Ministers.`,
+                person.offers.length > 0
+                  ? `${ministerName(person)}${person.place ? ` in ${person.place}` : ""} is offering ${person.offers
+                      .map((offer) => offer.title)
+                      .join(", ")} on City Ministers.`
+                  : `${ministerName(person)} is on City Ministers.`,
                 home.data?.siteUrl,
               ]
                 .filter(Boolean)
                 .join(" ")}
             />
           )}
-          <Text
-            accessibilityRole="header"
-            style={{
-              fontFamily: fonts.display,
-              fontSize: 22,
-              lineHeight: 28,
-              color: colors.foreground,
-            }}
-          >
-            Offering
-          </Text>
+          {person.offers.length > 0 ? (
+            <Text
+              accessibilityRole="header"
+              style={{
+                fontFamily: fonts.display,
+                fontSize: 22,
+                lineHeight: 28,
+                color: colors.foreground,
+              }}
+            >
+              Offering
+            </Text>
+          ) : (
+            <Note>{`${ministerName(person)} hasn't posted a ministry yet.`}</Note>
+          )}
           <View className="gap-stack">
             {person.offers.map((offer) => (
               <Pressable
@@ -188,7 +194,7 @@ function PersonPage({
         </View>
       ) : ministers.status === "ready" ? (
         <Text style={{ ...line, color: colors.mutedForeground }}>
-          This person isn't offering anything right now.
+          This person's page isn't available right now.
         </Text>
       ) : (
         <View className="items-center gap-item" accessibilityLabel="Loading">

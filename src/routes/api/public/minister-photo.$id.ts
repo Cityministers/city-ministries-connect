@@ -9,15 +9,10 @@ export const Route = createFileRoute("/api/public/minister-photo/$id")({
       },
       GET: async ({ request, params }) => {
         const { serveAvatar } = await import("@/lib/avatar-photo.server");
+        // The person is named by an active ministry, or by a member reference when they have none.
         return serveAvatar(request, params.id, async (caller) => {
-          const { data, error } = await caller
-            .from("user_ministries")
-            .select("owner_id")
-            .eq("id", params.id)
-            .eq("status", "active")
-            .maybeSingle();
-          if (error) throw error;
-          return data?.owner_id ?? null;
+          const { personOwner } = await import("@/lib/people.server");
+          return personOwner(caller, params.id);
         });
       },
     },

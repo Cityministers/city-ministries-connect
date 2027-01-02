@@ -22,6 +22,25 @@ export async function ministerOwner(supabase: Db, postId: string): Promise<strin
   return data?.owner_id ?? null;
 }
 
+const MEMBER_REF = /^u\.([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
+const POST_REF = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** How the app names a member who has no ministry posted: only ever handed to a caller who can read their profile. */
+export const memberRef = (ownerId: string) => `u.${ownerId}`;
+
+/**
+ * The member a person's page is about, read as the caller. The page is named by one of their
+ * active ministry posts, or by a member reference for someone with no ministry posted; a member
+ * reference resolves only for a caller who may read that profile. Null when there is no one to show.
+ */
+export async function personOwner(supabase: Db, ref: string): Promise<string | null> {
+  const member = MEMBER_REF.exec(ref)?.[1];
+  if (!member) return POST_REF.test(ref) ? ministerOwner(supabase, ref) : null;
+  const { data, error } = await supabase.from("profiles").select("id").eq("id", member).maybeSingle();
+  if (error) throw error;
+  return data?.id ?? null;
+}
+
 const between = (a: string, b: string) =>
   `and(requester_id.eq.${a},recipient_id.eq.${b}),and(requester_id.eq.${b},recipient_id.eq.${a})`;
 
@@ -99,7 +118,10 @@ export async function severTies(a: string, b: string): Promise<void> {
   ]);
 }
 
-/** For each of these members, one of their active ministry posts: the way the app opens a person's page. */
+/**
+ * For each of these members, the way the app opens their page: one of their active ministry
+ * posts, or a member reference when they have none and the caller may read their profile.
+ */
 export async function personRefs(supabase: Db, ownerIds: string[]): Promise<Map<string, string>> {
   const refs = new Map<string, string>();
   const ids = [...new Set(ownerIds)];
@@ -113,6 +135,12 @@ export async function personRefs(supabase: Db, ownerIds: string[]): Promise<Map<
     .order("id", { ascending: true })
     .limit(1000);
   for (const row of data ?? []) if (!refs.has(row.owner_id)) refs.set(row.owner_id, row.id);
+  const rest = ids.filter((id) => !refs.has(id));
+  if (rest.length > 0) {
+    // Read as the caller: a visitor reads no profiles, so gets no way to a member's page.
+    const { data: readable } = await supabase.from("profiles").select("id").in("id", rest);
+    for (const row of readable ?? []) refs.set(row.id, memberRef(row.id));
+  }
   return refs;
 }
 

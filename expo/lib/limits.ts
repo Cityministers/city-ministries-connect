@@ -47,6 +47,8 @@ export const freeLimits = {
 
 /** One message to another member; the website's own limit. */
 export const chatLimits = { body: { min: 1, max: 1000 } } as const;
+/** What a message with only a photo or a video says (MEDIA_WORDS in src/lib/api-schemas/app-people.ts). */
+export const mediaWords = { photo: "Sent a photo", video: "Sent a video" } as const;
 
 /** Photos, videos and comments on a community event (EVENT_LIMITS in src/lib/api-schemas/app-events.ts). */
 export const eventLimits = {

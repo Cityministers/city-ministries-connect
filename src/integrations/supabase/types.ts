@@ -1301,6 +1301,8 @@ export type Database = {
           conversation_id: string
           created_at: string
           id: string
+          media_kind: string | null
+          media_path: string | null
           sender_id: string
         }
         ComputedFields: never
@@ -1309,6 +1311,8 @@ export type Database = {
           conversation_id: string
           created_at?: string
           id?: string
+          media_kind?: string | null
+          media_path?: string | null
           sender_id: string
         }
         Update: {
@@ -1316,6 +1320,8 @@ export type Database = {
           conversation_id?: string
           created_at?: string
           id?: string
+          media_kind?: string | null
+          media_path?: string | null
           sender_id?: string
         }
         Relationships: [

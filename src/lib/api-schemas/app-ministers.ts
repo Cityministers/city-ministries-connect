@@ -8,11 +8,12 @@ export const Offer = z.object({
 });
 
 /**
- * A person offering their service. `id` is their newest ministry post, never the member's own id.
+ * A person's page. `id` is their newest ministry post, or the member reference the page was
+ * opened under when they have no ministry posted (then `offers` is empty).
  * Name and photo are null for a caller who may not read member profiles (a signed-out visitor).
  */
 export const Minister = z.object({
-  id: z.uuid(),
+  id: z.string(),
   name: z.string().nullable(),
   photoUrl: z.string().nullable(),
   place: z.string(),

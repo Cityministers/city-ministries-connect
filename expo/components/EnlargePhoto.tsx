@@ -8,13 +8,16 @@ import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
 
 /**
- * Makes a profile picture tappable: a tap shows it large over the page, and the X, a tap beside
+ * Makes a picture tappable: a tap shows it large over the page, and the X, a tap beside
  * the picture or the phone's back button returns. With no picture to show it is left plain.
  */
 export function EnlargePhoto({
   source,
   children,
+  what = "Profile picture",
 }: {
+  /** What the picture is, for people using a screen reader. */
+  what?: string;
   /** The picture to show large; nothing when the person has none. */
   source: ImageSource | number | null;
   children: ReactNode;
@@ -31,7 +34,7 @@ export function EnlargePhoto({
       <Pressable
         onPress={() => setOpen(true)}
         accessibilityRole="button"
-        accessibilityLabel="Profile picture. Make it bigger"
+        accessibilityLabel={`${what}. Make it bigger`}
         className="active:opacity-80"
       >
         {children}
@@ -46,7 +49,7 @@ export function EnlargePhoto({
           <Image
             source={source}
             contentFit="contain"
-            accessibilityLabel="Profile picture, enlarged"
+            accessibilityLabel={`${what}, enlarged`}
             style={{ width: side, height: side }}
           />
           <Pressable

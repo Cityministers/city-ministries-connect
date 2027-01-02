@@ -1,4 +1,5 @@
 import { useLocalSearchParams } from "expo-router";
+import { Image } from "expo-image";
 import { SymbolView } from "expo-symbols";
 import type React from "react";
 import { useRef, useState } from "react";
@@ -14,42 +15,85 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AuthGate } from "@/components/AuthGate";
+import { EnlargePhoto } from "@/components/EnlargePhoto";
+import { VideoTile } from "@/components/VideoTile";
 import { Action, Note } from "@/components/Form";
 import { HeartPicker } from "@/components/Hearts";
-import { agreeInConversation, ApiError, leaveHearts, sendMessage } from "@/lib/api.gen";
+import {
+  agreeInConversation,
+  ApiError,
+  leaveHearts,
+  sendMessage,
+  startMessageVideo,
+} from "@/lib/api.gen";
 import { serverWords } from "@/lib/api-words";
 import { useThread, type ChatMessage, type Thread } from "@/lib/chats";
 import { fonts } from "@/lib/kinds";
 import { readable } from "@/lib/layout";
-import { chatLimits } from "@/lib/limits";
+import { chatLimits, mediaWords } from "@/lib/limits";
+import { canPickPhoto, pickMedia, sendFile, type PickedMedia } from "@/lib/photo";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
+import { videoStills } from "@/lib/video-cover";
 import { when } from "@/lib/when";
+
+const MEDIA_SIDE = 232;
 
 function Bubble({ message }: { message: ChatMessage }) {
   const colors = useThemeColors();
+  const media = message.media;
+  // A photo or video sent without words carries a plain line for older copies of the app; here the picture says it.
+  const words =
+    media && message.body === mediaWords[media.video ? "video" : "photo"] ? "" : message.body;
+  const who = message.mine ? "You" : "They";
   return (
     <View
-      className={message.mine ? "items-end" : "items-start"}
-      accessible
-      accessibilityLabel={`${message.mine ? "You" : "They"} wrote: ${message.body}. ${when(message.createdAt)}`}
+      className={message.mine ? "items-end gap-inline" : "items-start gap-inline"}
+      // With a picture or video inside, each part is reached on its own so it can be opened.
+      accessible={!media}
+      accessibilityLabel={`${who} wrote: ${message.body}. ${when(message.createdAt)}`}
     >
-      <View
-        className={
-          message.mine
-            ? "rounded-card bg-primary/15 px-inset py-item"
-            : "rounded-card bg-card px-inset py-item"
-        }
-        style={{ maxWidth: "86%" }}
-      >
-        <Text
-          style={{ fontFamily: fonts.body, fontSize: 18, lineHeight: 25, color: colors.foreground }}
+      {media?.video ? (
+        <VideoTile
+          url={media.url}
+          label={`the video ${message.mine ? "you sent" : "they sent"}`}
+          width={MEDIA_SIDE}
+          height={160}
+        />
+      ) : media ? (
+        <EnlargePhoto source={{ uri: media.url }} what={`Photo ${message.mine ? "you sent" : "they sent"}`}>
+          <Image
+            source={{ uri: media.url }}
+            contentFit="cover"
+            transition={150}
+            accessibilityLabel=""
+            style={{
+              width: MEDIA_SIDE,
+              height: MEDIA_SIDE,
+              borderRadius: 14,
+              backgroundColor: colors.muted,
+            }}
+          />
+        </EnlargePhoto>
+      ) : null}
+      {words ? (
+        <View
+          className={
+            message.mine
+              ? "rounded-card bg-primary/15 px-inset py-item"
+              : "rounded-card bg-card px-inset py-item"
+          }
+          style={{ maxWidth: "86%" }}
         >
-          {message.body}
-        </Text>
-      </View>
+          <Text
+            style={{ fontFamily: fonts.body, fontSize: 18, lineHeight: 25, color: colors.foreground }}
+          >
+            {words}
+          </Text>
+        </View>
+      ) : null}
       <Text
-        className="px-stack pt-inline"
+        className="px-stack"
         style={{
           fontFamily: fonts.body,
           fontSize: 14,
@@ -59,6 +103,71 @@ function Bubble({ message }: { message: ChatMessage }) {
       >
         {when(message.createdAt)}
       </Text>
+    </View>
+  );
+}
+
+/** Why a chosen photo or video cannot be sent, in plain words. */
+function pickWords(problem: unknown): string {
+  const code = problem instanceof Error ? problem.message : "";
+  return code === "too-large"
+    ? "That file is too large to send. Choose a shorter video or a smaller photo."
+    : code === "unsupported"
+      ? "That kind of video can't be sent. Choose an MP4 or MOV video."
+      : code === "unavailable"
+        ? "Update the app to send photos and videos."
+        : "We couldn't open that. Try a different photo or video.";
+}
+
+/** The photo or video waiting to go with the next message, with a way to take it off again. */
+function Attached({ media, busy, onRemove }: { media: PickedMedia; busy: boolean; onRemove: () => void }) {
+  const colors = useThemeColors();
+  return (
+    <View className="flex-row items-center gap-item rounded-control bg-card p-stack">
+      {media.photo ? (
+        <Image
+          source={{ uri: media.photo.uri }}
+          contentFit="cover"
+          accessibilityLabel=""
+          style={{ width: 56, height: 56, borderRadius: 10, backgroundColor: colors.muted }}
+        />
+      ) : (
+        <View className="h-[56px] w-[56px] items-center justify-center rounded-control bg-muted">
+          <SymbolView
+            {...symbolProps("video")}
+            size={26}
+            tintColor={colors.foreground}
+            style={{ width: 26, height: 26 }}
+          />
+        </View>
+      )}
+      <Text
+        className="flex-1"
+        style={{ fontFamily: fonts.body, fontSize: 17, lineHeight: 23, color: colors.foreground }}
+      >
+        {busy
+          ? media.photo
+            ? "Sending your photo…"
+            : "Sending your video. Keep this page open…"
+          : media.photo
+            ? "Photo ready to send"
+            : "Video ready to send"}
+      </Text>
+      {busy ? null : (
+        <Pressable
+          onPress={onRemove}
+          accessibilityRole="button"
+          accessibilityLabel={media.photo ? "Remove photo" : "Remove video"}
+          className="min-h-[48px] min-w-[48px] items-center justify-center rounded-full bg-secondary active:opacity-80"
+        >
+          <SymbolView
+            {...symbolProps("xmark")}
+            size={20}
+            tintColor={colors.foreground}
+            style={{ width: 20, height: 20 }}
+          />
+        </Pressable>
+      )}
     </View>
   );
 }
@@ -182,32 +291,75 @@ function Conversation({ id }: { id: string }) {
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const ready = draft.trim().length >= chatLimits.body.min && !busy;
+  const [attached, setAttached] = useState<PickedMedia | null>(null);
+  const ready = (draft.trim().length >= chatLimits.body.min || attached != null) && !busy;
+
+  async function attach() {
+    setError("");
+    try {
+      const chosen = await pickMedia();
+      if (chosen) setAttached(chosen);
+    } catch (problem) {
+      setError(pickWords(problem));
+    }
+  }
 
   async function send() {
     const body = draft.trim();
+    const media = attached;
     if (!ready || !data) return;
     setBusy(true);
     setError("");
     // The message shows at once; it comes off again if the server refuses it.
     const mine: ChatMessage = {
       id: `sending-${Date.now()}`,
-      body,
+      body: body || (media ? mediaWords[media.photo ? "photo" : "video"] : ""),
       mine: true,
       createdAt: new Date().toISOString(),
+      media: media
+        ? media.photo
+          ? { video: false, url: media.photo.uri }
+          : { video: true, url: media.video.uri }
+        : null,
     };
-    setData({ ...data, messages: [...data.messages, mine] });
+    // A video takes a while to send, so it stays in the waiting row until it has gone.
+    if (!media?.video) {
+      setData({ ...data, messages: [...data.messages, mine] });
+      setAttached(null);
+    }
     setDraft("");
     try {
-      await sendMessage({ conversationId: id, body });
+      if (media?.video) {
+        const frames = await videoStills(media.video.uri, media.video.seconds);
+        const { uploadUrl, uploadId } = await startMessageVideo({
+          conversationId: id,
+          type: media.video.type,
+        });
+        await sendFile(uploadUrl, media.video);
+        await sendMessage({ conversationId: id, body, video: { uploadId, frames } });
+        setAttached(null);
+      } else if (media?.photo) {
+        await sendMessage({ conversationId: id, body, photo: media.photo.base64 });
+      } else {
+        await sendMessage({ conversationId: id, body });
+      }
       await reload();
     } catch (problem) {
       setData(data);
       setDraft(body);
+      setAttached(media);
       setError(
         problem instanceof ApiError && problem.status === 403
           ? "You can't message this member."
-          : "We couldn't send that. Check your connection and try again.",
+          : problem instanceof Error &&
+              (problem.message === "too-large" || problem.message === "upload-failed")
+            ? problem.message === "too-large"
+              ? "That video is too large to send. Choose a shorter one."
+              : "The video didn't finish uploading. Check your connection and try again."
+            : serverWords(problem) ||
+              (media && problem instanceof ApiError && problem.status >= 500
+                ? `We couldn't check your ${media.photo ? "photo" : "video"} right now. Try again in a minute.`
+                : "We couldn't send that. Check your connection and try again."),
       );
     }
     setBusy(false);
@@ -284,7 +436,27 @@ function Conversation({ id }: { id: string }) {
         >
           <View className="gap-stack px-margin py-item" style={readable}>
             {error ? <Note tone="error">{error}</Note> : null}
+            {attached ? (
+              <Attached media={attached} busy={busy} onRemove={() => setAttached(null)} />
+            ) : null}
             <View className="flex-row items-end gap-stack">
+              {canPickPhoto ? (
+                <Pressable
+                  onPress={busy ? undefined : () => void attach()}
+                  accessibilityRole="button"
+                  accessibilityLabel="Add a photo or video"
+                  accessibilityState={{ disabled: busy }}
+                  className="min-h-[52px] min-w-[52px] items-center justify-center rounded-control bg-secondary active:opacity-80"
+                  style={{ borderWidth: 1, borderColor: colors.border, opacity: busy ? 0.5 : 1 }}
+                >
+                  <SymbolView
+                    {...symbolProps("photo.on.rectangle")}
+                    size={24}
+                    tintColor={colors.foreground}
+                    style={{ width: 24, height: 24 }}
+                  />
+                </Pressable>
+              ) : null}
               <TextInput
                 accessibilityLabel="Write a message"
                 placeholder="Write a message"

@@ -38,7 +38,7 @@ export const Route = createFileRoute("/api/public/app-conversation")({
           const [rows, other] = await Promise.all([
             supabase
               .from("messages")
-              .select("id, body, sender_id, created_at")
+              .select("id, body, sender_id, created_at, media_kind, media_path")
               .eq("conversation_id", input.id)
               .order("created_at", { ascending: false })
               .order("id", { ascending: false })
@@ -75,6 +75,11 @@ export const Route = createFileRoute("/api/public/app-conversation")({
           const unnamed = other.data
             ? await anonymousGivers([convo], new Map([[convo.id, other.data.user_id]]))
             : new Set<string>();
+          const { signMessageMedia } = await import("@/lib/message-media.server");
+          const urls = await signMessageMedia(
+            input.id,
+            rows.data.map((r) => r.media_path).filter((p): p is string => Boolean(p)),
+          );
           return {
             otherName: unnamed.has(convo.id)
               ? ANONYMOUS_GIVER
@@ -86,6 +91,10 @@ export const Route = createFileRoute("/api/public/app-conversation")({
               body: r.body,
               mine: r.sender_id === userId,
               createdAt: new Date(r.created_at).toISOString(),
+              media:
+                r.media_path && urls.has(r.media_path)
+                  ? { video: r.media_kind === "video", url: urls.get(r.media_path) ?? "" }
+                  : null,
             })),
           };
         },
@@ -106,17 +115,20 @@ export const Route = createFileRoute("/api/public/app-conversation")({
       }),
       apiPost({
         name: "contactMinister",
-        // The person is named by one of their ministry posts; the conversation is about that post.
+        // The person is named by one of their ministry posts, and the conversation is about that post; or by a member reference.
         input: NewContact,
         output: z.object({ conversationId: z.uuid() }),
         handler: async ({ input, supabase, userId }) => {
-          const { ministerOwner } = await import("@/lib/people.server");
-          if (!(await ministerOwner(supabase, input.id))) {
-            throw apiError(404, "This person isn't offering anything right now.");
-          }
-          const { startConversationAbout } = await import("@/lib/conversations.server");
+          const { personOwner } = await import("@/lib/people.server");
+          const ownerId = await personOwner(supabase, input.id);
+          if (!ownerId) throw apiError(404, "This person isn't here anymore.");
+          const { startConversationAbout, startConversationWith } =
+            await import("@/lib/conversations.server");
+          // Someone with no ministry posted is written to directly, about nothing in particular.
           const conversationId = await sending(() =>
-            startConversationAbout(supabase, userId, "ministry", input.id, input.body),
+            input.id.startsWith("u.")
+              ? startConversationWith(userId, ownerId, input.body)
+              : startConversationAbout(supabase, userId, "ministry", input.id, input.body),
           );
           return { conversationId };
         },

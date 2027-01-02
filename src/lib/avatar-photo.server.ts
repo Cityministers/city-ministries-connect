@@ -27,7 +27,7 @@ export async function serveAvatar(
   try {
     const identity = await authenticateApiRequest(request);
     if (!identity.userId) throw new ApiAuthError("Sign-in required");
-    if (!z.uuid().safeParse(id).success) return missing();
+    if (!z.uuid().safeParse(id.replace(/^u\./, "")).success) return missing();
     const token = await identity.getDataAccessToken();
     const url = process.env["SUPABASE_URL"];
     const key = process.env["SUPABASE_PUBLISHABLE_KEY"];

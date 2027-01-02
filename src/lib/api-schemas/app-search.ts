@@ -14,7 +14,7 @@ export const SearchInput = z.object({
 export const AreaInput = z.object({ zip: z.string().max(12).optional() });
 
 /** Detail reads retain list visibility rules but are not limited to the home shelf. */
-export const AreaDetailInput = AreaInput.extend({ id: z.uuid().optional() });
+export const AreaDetailInput = AreaInput.extend({ id: z.string().min(36).max(40).optional() });
 
 /** A typed postal code as plain letters and digits, or "" when it is too short to name an area. */
 export function areaZip(zip: string | undefined): string {

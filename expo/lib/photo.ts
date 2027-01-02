@@ -28,7 +28,12 @@ export async function pickPhoto(): Promise<PickedPhoto | null> {
   if (!Picker || !Manipulator) throw new Error("unavailable");
   const result = await Picker.launchImageLibraryAsync({ mediaTypes: ["images"], quality: 1 });
   const asset = result.canceled ? undefined : result.assets[0];
-  if (!asset) return null;
+  return asset ? shrink(asset) : null;
+}
+
+/** Shrinks a chosen picture until it is light enough to send; throws "too-large" when it never is. */
+async function shrink(asset: PickerModule.ImagePickerAsset): Promise<PickedPhoto> {
+  if (!Manipulator) throw new Error("unavailable");
   // Each try is smaller than the last, until the picture is light enough to send.
   for (const [width, compress] of [
     [1200, 0.7],
@@ -63,7 +68,11 @@ export async function pickVideo(): Promise<PickedVideo | null> {
   if (!Picker) throw new Error("unavailable");
   const result = await Picker.launchImageLibraryAsync({ mediaTypes: ["videos"] });
   const asset = result.canceled ? undefined : result.assets[0];
-  if (!asset) return null;
+  return asset ? asVideo(asset) : null;
+}
+
+/** A chosen video as it is sent; throws "too-large" or "unsupported" when it cannot be. */
+function asVideo(asset: PickerModule.ImagePickerAsset): PickedVideo {
   if ((asset.fileSize ?? 0) > eventLimits.videoBytes) throw new Error("too-large");
   const name = `${asset.fileName ?? ""} ${asset.uri}`.toLowerCase();
   const type =
@@ -74,6 +83,21 @@ export async function pickVideo(): Promise<PickedVideo | null> {
         : null;
   if (!type) throw new Error("unsupported");
   return { uri: asset.uri, type, seconds: asset.duration ? Math.round(asset.duration / 1000) : null };
+}
+
+export type PickedMedia = { photo: PickedPhoto; video?: never } | { video: PickedVideo; photo?: never };
+
+/**
+ * Lets the member choose one photo or one video from their library, for a message. Null when
+ * they cancel; throws "too-large" or "unsupported" when it cannot be sent.
+ */
+export async function pickMedia(): Promise<PickedMedia | null> {
+  if (!Picker || !Manipulator) throw new Error("unavailable");
+  const result = await Picker.launchImageLibraryAsync({ mediaTypes: ["images", "videos"], quality: 1 });
+  const asset = result.canceled ? undefined : result.assets[0];
+  if (!asset) return null;
+  const video = asset.type === "video" || (asset.mimeType ?? "").startsWith("video/");
+  return video ? { video: asVideo(asset) } : { photo: await shrink(asset) };
 }
 
 /** Sends a chosen file to the one-time storage address the server handed out for it. */

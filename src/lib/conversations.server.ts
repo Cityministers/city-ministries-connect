@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { Database } from "@/integrations/supabase/types";
 
+import type { MessageMedia } from "./message-media.server";
 import type { PostKind } from "./social.server";
 
 /** A message that cannot be sent, with the status the phone app's operations answer with. */
@@ -172,6 +173,22 @@ export async function startConversationWithShotPoster(
   return openThread(userId, shot.ownerId, { shot_id: shotId }, body);
 }
 
+/**
+ * Starts (or reuses) a conversation with a member about nothing in particular: someone with no
+ * ministry posted, reached from their page. `ownerId` is a member the caller may see.
+ */
+export async function startConversationWith(
+  userId: string,
+  ownerId: string,
+  body: string,
+): Promise<string> {
+  if (ownerId === userId) throw new ConversationError(400, "This is your own page.");
+  const { blockedBetween } = await import("./blocks.server");
+  if (await blockedBetween(userId, ownerId))
+    throw new ConversationError(403, "You can't message this member.");
+  return openThread(userId, ownerId, { direct: true }, body);
+}
+
 export const AVAILABLE_QUESTION = "Still available?";
 /** What the one-tap question said before; either one counts as already asked. */
 const ASKED = [AVAILABLE_QUESTION, "Are you available?"];
@@ -258,7 +275,8 @@ type Subject =
   | { post_type: PostKind; post_id: string }
   | { event_id: string }
   | { free_item_id: string }
-  | { shot_id: string };
+  | { shot_id: string }
+  | { direct: true };
 
 /** The thread between two members about one thing, with a new note in it. Callers check blocks first. */
 async function openThread(
@@ -287,7 +305,9 @@ async function openThread(
     if (sharedIds.length > 0) {
       const about = supabaseAdmin.from("conversations").select("id").in("id", sharedIds);
       const { data: existing } = await (
-        "event_id" in subject
+        "direct" in subject
+          ? about.is("post_id", null).is("event_id", null).is("free_item_id", null).is("shot_id", null)
+          : "event_id" in subject
           ? about.eq("event_id", subject.event_id)
           : "free_item_id" in subject
             ? about.eq("free_item_id", subject.free_item_id)
@@ -305,7 +325,9 @@ async function openThread(
     const { data: convo, error } = await supabaseAdmin
       .from("conversations")
       .insert(
-        "event_id" in subject
+        "direct" in subject
+          ? {}
+          : "event_id" in subject
           ? { event_id: subject.event_id }
           : "free_item_id" in subject
             ? { free_item_id: subject.free_item_id }
@@ -336,13 +358,12 @@ async function openThread(
   return conversationId;
 }
 
-/** Adds a message to a conversation the member is part of. No message passes a block either way. */
-export async function sendMessageIn(
+/** The other people in a conversation the member may write in; refuses a stranger or a block either way. */
+export async function mayWriteIn(
   supabase: SupabaseClient<Database>,
   userId: string,
   conversationId: string,
-  body: string,
-): Promise<void> {
+): Promise<{ user_id: string }[]> {
   const { data: mine } = await supabase
     .from("conversation_participants")
     .select("conversation_id")
@@ -361,20 +382,43 @@ export async function sendMessageIn(
     if (await blockedBetween(userId, person.user_id))
       throw new ConversationError(403, "You can't message this member.");
   }
+  return others ?? [];
+}
 
+/** Adds a message to a conversation the member is part of. No message passes a block either way. */
+export async function sendMessageIn(
+  supabase: SupabaseClient<Database>,
+  userId: string,
+  conversationId: string,
+  body: string,
+  /** Stores the photo or video; run only once the member may write here. */
+  attach?: () => Promise<MessageMedia>,
+): Promise<void> {
+  const others = await mayWriteIn(supabase, userId, conversationId);
+
+  const media = attach ? await attach() : null;
+  const { replyWords } = await import("./api-schemas/app-people");
+  body = replyWords(body, media?.kind ?? null);
   const { error } = await supabase.from("messages").insert({
     conversation_id: conversationId,
     sender_id: userId,
     body,
+    ...(media ? { media_kind: media.kind, media_path: media.path } : {}),
   });
-  if (error) throw new Error(error.message);
+  if (error) {
+    if (media) {
+      const { dropMessageMedia } = await import("./message-media.server");
+      await dropMessageMedia(media.path);
+    }
+    throw new Error(error.message);
+  }
 
   await supabase
     .from("conversations")
     .update({ last_message_at: new Date().toISOString() })
     .eq("id", conversationId);
 
-  const other = others?.[0];
+  const other = others[0];
   if (other) {
     const { notifyUser } = await import("./social.server");
     await notifyUser({

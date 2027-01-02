@@ -16,6 +16,9 @@ export async function deleteAccount(supabase: SupabaseClient<Database>, uid: str
   await supabase.from("post_reactions").delete().eq("user_id", uid);
   await supabase.from("post_comments").delete().eq("user_id", uid);
   await supabase.from("notifications").delete().eq("user_id", uid);
+  // Photos and videos sent in messages go first, while the messages still say where they are.
+  const { removeMessageMediaOf } = await import("@/lib/message-media.server");
+  await removeMessageMediaOf(uid);
   await supabase.from("messages").delete().eq("sender_id", uid);
   await supabase.from("conversation_participants").delete().eq("user_id", uid);
   await supabase.from("shape_profiles").delete().eq("owner_id", uid);

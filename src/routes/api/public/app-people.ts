@@ -14,8 +14,8 @@ export const Route = createFileRoute("/api/public/app-people")({
         input: MinisterRef,
         output: Ties,
         handler: async ({ input, supabase, userId }) => {
-          const { ministerOwner, tiesFor } = await import("@/lib/people.server");
-          const ownerId = await ministerOwner(supabase, input.id);
+          const { personOwner, tiesFor } = await import("@/lib/people.server");
+          const ownerId = await personOwner(supabase, input.id);
           if (!ownerId) throw apiError(404, GONE);
           const { blockedBy } = await import("@/lib/blocks.server");
           if ((await blockedBy(supabase, userId)).includes(ownerId)) throw apiError(404, GONE);
@@ -27,8 +27,8 @@ export const Route = createFileRoute("/api/public/app-people")({
         input: SetAmen,
         output: Ties,
         handler: async ({ input, supabase, userId }) => {
-          const { ministerOwner, tiesFor } = await import("@/lib/people.server");
-          const ownerId = await ministerOwner(supabase, input.id);
+          const { personOwner, tiesFor } = await import("@/lib/people.server");
+          const ownerId = await personOwner(supabase, input.id);
           if (!ownerId) throw apiError(404, GONE);
           if (ownerId === userId) throw apiError(400, "This is your own page.");
           if (input.on) {
@@ -58,8 +58,8 @@ export const Route = createFileRoute("/api/public/app-people")({
         input: SetFollow,
         output: Ties,
         handler: async ({ input, supabase, userId }) => {
-          const { ministerOwner, tiesFor } = await import("@/lib/people.server");
-          const ownerId = await ministerOwner(supabase, input.id);
+          const { personOwner, tiesFor } = await import("@/lib/people.server");
+          const ownerId = await personOwner(supabase, input.id);
           if (!ownerId) throw apiError(404, GONE);
           if (ownerId === userId) throw apiError(400, "This is your own page.");
           const mine = () =>

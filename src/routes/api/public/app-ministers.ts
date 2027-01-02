@@ -38,7 +38,14 @@ export const Route = createFileRoute("/api/public/app-ministers")({
             zip: string | null;
             icon_id: string | null;
           } | null = null;
-          if (input.id) {
+          // Someone with no ministry posted still has a page: their name and picture, nothing offered.
+          let member: string | null = null;
+          if (input.id?.startsWith("u.")) {
+            const { personOwner } = await import("@/lib/people.server");
+            member = await personOwner(supabase, input.id);
+            if (!member || (await blockedBy(supabase, userId)).includes(member)) return { people: [] };
+            query = query.eq("owner_id", member);
+          } else if (input.id) {
             let lookup = supabase
               .from("user_ministries")
               .select("id, owner_id, short_title, title, city, zip, icon_id")
@@ -60,7 +67,7 @@ export const Route = createFileRoute("/api/public/app-ministers")({
             .limit(200);
           if (error) throw error;
 
-          const people = groupByOwner(
+          const grouped = groupByOwner(
             (selected ? [selected, ...data.filter((row) => row.id !== selected.id)] : data).map(
               (row) => ({
                 id: row.id,
@@ -71,6 +78,18 @@ export const Route = createFileRoute("/api/public/app-ministers")({
               }),
             ),
           );
+
+          // A member's page keeps the name it was opened under, whatever they have posted since.
+          const people = member
+            ? [
+                {
+                  id: input.id ?? "",
+                  ownerId: member,
+                  place: grouped[0]?.place ?? "",
+                  offers: grouped[0]?.offers ?? [],
+                },
+              ]
+            : grouped;
 
           // Names and pictures are read as the caller: the database shows member profiles to
           // signed-in members only, so a visitor gets the icons without them.
