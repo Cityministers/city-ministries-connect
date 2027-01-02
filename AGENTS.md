@@ -45,7 +45,7 @@
 - Who runs a church's board is decided in one place: `churchStaff` (`src/lib/church-board.server.ts`) and `is_church_staff` in row-level security (the church, or an accepted member with the moderator role). Member rows are never opened to moderators in the database; their join decisions are written by the server after the check, and a join request is only ever inserted as a plain member.
 - A member-owned table cascades from `profiles` or is cleared in `account.server.ts`; stores require full account deletion.
 - Church details and media change only via `ownedChurch`. App samples hang off `SHOW_SAMPLES`.
-- Shot Amens, comments and messages are server-only (`app-shot-*`); `on_home` gates the home row only.
-- Uploads pass `media-scan.server.ts`; hearts only via `agreements.server.ts`.
+- Shot Amens, comments, messages: server-only (`app-shot-*`); `on_home` gates the home row.
+- Uploads pass `media-scan.server.ts`; hearts via `agreements.server.ts`.
 - Message media: private `message-media` bucket under `<conversation id>/`, only via `message-media.server.ts` after its checks.
-- Post `audience` is enforced by restrictive RLS; profile-only posts and `profile_events` are read only via `listProfilePosts`. No second foreign key to `churches` on post tables (breaks embeds).
+- Post `audience` is enforced by restrictive RLS; profile-only posts and `profile_events` read only via `listProfilePosts`. No second FK to `churches` on post tables (breaks embeds).
