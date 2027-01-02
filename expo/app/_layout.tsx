@@ -274,6 +274,24 @@ export default function RootLayout() {
                           }}
                         />
                         <Stack.Screen
+                          name="church-edit/[id]"
+                          options={{
+                            headerShown: true,
+                            title: "",
+                            headerBackTitle: "Back",
+                            headerShadowVisible: false,
+                          }}
+                        />
+                        <Stack.Screen
+                          name="church-media/[id]"
+                          options={{
+                            headerShown: true,
+                            title: "",
+                            headerBackTitle: "Back",
+                            headerShadowVisible: false,
+                          }}
+                        />
+                        <Stack.Screen
                           name="free/[id]"
                           options={{
                             headerShown: true,

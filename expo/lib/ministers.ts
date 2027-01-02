@@ -3,6 +3,7 @@ import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 
 import { listMinisters, type ListMinistersOutput } from "@/lib/api.gen";
 import { useSession } from "@/lib/supabase-auth";
+import { SHOW_SAMPLES } from "./samples";
 
 /** A person offering to serve; a sample carries a bundled `picture` instead of a photo address. */
 export type Minister = ListMinistersOutput["people"][number] & { picture?: number };
@@ -12,7 +13,7 @@ export type Minister = ListMinistersOutput["people"][number] & { picture?: numbe
  * app, never in the database. Set SHOW_MINISTER_SAMPLES to false (or delete this block and
  * assets/minister-samples) once real members fill the row.
  */
-export const SHOW_MINISTER_SAMPLES = true;
+export const SHOW_MINISTER_SAMPLES = SHOW_SAMPLES;
 const sample = (
   key: string,
   name: string,

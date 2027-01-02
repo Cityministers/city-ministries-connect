@@ -63,3 +63,6 @@ export const shotLimits = {
   seconds: { min: 60, max: 180 },
   coverBytes: 300_000,
 } as const;
+
+/** Photos and videos above a church's name (CHURCH_MEDIA in src/lib/api-schemas/app-church-edit.ts). */
+export const churchMediaLimits = { items: 8, videos: 2 } as const;

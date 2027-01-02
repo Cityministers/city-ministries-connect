@@ -35,6 +35,19 @@ function _knownEnums(value: unknown, shape: EnumShape): unknown {
   return value;
 }
 
+export interface AddChurchPhotoInput {
+  id: string;
+  photo: string;
+}
+export interface AddChurchPhotoOutput {
+  id: string;
+  url: string;
+  video: boolean;
+}
+export function addChurchPhoto(input: AddChurchPhotoInput): Promise<AddChurchPhotoOutput> {
+  return api.post<AddChurchPhotoOutput>(`/api/public/app-church-media`, input);
+}
+
 export interface AddContactInput {
   name: string;
   profession?: string;
@@ -364,6 +377,19 @@ export function findPlace(input: FindPlaceInput): Promise<FindPlaceOutput> {
   return api.get<FindPlaceOutput>(`/api/public/app-place` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface FinishChurchVideoInput {
+  id: string;
+  uploadId: string;
+}
+export interface FinishChurchVideoOutput {
+  id: string;
+  url: string;
+  video: boolean;
+}
+export function finishChurchVideo(input: FinishChurchVideoInput): Promise<FinishChurchVideoOutput> {
+  return api.patch<FinishChurchVideoOutput>(`/api/public/app-church-media`, input);
+}
+
 export interface FinishEventVideoInput {
   id: string;
   uploadId: string;
@@ -489,6 +515,32 @@ export interface GetChurchBoardOutput {
 /** What a church and its moderators look after: waiting posts and prayers, the board, requests and members. */
 export function getChurchBoard(input: GetChurchBoardInput): Promise<GetChurchBoardOutput> {
   return api.get<GetChurchBoardOutput>(`/api/public/app-church-board` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"role":{"enum":["owner","moderator"]},"waiting":{"items":{"props":{"kind":{"enum":["ministry","need"]}}}},"listed":{"items":{"props":{"kind":{"enum":["ministry","need"]}}}},"members":{"items":{"props":{"role":{"enum":["member","moderator"]}}}}}}) as GetChurchBoardOutput);
+}
+
+export interface GetChurchEditingInput {
+  id: string;
+}
+export interface GetChurchEditingOutput {
+  details: {
+    id: string;
+    name: string;
+    description: string;
+    address: string;
+    city: string;
+    zip: string;
+    serviceTimes: string;
+    phone: string;
+    website: string;
+  };
+  media: {
+    id: string;
+    url: string;
+    video: boolean;
+  }[];
+}
+/** A church's details and its photos and videos, for the church itself to edit. */
+export function getChurchEditing(input: GetChurchEditingInput): Promise<GetChurchEditingOutput> {
+  return api.get<GetChurchEditingOutput>(`/api/public/app-church-edit` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
 export interface GetCommunityEventInput {
@@ -1050,6 +1102,17 @@ export function offerFreeItem(input: OfferFreeItemInput): Promise<OfferFreeItemO
   return api.post<OfferFreeItemOutput>(`/api/public/app-free-items`, input);
 }
 
+export interface RemoveChurchMediaInput {
+  id: string;
+  mediaId: string;
+}
+export interface RemoveChurchMediaOutput {
+  ok: boolean;
+}
+export function removeChurchMedia(input: RemoveChurchMediaInput): Promise<RemoveChurchMediaOutput> {
+  return api.delete<RemoveChurchMediaOutput>(`/api/public/app-church-media` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface RemoveChurchMemberInput {
   churchId: string;
   memberId: string;
@@ -1251,6 +1314,18 @@ export function setFriend(input: SetFriendInput): Promise<SetFriendOutput> {
   return api.patch<SetFriendOutput>(`/api/public/app-friends`, input).then((data) => _knownEnums(data, {"props":{"friend":{"enum":["none","requested","incoming","friends"]}}}) as SetFriendOutput);
 }
 
+export interface StartChurchVideoInput {
+  id: string;
+  type: "video/mp4" | "video/quicktime";
+}
+export interface StartChurchVideoOutput {
+  uploadUrl: string;
+  uploadId: string;
+}
+export function startChurchVideo(input: StartChurchVideoInput): Promise<StartChurchVideoOutput> {
+  return api.put<StartChurchVideoOutput>(`/api/public/app-church-media`, input);
+}
+
 export interface StartEventVideoInput {
   id: string;
   type: "video/mp4" | "video/quicktime";
@@ -1310,6 +1385,26 @@ export interface UnblockMemberOutput {
 }
 export function unblockMember(input: UnblockMemberInput): Promise<UnblockMemberOutput> {
   return api.delete<UnblockMemberOutput>(`/api/public/app-blocks` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface UpdateChurchDetailsInput {
+  name: string;
+  description?: string;
+  address?: string;
+  city?: string;
+  zip?: string;
+  serviceTimes?: string;
+  phone?: string;
+  website?: string;
+  id: string;
+}
+export interface UpdateChurchDetailsOutput {
+  ok: boolean;
+  located: boolean;
+}
+/** The church changes its name, description, address, service times, phone or website. */
+export function updateChurchDetails(input: UpdateChurchDetailsInput): Promise<UpdateChurchDetailsOutput> {
+  return api.put<UpdateChurchDetailsOutput>(`/api/public/app-church-edit`, input);
 }
 
 export interface UpdateChurchSectionsInput {

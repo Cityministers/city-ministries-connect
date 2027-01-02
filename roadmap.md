@@ -56,7 +56,8 @@
 - [ ] Not checked: saving page wording in the CMS as an admin after the access tightening
 - [x] App: fresco opening page, then the "Ministry happens on your street" page, then Create account
 - [x] App: separate church sign-up (account first, then the church's details) and a Register a church button on Churches
-- [ ] App: church owners edit their church, choose its icon and add photos and videos from the app (website only for now)
+- [x] App: the church edits its details and adds or deletes its photos and videos from the app
+- [ ] App: the church chooses its map icon from the app (website only for now)
 - [ ] Not checked: a member reporting someone else's post end to end (needs two members)
 - [x] App: menu at the top right of home (account, Notifications, About, Contact, Report a problem, Privacy, Terms), bell with a dot for new notices, smaller City Ministers title
 - [ ] App: notices about messages, meetups, volunteering and church boards show in the bell list but open nothing, because the app has no pages for them yet
@@ -133,3 +134,16 @@
 - [ ] Website: moderators can still only look after prayers there; the Church board page on the website stays for the church itself
 - [ ] App: a notice to moderators when something new waits (only the church itself is told today)
 - [ ] Not checked: the Church board and prayer wall on an iPhone
+
+## Launch queue: TestFlight, then live on iOS and Android (asked Jan 1 2027, launch about a week later)
+- [x] Step 1: account page lists the member's own videos and free items with Open, Mark as taken and Delete
+- [x] Step 2: church moderators remove items from their church's Free board
+- [x] Step 3: the church edits its details and its photos and videos from the app
+- [x] Step 4: privacy address in the App Store listing, padded Android icon, public "Delete your account" page at /delete-account for Google Play; deleting an account now removes the member's videos, follows and ministry alerts too
+- [ ] Step 5: turn the samples off before going live (one switch, `SHOW_SAMPLES` in expo/lib/samples.ts; kept on for TestFlight testing) — waits on the owner saying testing is done; not checked: the home page with samples off
+- [ ] Step 6: publish the website, then upload to TestFlight and Google Play — the owner's buttons
+- [ ] Android: no map yet (needs a Google Maps key); the Google Play description mentions a map
+- [ ] App Store needs a support address; the website's Contact form does not send its message anywhere yet
+- [ ] Sign in with Apple is required beside Google sign-in for the App Store (waits on the owner's Apple credentials, see above)
+- [ ] Not checked on a phone: the new account-page rows, church Edit details and Photos & videos (Quick view only); choosing a photo or video for a church on an iPhone
+

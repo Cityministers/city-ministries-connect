@@ -5,6 +5,7 @@ import { useToast } from "@/components/ui/Toast";
 import { listFreeItems, setFreeAmen, type ListFreeItemsOutput } from "@/lib/api.gen";
 import { goSignIn } from "@/lib/auth-flow";
 import { useSession } from "@/lib/supabase-auth";
+import { SHOW_SAMPLES } from "./samples";
 
 export type FreeListing = ListFreeItemsOutput["items"][number];
 
@@ -13,7 +14,7 @@ export type FreeListing = ListFreeItemsOutput["items"][number];
  * app, never in the database. Set SHOW_FREE_SAMPLES to false (or delete this block and
  * assets/free-samples) once real items fill the row.
  */
-export const SHOW_FREE_SAMPLES = true;
+export const SHOW_FREE_SAMPLES = SHOW_SAMPLES;
 export type SampleFreeItem = {
   id: string;
   title: string;

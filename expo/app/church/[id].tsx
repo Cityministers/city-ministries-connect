@@ -572,6 +572,24 @@ export default function ChurchScreen() {
           />
         </Pressable>
       ) : null}
+      {owner ? (
+        <View className="flex-row gap-item">
+          <View className="flex-1">
+            <Action
+              label="Edit details"
+              kind="quiet"
+              onPress={() => router.push({ pathname: "/church-edit/[id]", params: { id: church.id } })}
+            />
+          </View>
+          <View className="flex-1">
+            <Action
+              label="Photos & videos"
+              kind="quiet"
+              onPress={() => router.push({ pathname: "/church-media/[id]", params: { id: church.id } })}
+            />
+          </View>
+        </View>
+      ) : null}
       <View>
         {church.serviceTimes ? <Fact label="Services" value={church.serviceTimes} /> : null}
         {church.address || church.place ? (

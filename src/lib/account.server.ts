@@ -35,6 +35,16 @@ export async function deleteAccount(supabase: SupabaseClient<Database>, uid: str
   const { removeContactPhotosOf } = await import("@/lib/contacts.server");
   await removeContactPhotosOf(uid);
 
+  // Shots, follows and ministry alerts carry no link to the account, so nothing removes them with it:
+  // they go here, scoped to this member, with the video files in the member's own folder.
+  await supabaseAdmin.from("neighborhood_videos").delete().eq("owner_id", uid);
+  const { data: videos } = await supabaseAdmin.storage.from("neighborhood-videos").list(uid, { limit: 1000 });
+  if (videos && videos.length > 0) {
+    await supabaseAdmin.storage.from("neighborhood-videos").remove(videos.map((f) => `${uid}/${f.name}`));
+  }
+  await supabaseAdmin.from("follows").delete().eq("user_id", uid);
+  await supabaseAdmin.from("ministry_type_follows").delete().eq("user_id", uid);
+
   const { error } = await supabaseAdmin.auth.admin.deleteUser(uid);
   if (error) throw new Error(error.message);
 }

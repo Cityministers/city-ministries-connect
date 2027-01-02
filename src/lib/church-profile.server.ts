@@ -126,3 +126,74 @@ export async function decideJoinRequest(
   });
   return "done";
 }
+
+const CHURCH_BUCKET = "ministry-avatars";
+const PHOTO_EXT = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" } as const;
+
+/**
+ * The church as its owner edits it, or null for anyone else. Read as the caller; the owner check is
+ * here as well as in the access rules. Only the church itself edits its page, not its moderators.
+ */
+export async function ownedChurch(supabase: Client, userId: string, churchId: string) {
+  const { data } = await supabase
+    .from("churches")
+    .select(
+      "id, owner_id, name, description, address, city, zip, country_code, service_times, phone, website, avatar_url, gallery",
+    )
+    .eq("id", churchId)
+    .eq("owner_id", userId)
+    .maybeSingle();
+  return data;
+}
+
+/** Saves a photo for a church's page in its owner's own folder; null when the bytes are not a picture or are too large. */
+export async function storeChurchPhoto(ownerId: string, base64: string): Promise<string | null> {
+  const { photoType } = await import("./api-schemas/app-church");
+  const { CHURCH_MEDIA } = await import("./api-schemas/app-church-edit");
+  let bytes: Uint8Array;
+  try {
+    bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+  } catch {
+    return null;
+  }
+  const type = photoType(bytes);
+  if (!type || bytes.length > CHURCH_MEDIA.photoBytes) return null;
+  const path = `${ownerId}/church-${crypto.randomUUID()}.${PHOTO_EXT[type]}`;
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { error } = await supabaseAdmin.storage.from(CHURCH_BUCKET).upload(path, bytes, { contentType: type });
+  if (error) throw new Error(error.message);
+  return path;
+}
+
+/** A one-time address for the phone to send a church video to, in the owner's own folder. */
+export async function churchVideoUpload(ownerId: string, ext: "mp4" | "mov") {
+  const uploadId = `church-${crypto.randomUUID()}.${ext}`;
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data, error } = await supabaseAdmin.storage
+    .from(CHURCH_BUCKET)
+    .createSignedUploadUrl(`${ownerId}/${uploadId}`);
+  if (error) throw new Error(error.message);
+  return { uploadUrl: data.signedUrl, uploadId };
+}
+
+/** Whether the church's video really arrived in its owner's folder and is small enough. */
+export async function churchVideoArrived(ownerId: string, uploadId: string): Promise<boolean> {
+  const { CHURCH_MEDIA } = await import("./api-schemas/app-church-edit");
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data: files } = await supabaseAdmin.storage
+    .from(CHURCH_BUCKET)
+    .list(ownerId, { search: uploadId, limit: 5 });
+  return Boolean(
+    files?.some(
+      (file) => file.name === uploadId && Number(file.metadata?.["size"] ?? 0) <= CHURCH_MEDIA.videoBytes,
+    ),
+  );
+}
+
+/** Deletes a church upload; a file outside the owner's own folder is left alone. */
+export async function removeChurchFile(ownerId: string, path: string): Promise<void> {
+  const { ownChurchFile } = await import("./api-schemas/app-church-edit");
+  if (!ownChurchFile(path, ownerId)) return;
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  await supabaseAdmin.storage.from(CHURCH_BUCKET).remove([path]);
+}

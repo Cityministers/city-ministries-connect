@@ -16,6 +16,7 @@ import { Route as AdminLoginRouteImport } from './routes/admin-login'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BusinessCardRouteImport } from './routes/business-card'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as DeleteAccountRouteImport } from './routes/delete-account'
 import { Route as DonateRouteImport } from './routes/donate'
 import { Route as ExploreRouteImport } from './routes/explore'
 import { Route as FeedbackRouteImport } from './routes/feedback'
@@ -56,6 +57,8 @@ import { Route as ApiPublicActivityAlertRouteImport } from './routes/api/public/
 import { Route as ApiPublicAppBlocksRouteImport } from './routes/api/public/app-blocks'
 import { Route as ApiPublicAppChurchRouteImport } from './routes/api/public/app-church'
 import { Route as ApiPublicAppChurchBoardRouteImport } from './routes/api/public/app-church-board'
+import { Route as ApiPublicAppChurchEditRouteImport } from './routes/api/public/app-church-edit'
+import { Route as ApiPublicAppChurchMediaRouteImport } from './routes/api/public/app-church-media'
 import { Route as ApiPublicAppChurchPrayersRouteImport } from './routes/api/public/app-church-prayers'
 import { Route as ApiPublicAppChurchRequestsRouteImport } from './routes/api/public/app-church-requests'
 import { Route as ApiPublicAppChurchesRouteImport } from './routes/api/public/app-churches'
@@ -126,6 +129,11 @@ const BusinessCardRoute = BusinessCardRouteImport.update({
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DeleteAccountRoute = DeleteAccountRouteImport.update({
+  id: '/delete-account',
+  path: '/delete-account',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DonateRoute = DonateRouteImport.update({
@@ -332,6 +340,16 @@ const ApiPublicAppChurchBoardRoute = ApiPublicAppChurchBoardRouteImport.update({
   path: '/api/public/app-church-board',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicAppChurchEditRoute = ApiPublicAppChurchEditRouteImport.update({
+  id: '/api/public/app-church-edit',
+  path: '/api/public/app-church-edit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicAppChurchMediaRoute = ApiPublicAppChurchMediaRouteImport.update({
+  id: '/api/public/app-church-media',
+  path: '/api/public/app-church-media',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicAppChurchPrayersRoute =
   ApiPublicAppChurchPrayersRouteImport.update({
     id: '/api/public/app-church-prayers',
@@ -536,6 +554,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/business-card': typeof BusinessCardRoute
   '/contact': typeof ContactRoute
+  '/delete-account': typeof DeleteAccountRoute
   '/donate': typeof DonateRoute
   '/explore': typeof ExploreRoute
   '/feedback': typeof FeedbackRoute
@@ -575,6 +594,8 @@ export interface FileRoutesByFullPath {
   '/api/public/app-blocks': typeof ApiPublicAppBlocksRoute
   '/api/public/app-church': typeof ApiPublicAppChurchRoute
   '/api/public/app-church-board': typeof ApiPublicAppChurchBoardRoute
+  '/api/public/app-church-edit': typeof ApiPublicAppChurchEditRoute
+  '/api/public/app-church-media': typeof ApiPublicAppChurchMediaRoute
   '/api/public/app-church-prayers': typeof ApiPublicAppChurchPrayersRoute
   '/api/public/app-church-requests': typeof ApiPublicAppChurchRequestsRoute
   '/api/public/app-churches': typeof ApiPublicAppChurchesRoute
@@ -621,6 +642,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/business-card': typeof BusinessCardRoute
   '/contact': typeof ContactRoute
+  '/delete-account': typeof DeleteAccountRoute
   '/donate': typeof DonateRoute
   '/explore': typeof ExploreRoute
   '/feedback': typeof FeedbackRoute
@@ -660,6 +682,8 @@ export interface FileRoutesByTo {
   '/api/public/app-blocks': typeof ApiPublicAppBlocksRoute
   '/api/public/app-church': typeof ApiPublicAppChurchRoute
   '/api/public/app-church-board': typeof ApiPublicAppChurchBoardRoute
+  '/api/public/app-church-edit': typeof ApiPublicAppChurchEditRoute
+  '/api/public/app-church-media': typeof ApiPublicAppChurchMediaRoute
   '/api/public/app-church-prayers': typeof ApiPublicAppChurchPrayersRoute
   '/api/public/app-church-requests': typeof ApiPublicAppChurchRequestsRoute
   '/api/public/app-churches': typeof ApiPublicAppChurchesRoute
@@ -708,6 +732,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/business-card': typeof BusinessCardRoute
   '/contact': typeof ContactRoute
+  '/delete-account': typeof DeleteAccountRoute
   '/donate': typeof DonateRoute
   '/explore': typeof ExploreRoute
   '/feedback': typeof FeedbackRoute
@@ -747,6 +772,8 @@ export interface FileRoutesById {
   '/api/public/app-blocks': typeof ApiPublicAppBlocksRoute
   '/api/public/app-church': typeof ApiPublicAppChurchRoute
   '/api/public/app-church-board': typeof ApiPublicAppChurchBoardRoute
+  '/api/public/app-church-edit': typeof ApiPublicAppChurchEditRoute
+  '/api/public/app-church-media': typeof ApiPublicAppChurchMediaRoute
   '/api/public/app-church-prayers': typeof ApiPublicAppChurchPrayersRoute
   '/api/public/app-church-requests': typeof ApiPublicAppChurchRequestsRoute
   '/api/public/app-churches': typeof ApiPublicAppChurchesRoute
@@ -795,6 +822,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/business-card'
     | '/contact'
+    | '/delete-account'
     | '/donate'
     | '/explore'
     | '/feedback'
@@ -834,6 +862,8 @@ export interface FileRouteTypes {
     | '/api/public/app-blocks'
     | '/api/public/app-church'
     | '/api/public/app-church-board'
+    | '/api/public/app-church-edit'
+    | '/api/public/app-church-media'
     | '/api/public/app-church-prayers'
     | '/api/public/app-church-requests'
     | '/api/public/app-churches'
@@ -880,6 +910,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/business-card'
     | '/contact'
+    | '/delete-account'
     | '/donate'
     | '/explore'
     | '/feedback'
@@ -919,6 +950,8 @@ export interface FileRouteTypes {
     | '/api/public/app-blocks'
     | '/api/public/app-church'
     | '/api/public/app-church-board'
+    | '/api/public/app-church-edit'
+    | '/api/public/app-church-media'
     | '/api/public/app-church-prayers'
     | '/api/public/app-church-requests'
     | '/api/public/app-churches'
@@ -966,6 +999,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/business-card'
     | '/contact'
+    | '/delete-account'
     | '/donate'
     | '/explore'
     | '/feedback'
@@ -1005,6 +1039,8 @@ export interface FileRouteTypes {
     | '/api/public/app-blocks'
     | '/api/public/app-church'
     | '/api/public/app-church-board'
+    | '/api/public/app-church-edit'
+    | '/api/public/app-church-media'
     | '/api/public/app-church-prayers'
     | '/api/public/app-church-requests'
     | '/api/public/app-churches'
@@ -1053,6 +1089,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   BusinessCardRoute: typeof BusinessCardRoute
   ContactRoute: typeof ContactRoute
+  DeleteAccountRoute: typeof DeleteAccountRoute
   DonateRoute: typeof DonateRoute
   ExploreRoute: typeof ExploreRoute
   FeedbackRoute: typeof FeedbackRoute
@@ -1078,6 +1115,8 @@ export interface RootRouteChildren {
   ApiPublicAppBlocksRoute: typeof ApiPublicAppBlocksRoute
   ApiPublicAppChurchRoute: typeof ApiPublicAppChurchRoute
   ApiPublicAppChurchBoardRoute: typeof ApiPublicAppChurchBoardRoute
+  ApiPublicAppChurchEditRoute: typeof ApiPublicAppChurchEditRoute
+  ApiPublicAppChurchMediaRoute: typeof ApiPublicAppChurchMediaRoute
   ApiPublicAppChurchPrayersRoute: typeof ApiPublicAppChurchPrayersRoute
   ApiPublicAppChurchRequestsRoute: typeof ApiPublicAppChurchRequestsRoute
   ApiPublicAppChurchesRoute: typeof ApiPublicAppChurchesRoute
@@ -1166,6 +1205,13 @@ declare module '@tanstack/react-router' {
       path: '/contact'
       fullPath: '/contact'
       preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/delete-account': {
+      id: '/delete-account'
+      path: '/delete-account'
+      fullPath: '/delete-account'
+      preLoaderRoute: typeof DeleteAccountRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/donate': {
@@ -1446,6 +1492,20 @@ declare module '@tanstack/react-router' {
       path: '/api/public/app-church-board'
       fullPath: '/api/public/app-church-board'
       preLoaderRoute: typeof ApiPublicAppChurchBoardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/app-church-edit': {
+      id: '/api/public/app-church-edit'
+      path: '/api/public/app-church-edit'
+      fullPath: '/api/public/app-church-edit'
+      preLoaderRoute: typeof ApiPublicAppChurchEditRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/app-church-media': {
+      id: '/api/public/app-church-media'
+      path: '/api/public/app-church-media'
+      fullPath: '/api/public/app-church-media'
+      preLoaderRoute: typeof ApiPublicAppChurchMediaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/app-church-prayers': {
@@ -1758,6 +1818,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   BusinessCardRoute: BusinessCardRoute,
   ContactRoute: ContactRoute,
+  DeleteAccountRoute: DeleteAccountRoute,
   DonateRoute: DonateRoute,
   ExploreRoute: ExploreRoute,
   FeedbackRoute: FeedbackRoute,
@@ -1783,6 +1844,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicAppBlocksRoute: ApiPublicAppBlocksRoute,
   ApiPublicAppChurchRoute: ApiPublicAppChurchRoute,
   ApiPublicAppChurchBoardRoute: ApiPublicAppChurchBoardRoute,
+  ApiPublicAppChurchEditRoute: ApiPublicAppChurchEditRoute,
+  ApiPublicAppChurchMediaRoute: ApiPublicAppChurchMediaRoute,
   ApiPublicAppChurchPrayersRoute: ApiPublicAppChurchPrayersRoute,
   ApiPublicAppChurchRequestsRoute: ApiPublicAppChurchRequestsRoute,
   ApiPublicAppChurchesRoute: ApiPublicAppChurchesRoute,

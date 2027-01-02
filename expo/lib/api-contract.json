@@ -3,6 +3,53 @@
   "unknownEnumValue": "__unknown__",
   "operations": [
     {
+      "name": "addChurchPhoto",
+      "method": "POST",
+      "path": "/api/public/app-church-media",
+      "file": "src/routes/api/public/app-church-media.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "photo": {
+            "type": "string",
+            "maxLength": 933336
+          }
+        },
+        "required": [
+          "id",
+          "photo"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "video": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "url",
+          "video"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "addContact",
       "method": "POST",
       "path": "/api/public/app-contacts",
@@ -1277,6 +1324,53 @@
       }
     },
     {
+      "name": "finishChurchVideo",
+      "method": "PATCH",
+      "path": "/api/public/app-church-media",
+      "file": "src/routes/api/public/app-church-media.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "uploadId": {
+            "type": "string",
+            "pattern": "^church-[0-9a-f-]{36}\\.(mp4|mov)$"
+          }
+        },
+        "required": [
+          "id",
+          "uploadId"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "video": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "url",
+          "video"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "finishEventVideo",
       "method": "PATCH",
       "path": "/api/public/app-event-media",
@@ -1966,6 +2060,108 @@
           "prayers",
           "requests",
           "members"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getChurchEditing",
+      "method": "GET",
+      "path": "/api/public/app-church-edit",
+      "file": "src/routes/api/public/app-church-edit.ts",
+      "summary": "A church's details and its photos and videos, for the church itself to edit.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "details": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+              },
+              "name": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "address": {
+                "type": "string"
+              },
+              "city": {
+                "type": "string"
+              },
+              "zip": {
+                "type": "string"
+              },
+              "serviceTimes": {
+                "type": "string"
+              },
+              "phone": {
+                "type": "string"
+              },
+              "website": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "description",
+              "address",
+              "city",
+              "zip",
+              "serviceTimes",
+              "phone",
+              "website"
+            ],
+            "additionalProperties": false
+          },
+          "media": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "video": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "url",
+                "video"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "details",
+          "media"
         ],
         "additionalProperties": false
       }
@@ -4553,6 +4749,46 @@
       }
     },
     {
+      "name": "removeChurchMedia",
+      "method": "DELETE",
+      "path": "/api/public/app-church-media",
+      "file": "src/routes/api/public/app-church-media.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "mediaId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "id",
+          "mediaId"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "removeChurchMember",
       "method": "DELETE",
       "path": "/api/public/app-church-board",
@@ -5304,6 +5540,52 @@
       }
     },
     {
+      "name": "startChurchVideo",
+      "method": "PUT",
+      "path": "/api/public/app-church-media",
+      "file": "src/routes/api/public/app-church-media.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "video/mp4",
+              "video/quicktime"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "type"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "uploadUrl": {
+            "type": "string"
+          },
+          "uploadId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "uploadUrl",
+          "uploadId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "startEventVideo",
       "method": "PUT",
       "path": "/api/public/app-event-media",
@@ -5561,6 +5843,86 @@
         },
         "required": [
           "ok"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "updateChurchDetails",
+      "method": "PUT",
+      "path": "/api/public/app-church-edit",
+      "file": "src/routes/api/public/app-church-edit.ts",
+      "summary": "The church changes its name, description, address, service times, phone or website.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 60
+          },
+          "description": {
+            "default": "",
+            "type": "string",
+            "maxLength": 600
+          },
+          "address": {
+            "default": "",
+            "type": "string",
+            "maxLength": 160
+          },
+          "city": {
+            "default": "",
+            "type": "string",
+            "maxLength": 80
+          },
+          "zip": {
+            "default": "",
+            "type": "string",
+            "maxLength": 20
+          },
+          "serviceTimes": {
+            "default": "",
+            "type": "string",
+            "maxLength": 200
+          },
+          "phone": {
+            "default": "",
+            "type": "string",
+            "maxLength": 40
+          },
+          "website": {
+            "default": "",
+            "type": "string",
+            "maxLength": 200
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "name",
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "located": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "located"
         ],
         "additionalProperties": false
       }
@@ -5847,11 +6209,12 @@
     "src/data/shape.ts": "sha256:e90b75bf3579e4acb237fb6bd5f77b0b876bf45f7c78055439dbfaa3cc20e683",
     "src/integrations/supabase/auth-middleware.ts": "sha256:ae40b141ce933b52252e00bfacd3e69fa7a8e6ef88a2c92809780bf7d1bb76cc",
     "src/integrations/supabase/client.server.ts": "sha256:56ec7f9ac40ccdf96d8aba4f7fe33a586590ac63420b81e6cd5dc1e4777ee28e",
-    "src/lib/account.server.ts": "sha256:5ada5f0a1358d7889f96a0659b62a81bb7b8f8ff7ca6779c503b121235829692",
+    "src/lib/account.server.ts": "sha256:3f7639bed73a45c9d16cf32ef953aa7f7ff633f7cfc630fafe79e3cb782f70d8",
     "src/lib/api-auth.server.ts": "sha256:c12e6943f3a7e396340aff50f630e1f78ec789352ce58ed69c778f0b11e953cc",
     "src/lib/api-route.ts": "sha256:fabfcda897ac0e5479e85ec6c8ea0939a3d89058eb8966cede6b41ce746247c0",
     "src/lib/api-schemas/app-blocks.ts": "sha256:590e0eeb0819b7d0c595e967cbfb7cd1233ae99d18f630a13158c49c9ec1c270",
     "src/lib/api-schemas/app-church-board.ts": "sha256:8546888d5073b8e5f59923be882cc05e9a005849eb6954abf347ad0b070fb11a",
+    "src/lib/api-schemas/app-church-edit.ts": "sha256:bf1ccfc4bd3974932488ec13ce30d4f5a554e6ee9f6046628adbc7de7b4e157e",
     "src/lib/api-schemas/app-church.ts": "sha256:1ef3699b043ab0cf51df0fa32af40701d67378a3395111fde358336e4f19c963",
     "src/lib/api-schemas/app-contacts.ts": "sha256:e003ae8ae50422069c6ae96d47711a7bb7a24e6fc2431efed091584773115317",
     "src/lib/api-schemas/app-events.ts": "sha256:55aab61d5a74fed9d1f9f7efdc2e17bea9e3bd08f8d4514acfae944d42e8cc9b",
@@ -5870,7 +6233,7 @@
     "src/lib/avatar-photo.server.ts": "sha256:4feb55fb14a05ef57ba7f58d85bda72a83972eaaa4b6c7b6683ea9d48da854a8",
     "src/lib/blocks.server.ts": "sha256:526e22830644672a19c5b6646733511451610aca5d51bd8270dab9dcd1fd08d7",
     "src/lib/church-board.server.ts": "sha256:3afaa769b5796c0e51c5fc67dc51a7e58efa61d7c85d0b6598546bde6ee910c7",
-    "src/lib/church-profile.server.ts": "sha256:6d8c8c3967d726e63f7316c624735868d1d82be92dd6fcc09daf649bf2c55a23",
+    "src/lib/church-profile.server.ts": "sha256:8b0826fa9459a009b94b7afd3644e975e07cde043f01fc33f4fd329a124dcfd7",
     "src/lib/church-register.server.ts": "sha256:26bd58c24eaf96293e9f4e858745e56f72ee8defac825fa4725ee65c8c373a30",
     "src/lib/cms.functions.ts": "sha256:feb7ff0698bb2c7b376e6855c6ebdf40e6e93efdf26f91cdbceec8f71bea9ec1",
     "src/lib/contacts.server.ts": "sha256:65d12bf3da8b4ce66e8ba837bbbbeb499fd6191ac8faa7ec618be570220138ff",
@@ -5892,6 +6255,8 @@
     "src/routes/api/public/activity-alert.ts": "sha256:f970c4b3df1d7ed31d7ff4b9ba6c6deaf20ac564e8ae7d3fdf1b8d23a67e67ce",
     "src/routes/api/public/app-blocks.ts": "sha256:84fdd7d66f6bde809721773a826ef2d132dfdb357a289fdb68552739563cd081",
     "src/routes/api/public/app-church-board.ts": "sha256:fb68cf52fdd4fd933655dbd60efdd840c018f3ae47e0bd588732758419ee4efa",
+    "src/routes/api/public/app-church-edit.ts": "sha256:8351b0a810f18f0f280b483ffe1c7d50044681e9d9b96d9fae1495a22e3f6803",
+    "src/routes/api/public/app-church-media.ts": "sha256:617e2316409fcae1730d4177fb21d573ff329a441954a1457b0641948283dbcc",
     "src/routes/api/public/app-church-prayers.ts": "sha256:086d5770bdd845ca3465e2a6dfc670659af8c463f39f7b63bf48d9626520315d",
     "src/routes/api/public/app-church-requests.ts": "sha256:b6049c4340b8bd7ec663b2f1cc599bf9d4886643efdc6c97d1e9d616d37ade72",
     "src/routes/api/public/app-church.ts": "sha256:7d3846ca220e30d35487b45246982118a7e418f2c37d2e4937404b4c454e2977",

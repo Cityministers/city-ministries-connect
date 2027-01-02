@@ -2,6 +2,7 @@ import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { listCommunityEvents, type GetCommunityEventOutput } from "@/lib/api.gen";
 import { useSession } from "@/lib/supabase-auth";
+import { SHOW_SAMPLES } from "./samples";
 
 /** `pictures` are a sample's bundled pictures; a real event carries its own in `media`. */
 export type EventItem = Omit<GetCommunityEventOutput, "id"> & {
@@ -21,8 +22,9 @@ const SAMPLE_PICTURES: number[] = [
   require("../assets/event-samples/games.jpg"),
   require("../assets/event-samples/pantry.jpg"),
 ];
-export const SHOW_EVENT_SAMPLES = true;
+export const SHOW_EVENT_SAMPLES = SHOW_SAMPLES;
 export function sampleEvents(): EventItem[] {
+  if (!SHOW_EVENT_SAMPLES) return [];
   const titles = [
     "Community Dinner",
     "Neighborhood Cleanup",

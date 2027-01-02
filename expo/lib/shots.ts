@@ -3,6 +3,7 @@ import { useCallback, useState } from "react";
 
 import { listShots, type ListShotsOutput } from "@/lib/api.gen";
 import { useSession } from "@/lib/supabase-auth";
+import { SHOW_SAMPLES } from "./samples";
 
 export { lengthProblem, shotKind, shotLength } from "./shot-words";
 
@@ -15,7 +16,7 @@ export type ShotItem = Omit<Listed, "kind"> & {
   picture?: number;
 };
 
-export const SHOW_SHOT_SAMPLES = true;
+export const SHOW_SHOT_SAMPLES = SHOW_SAMPLES;
 
 /** Where the sample videos are kept; they go when the samples go. */
 const SAMPLE_VIDEO_HOST = "https://cityministers.com";
