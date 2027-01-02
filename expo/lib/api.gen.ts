@@ -145,7 +145,7 @@ export interface CloseFreeItemInput {
 export interface CloseFreeItemOutput {
   ok: boolean;
 }
-/** Takes an item off a board: its giver marks it as taken or withdraws it while it waits, or the church removes it. */
+/** Takes an item off a board: its giver marks it as taken or withdraws it while it waits, or the church or one of its moderators removes it. */
 export function closeFreeItem(input: CloseFreeItemInput): Promise<CloseFreeItemOutput> {
   return api.delete<CloseFreeItemOutput>(`/api/public/app-free-items` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
@@ -309,6 +309,17 @@ export interface DeleteMyAccountOutput {
 }
 export function deleteMyAccount(): Promise<DeleteMyAccountOutput> {
   return api.delete<DeleteMyAccountOutput>(`/api/public/app-me`);
+}
+
+export interface DeleteMyFreeItemInput {
+  id: string;
+}
+export interface DeleteMyFreeItemOutput {
+  ok: boolean;
+}
+/** The giver deletes their own free item for good, with its photo, Amens and comments. */
+export function deleteMyFreeItem(input: DeleteMyFreeItemInput): Promise<DeleteMyFreeItemOutput> {
+  return api.delete<DeleteMyFreeItemOutput>(`/api/public/app-my-uploads` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
 export interface DeleteMyPostInput {
@@ -878,6 +889,38 @@ export interface ListMyPostsOutput {
 }
 export function listMyPosts(): Promise<ListMyPostsOutput> {
   return api.get<ListMyPostsOutput>(`/api/public/app-my-posts`).then((data) => _knownEnums(data, {"props":{"posts":{"items":{"props":{"kind":{"enum":["ministry","need","prayer"]}}}}}}) as ListMyPostsOutput);
+}
+
+export interface ListMyUploadsOutput {
+  shots: {
+    id: string;
+    kind: "tour" | "concern" | "__unknown__";
+    title: string;
+    description: string;
+    place: string;
+    author: string | null;
+    seconds: number;
+    coverUrl: string | null;
+    videoUrl: string | null;
+    mine: boolean;
+    waiting: boolean;
+    postedAt: string;
+    state: string;
+  }[];
+  freeItems: {
+    id: string;
+    title: string;
+    photoUrl: string | null;
+    state: string;
+    church: {
+      id: string;
+      name: string;
+    } | null;
+  }[];
+}
+/** The member's own shots and free items, for their account page. */
+export function listMyUploads(): Promise<ListMyUploadsOutput> {
+  return api.get<ListMyUploadsOutput>(`/api/public/app-my-uploads`).then((data) => _knownEnums(data, {"props":{"shots":{"items":{"props":{"kind":{"enum":["tour","concern"]}}}}}}) as ListMyUploadsOutput);
 }
 
 export interface ListNeedsInput {

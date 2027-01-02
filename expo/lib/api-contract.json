@@ -411,7 +411,7 @@
       "method": "DELETE",
       "path": "/api/public/app-free-items",
       "file": "src/routes/api/public/app-free-items.ts",
-      "summary": "Takes an item off a board: its giver marks it as taken or withdraws it while it waits, or the church removes it.",
+      "summary": "Takes an item off a board: its giver marks it as taken or withdraws it while it waits, or the church or one of its moderators removes it.",
       "public": false,
       "input": {
         "$schema": "http://json-schema.org/draft-07/schema#",
@@ -1050,6 +1050,41 @@
       "file": "src/routes/api/public/app-me.ts",
       "public": false,
       "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "deleteMyFreeItem",
+      "method": "DELETE",
+      "path": "/api/public/app-my-uploads",
+      "file": "src/routes/api/public/app-my-uploads.ts",
+      "summary": "The giver deletes their own free item for good, with its photo, Amens and comments.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
       "output": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
@@ -3746,6 +3781,180 @@
       }
     },
     {
+      "name": "listMyUploads",
+      "method": "GET",
+      "path": "/api/public/app-my-uploads",
+      "file": "src/routes/api/public/app-my-uploads.ts",
+      "summary": "The member's own shots and free items, for their account page.",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "shots": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "tour",
+                    "concern"
+                  ]
+                },
+                "title": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "place": {
+                  "type": "string"
+                },
+                "author": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "seconds": {
+                  "type": "number"
+                },
+                "coverUrl": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "videoUrl": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "mine": {
+                  "type": "boolean"
+                },
+                "waiting": {
+                  "type": "boolean"
+                },
+                "postedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                },
+                "state": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "title",
+                "description",
+                "place",
+                "author",
+                "seconds",
+                "coverUrl",
+                "videoUrl",
+                "mine",
+                "waiting",
+                "postedAt",
+                "state"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "freeItems": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "photoUrl": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "state": {
+                  "type": "string"
+                },
+                "church": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "photoUrl",
+                "state",
+                "church"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "shots",
+          "freeItems"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "listNeeds",
       "method": "GET",
       "path": "/api/public/app-needs",
@@ -5650,6 +5859,7 @@
     "src/lib/api-schemas/app-free.ts": "sha256:f9d70b2bb51ccb06d22ba68e13249da4f72675656f4007cccf25b10044d2ec89",
     "src/lib/api-schemas/app-home.ts": "sha256:7de26cb2c3387f5095d6bd81b3bc9922076aa00f7e384457324b2caa5dae00a5",
     "src/lib/api-schemas/app-ministers.ts": "sha256:ffd256cdfa44f1aacf5f846ebda09c97d3d5478fe14ea2ff6e654cf369515ccf",
+    "src/lib/api-schemas/app-my-uploads.ts": "sha256:27aa45da4be65014611bf3cfc900279de8abe9e9b0bb6ead87535a2a84605218",
     "src/lib/api-schemas/app-notifications.ts": "sha256:fbb1f17ea247dbf754f7bb6933bc3d695ad85b149d4d6bb4b30be45d56a2afce",
     "src/lib/api-schemas/app-people.ts": "sha256:ebe2fe7227f244f06ce3acab48e41e9f80ca3f79a7739e75797de811ee69975f",
     "src/lib/api-schemas/app-place.ts": "sha256:2be6a5ed31fbfaa56e507e9160dfb077c0d6c89a91a67f3129ce19bfaf29bfe4",
@@ -5698,7 +5908,7 @@
     "src/routes/api/public/app-free-amen.ts": "sha256:a2e0a9ecb969397ecf9870aba15d8500739db815b0bb2015fd4aad55045a845c",
     "src/routes/api/public/app-free-comments.ts": "sha256:8a0a6868f4d85276074d3ec01aa4b7db59e770fea6af259ed1334fc75ec8332c",
     "src/routes/api/public/app-free-contact.ts": "sha256:97e02b673c705bab62685397a0227ab3737a8d678c9b24ae51dd5ddd3f47c542",
-    "src/routes/api/public/app-free-items.ts": "sha256:5d4dd6cb62ec0979d1f4310a4a5c6eb1eae939231fe21e5f32b8e570b4641091",
+    "src/routes/api/public/app-free-items.ts": "sha256:6f224324a45bdf06a7f404d37df2dbb136a0a6ed6fc46f1b14f54febcd5e084c",
     "src/routes/api/public/app-friends.ts": "sha256:effd1180fee0191bf170b081ffb935c163d55868329d0dfc2b6546d5d232099a",
     "src/routes/api/public/app-home.ts": "sha256:020745d52e7c0857137dd2fd6d1d2b7ef2df45751281dd1734a4a0f3184c6e41",
     "src/routes/api/public/app-me.ts": "sha256:b8efc6aaeb361bbdcaebfc76df745457a501589804288fac52b70e4ae022db58",
@@ -5706,6 +5916,7 @@
     "src/routes/api/public/app-ministers.ts": "sha256:e22315cbdb1e3a9e2b154bd84bfe88b6aa35014640f22e0cbb384b2c72751d70",
     "src/routes/api/public/app-ministries.ts": "sha256:c5d78677a7989fe0feec90006bb116e5c8ec561998e2a812cf2f484a142f08cd",
     "src/routes/api/public/app-my-posts.ts": "sha256:47280875803845f9ba8206809e0bbb8a53da6ba8f6cc76d70c4b3965ce2d9f72",
+    "src/routes/api/public/app-my-uploads.ts": "sha256:6ebeb32ce84a2a134f5a9051e02258ad724e49f5ab023d5cb004d6dea00c16ea",
     "src/routes/api/public/app-needs.ts": "sha256:ea4765d2a81c09c9946ebc17fa6bbaddb9f33541421ff195b110fef5719c40a1",
     "src/routes/api/public/app-notifications.ts": "sha256:41a0cc8d9a3ebf7325eb5672fdcba8a4b744ff23dc9b5c8e2f2dcf49c46a6157",
     "src/routes/api/public/app-people.ts": "sha256:c6965037515df17c3e9048bc07fd5aa68e2849d77714e9a225390a2c9de54d12",

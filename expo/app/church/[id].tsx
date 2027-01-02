@@ -650,7 +650,7 @@ export default function ChurchScreen() {
         ) : row.part === "board" ? (
           <BoardRow post={row.post} />
         ) : (
-          <FreeRow item={row.item} owner={owner} onClose={close} />
+          <FreeRow item={row.item} owner={owner || free.canApprove} onClose={close} />
         )
       }
       renderSectionFooter={({ section }) => {

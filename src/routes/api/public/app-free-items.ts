@@ -223,10 +223,10 @@ export const Route = createFileRoute("/api/public/app-free-items")({
       }),
       apiDelete({
         name: "closeFreeItem",
-        summary: "Takes an item off a board: its giver marks it as taken or withdraws it while it waits, or the church removes it.",
+        summary: "Takes an item off a board: its giver marks it as taken or withdraws it while it waits, or the church or one of its moderators removes it.",
         input: z.object({ id: z.uuid() }),
         output: z.object({ ok: z.boolean() }),
-        handler: async ({ input, supabase }) => {
+        handler: async ({ input, supabase, userId }) => {
           // Row-level security lets only the giver and the church's owner change an item.
           const { data, error } = await supabase
             .from("church_free_items")
@@ -235,7 +235,30 @@ export const Route = createFileRoute("/api/public/app-free-items")({
             .in("status", ["active", "pending"])
             .select("id");
           if (error) throw error;
-          if (data.length === 0) throw apiError(404, "This item is no longer listed.");
+          if (data.length > 0) return { ok: true };
+
+          // A moderator has no write right of their own: after the staff check, the server takes this
+          // one item off this one church's board. It can only ever become taken.
+          const { data: item } = await supabase
+            .from("church_free_items")
+            .select("id, church_id")
+            .eq("id", input.id)
+            .in("status", ["active", "pending"])
+            .maybeSingle();
+          if (!item?.church_id) throw apiError(404, "This item is no longer listed.");
+          const { churchStaff } = await import("@/lib/church-board.server");
+          if (!(await churchStaff(supabase, userId, item.church_id)))
+            throw apiError(404, "This item is no longer listed.");
+          const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+          const taken = await supabaseAdmin
+            .from("church_free_items")
+            .update({ status: "taken", updated_at: new Date().toISOString() })
+            .eq("id", item.id)
+            .eq("church_id", item.church_id)
+            .in("status", ["active", "pending"])
+            .select("id");
+          if (taken.error) throw taken.error;
+          if (taken.data.length === 0) throw apiError(404, "This item is no longer listed.");
           return { ok: true };
         },
       }),

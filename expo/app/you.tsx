@@ -1,23 +1,38 @@
+import { Image } from "expo-image";
 import { router } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { useState } from "react";
-import { FlatList, Pressable, Text, View } from "react-native";
+import { FlatList, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AuthGate } from "@/components/AuthGate";
 import { Action, Heading, Note, TextLink } from "@/components/Form";
 import { KindBadge } from "@/components/KindBadge";
 import { useToast } from "@/components/ui/Toast";
-import { deleteMyAccount, deleteMyPost } from "@/lib/api.gen";
+import {
+  closeFreeItem,
+  deleteMyAccount,
+  deleteMyFreeItem,
+  deleteMyPost,
+  removeShot,
+} from "@/lib/api.gen";
 import { refreshFeed } from "@/lib/feed";
+import { dropFree } from "@/lib/free";
 import { useHome } from "@/lib/home";
 import { fonts, kinds } from "@/lib/kinds";
 import { readable } from "@/lib/layout";
 import type { Me } from "@/lib/me";
 import { clearBlocked } from "@/lib/blocks";
 import { clearMyPosts, useMyPosts, type MyPost } from "@/lib/my-posts";
+import {
+  freeState,
+  shotState,
+  useMyUploads,
+  type MyFreeItem,
+  type MyShot,
+} from "@/lib/my-uploads";
 import { signOut } from "@/lib/supabase-auth";
-import { useThemeColors } from "@/lib/theme";
+import { radius, useThemeColors } from "@/lib/theme";
 
 const feedOf = { ministry: "ministries", need: "needs", prayer: "prayers" } as const;
 type KnownKind = keyof typeof feedOf;
@@ -97,12 +112,107 @@ function PostRow({ post, onDelete }: { post: MyPost; onDelete: (post: MyPost) =>
   );
 }
 
+/** One of the member's own videos or free items: its picture, title and state, then what they can do with it. */
+function UploadRow({
+  picture,
+  tall,
+  title,
+  state,
+  question,
+  onOpen,
+  taken,
+  onDelete,
+}: {
+  picture: string | null;
+  /** A video's picture is upright; a free item's is square. */
+  tall: boolean;
+  title: string;
+  state: string;
+  /** What is asked before it is deleted for good. */
+  question: string;
+  onOpen: () => void;
+  /** Given for a free item that is listed: "Mark as taken" takes it off the board. */
+  taken?: () => void;
+  onDelete: () => void;
+}) {
+  const colors = useThemeColors();
+  const [asking, setAsking] = useState(false);
+  return (
+    <View className="gap-stack px-margin py-item">
+      <View className="flex-row items-center gap-item">
+        <View
+          className="overflow-hidden bg-muted"
+          style={{ width: 56, height: tall ? 84 : 56, borderRadius: radius.control }}
+        >
+          {picture ? (
+            <Image
+              source={{ uri: picture }}
+              contentFit="cover"
+              accessible={false}
+              style={{ width: "100%", height: "100%" }}
+            />
+          ) : null}
+        </View>
+        <View className="flex-1 gap-inline">
+          <Text
+            style={{
+              fontFamily: fonts.bodyBold,
+              fontSize: 18,
+              lineHeight: 24,
+              color: colors.foreground,
+            }}
+          >
+            {title}
+          </Text>
+          <Text
+            style={{
+              fontFamily: fonts.body,
+              fontSize: 15,
+              lineHeight: 20,
+              color: colors.mutedForeground,
+            }}
+          >
+            {state}
+          </Text>
+        </View>
+      </View>
+      {asking ? (
+        <View className="gap-stack rounded-control bg-card p-inset">
+          <Note tone="plain">{question}</Note>
+          <View className="flex-row gap-item">
+            <View className="flex-1">
+              <Action label="Delete" kind="danger" onPress={onDelete} />
+            </View>
+            <View className="flex-1">
+              <Action label="Keep it" kind="quiet" onPress={() => setAsking(false)} />
+            </View>
+          </View>
+        </View>
+      ) : (
+        <View className="flex-row flex-wrap gap-x-group">
+          <TextLink label="Open" onPress={onOpen} />
+          {taken ? <TextLink label="Mark as taken" onPress={taken} /> : null}
+          <TextLink label="Delete" onPress={() => setAsking(true)} />
+        </View>
+      )}
+    </View>
+  );
+}
+
+type Row =
+  | { key: string; type: "post"; post: MyPost }
+  | { key: string; type: "shot"; shot: MyShot }
+  | { key: string; type: "free"; item: MyFreeItem }
+  | { key: string; type: "title"; title: string }
+  | { key: string; type: "note"; note: "posts" | "shots" | "free" };
+
 function Account({ me }: { me: Me }) {
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
   const toast = useToast();
   const home = useHome();
   const mine = useMyPosts();
+  const uploads = useMyUploads();
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState("");
@@ -122,6 +232,30 @@ function Account({ me }: { me: Me }) {
     } catch {
       await mine.reload();
       toast.show({ message: "We couldn't delete that post. Try again." });
+    }
+  }
+
+  async function removeMyShot(shot: MyShot) {
+    uploads.dropShot(shot.id);
+    try {
+      await removeShot({ id: shot.id });
+      toast.show({ message: "Video deleted" });
+    } catch {
+      await uploads.reload();
+      toast.show({ message: "We couldn't delete that video. Try again." });
+    }
+  }
+
+  async function closeMyFreeItem(item: MyFreeItem, how: "taken" | "delete") {
+    uploads.dropFreeItem(item.id);
+    dropFree(item.id);
+    try {
+      if (how === "taken") await closeFreeItem({ id: item.id });
+      else await deleteMyFreeItem({ id: item.id });
+      toast.show({ message: how === "taken" ? "Marked as taken" : "Free item deleted" });
+    } catch {
+      await uploads.reload();
+      toast.show({ message: "That didn't go through. Try again." });
     }
   }
 
@@ -227,7 +361,7 @@ function Account({ me }: { me: Me }) {
     </View>
   );
 
-  const empty =
+  const postsNote =
     mine.status === "loading" ? (
       <View className="gap-item px-margin" accessibilityLabel="Loading">
         {[0, 1, 2].map((i) => (
@@ -245,18 +379,117 @@ function Account({ me }: { me: Me }) {
       </View>
     );
 
+  /** What stands in for the videos or the free items while they load, fail, or are none yet. */
+  const uploadsNote = (none: string) =>
+    uploads.status === "loading" ? (
+      <View className="px-margin" accessibilityLabel="Loading">
+        <View className="h-[56px] rounded-control bg-muted" />
+      </View>
+    ) : uploads.status === "failed" ? (
+      <View className="gap-item px-margin">
+        <Note tone="plain">We couldn't load these. Check your connection and try again.</Note>
+        <Action label="Try again" kind="quiet" onPress={() => void uploads.reload()} />
+      </View>
+    ) : (
+      <View className="px-margin">
+        <Note>{none}</Note>
+      </View>
+    );
+
+  const posts = mine.posts ?? [];
+  const shots = uploads.shots ?? [];
+  const freeItems = uploads.freeItems ?? [];
+  const rows: Row[] = [
+    ...(posts.length
+      ? posts.map((post): Row => ({ key: `${post.kind}-${post.id}`, type: "post", post }))
+      : [{ key: "posts-note", type: "note", note: "posts" } satisfies Row]),
+    { key: "shots-title", type: "title", title: "Your videos" },
+    ...(shots.length
+      ? shots.map((shot): Row => ({ key: `shot-${shot.id}`, type: "shot", shot }))
+      : [{ key: "shots-note", type: "note", note: "shots" } satisfies Row]),
+    { key: "free-title", type: "title", title: "Your free items" },
+    ...(freeItems.length
+      ? freeItems.map((item): Row => ({ key: `free-${item.id}`, type: "free", item }))
+      : [{ key: "free-note", type: "note", note: "free" } satisfies Row]),
+  ];
+
+  function renderRow(row: Row) {
+    if (row.type === "post")
+      return <PostRow post={row.post} onDelete={(post) => void removePost(post)} />;
+    if (row.type === "title")
+      return (
+        <Text
+          accessibilityRole="header"
+          className="px-margin pb-item pt-group"
+          style={{
+            fontFamily: fonts.display,
+            fontSize: 22,
+            lineHeight: 28,
+            color: colors.foreground,
+          }}
+        >
+          {row.title}
+        </Text>
+      );
+    if (row.type === "note")
+      return row.note === "posts"
+        ? postsNote
+        : uploadsNote(
+            row.note === "shots"
+              ? "Videos you post will appear here, where you can delete them."
+              : "Free items you offer will appear here, where you can mark them taken or delete them.",
+          );
+    if (row.type === "shot") {
+      const shot = row.shot;
+      return (
+        <UploadRow
+          tall
+          picture={shot.coverUrl}
+          title={shot.title}
+          state={shotState(shot)}
+          question="Delete this video for good? This can't be undone."
+          onOpen={() => router.push({ pathname: "/shots/[id]", params: { id: shot.id } })}
+          onDelete={() => void removeMyShot(shot)}
+        />
+      );
+    }
+    const item = row.item;
+    const church = item.church;
+    return (
+      <UploadRow
+        tall={false}
+        picture={item.photoUrl}
+        title={item.title}
+        state={freeState(item)}
+        question="Delete this free item for good? This can't be undone."
+        onOpen={() =>
+          church
+            ? router.push({ pathname: "/church/[id]", params: { id: church.id } })
+            : router.push({ pathname: "/free-item/[id]", params: { id: item.id } })
+        }
+        taken={item.state === "active" ? () => void closeMyFreeItem(item, "taken") : undefined}
+        onDelete={() => void closeMyFreeItem(item, "delete")}
+      />
+    );
+  }
+
   return (
     <FlatList
       className="flex-1 bg-background"
       contentInsetAdjustmentBehavior="automatic"
-      data={mine.posts ?? []}
-      keyExtractor={(post) => `${post.kind}-${post.id}`}
+      data={rows}
+      keyExtractor={(row) => row.key}
       ListHeaderComponent={header}
       ListFooterComponent={footer}
-      ListEmptyComponent={empty}
       contentContainerStyle={{ ...readable, paddingTop: 20, paddingBottom: insets.bottom + 32 }}
-      ItemSeparatorComponent={() => <View className="mx-margin h-hairline bg-border" />}
-      renderItem={({ item }) => <PostRow post={item} onDelete={(post) => void removePost(post)} />}
+      ItemSeparatorComponent={({ leadingItem }: { leadingItem: Row }) =>
+        leadingItem.type === "title" || leadingItem.type === "note" ? (
+          <View />
+        ) : (
+          <View className="mx-margin h-hairline bg-border" />
+        )
+      }
+      renderItem={({ item }) => renderRow(item)}
     />
   );
 }

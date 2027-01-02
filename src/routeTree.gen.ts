@@ -79,6 +79,7 @@ import { Route as ApiPublicAppMessagesRouteImport } from './routes/api/public/ap
 import { Route as ApiPublicAppMinistersRouteImport } from './routes/api/public/app-ministers'
 import { Route as ApiPublicAppMinistriesRouteImport } from './routes/api/public/app-ministries'
 import { Route as ApiPublicAppMyPostsRouteImport } from './routes/api/public/app-my-posts'
+import { Route as ApiPublicAppMyUploadsRouteImport } from './routes/api/public/app-my-uploads'
 import { Route as ApiPublicAppNeedsRouteImport } from './routes/api/public/app-needs'
 import { Route as ApiPublicAppNotificationsRouteImport } from './routes/api/public/app-notifications'
 import { Route as ApiPublicAppPeopleRouteImport } from './routes/api/public/app-people'
@@ -452,6 +453,11 @@ const ApiPublicAppMyPostsRoute = ApiPublicAppMyPostsRouteImport.update({
   path: '/api/public/app-my-posts',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicAppMyUploadsRoute = ApiPublicAppMyUploadsRouteImport.update({
+  id: '/api/public/app-my-uploads',
+  path: '/api/public/app-my-uploads',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicAppNeedsRoute = ApiPublicAppNeedsRouteImport.update({
   id: '/api/public/app-needs',
   path: '/api/public/app-needs',
@@ -592,6 +598,7 @@ export interface FileRoutesByFullPath {
   '/api/public/app-ministers': typeof ApiPublicAppMinistersRoute
   '/api/public/app-ministries': typeof ApiPublicAppMinistriesRoute
   '/api/public/app-my-posts': typeof ApiPublicAppMyPostsRoute
+  '/api/public/app-my-uploads': typeof ApiPublicAppMyUploadsRoute
   '/api/public/app-needs': typeof ApiPublicAppNeedsRoute
   '/api/public/app-notifications': typeof ApiPublicAppNotificationsRoute
   '/api/public/app-people': typeof ApiPublicAppPeopleRoute
@@ -676,6 +683,7 @@ export interface FileRoutesByTo {
   '/api/public/app-ministers': typeof ApiPublicAppMinistersRoute
   '/api/public/app-ministries': typeof ApiPublicAppMinistriesRoute
   '/api/public/app-my-posts': typeof ApiPublicAppMyPostsRoute
+  '/api/public/app-my-uploads': typeof ApiPublicAppMyUploadsRoute
   '/api/public/app-needs': typeof ApiPublicAppNeedsRoute
   '/api/public/app-notifications': typeof ApiPublicAppNotificationsRoute
   '/api/public/app-people': typeof ApiPublicAppPeopleRoute
@@ -762,6 +770,7 @@ export interface FileRoutesById {
   '/api/public/app-ministers': typeof ApiPublicAppMinistersRoute
   '/api/public/app-ministries': typeof ApiPublicAppMinistriesRoute
   '/api/public/app-my-posts': typeof ApiPublicAppMyPostsRoute
+  '/api/public/app-my-uploads': typeof ApiPublicAppMyUploadsRoute
   '/api/public/app-needs': typeof ApiPublicAppNeedsRoute
   '/api/public/app-notifications': typeof ApiPublicAppNotificationsRoute
   '/api/public/app-people': typeof ApiPublicAppPeopleRoute
@@ -848,6 +857,7 @@ export interface FileRouteTypes {
     | '/api/public/app-ministers'
     | '/api/public/app-ministries'
     | '/api/public/app-my-posts'
+    | '/api/public/app-my-uploads'
     | '/api/public/app-needs'
     | '/api/public/app-notifications'
     | '/api/public/app-people'
@@ -932,6 +942,7 @@ export interface FileRouteTypes {
     | '/api/public/app-ministers'
     | '/api/public/app-ministries'
     | '/api/public/app-my-posts'
+    | '/api/public/app-my-uploads'
     | '/api/public/app-needs'
     | '/api/public/app-notifications'
     | '/api/public/app-people'
@@ -1017,6 +1028,7 @@ export interface FileRouteTypes {
     | '/api/public/app-ministers'
     | '/api/public/app-ministries'
     | '/api/public/app-my-posts'
+    | '/api/public/app-my-uploads'
     | '/api/public/app-needs'
     | '/api/public/app-notifications'
     | '/api/public/app-people'
@@ -1089,6 +1101,7 @@ export interface RootRouteChildren {
   ApiPublicAppMinistersRoute: typeof ApiPublicAppMinistersRoute
   ApiPublicAppMinistriesRoute: typeof ApiPublicAppMinistriesRoute
   ApiPublicAppMyPostsRoute: typeof ApiPublicAppMyPostsRoute
+  ApiPublicAppMyUploadsRoute: typeof ApiPublicAppMyUploadsRoute
   ApiPublicAppNeedsRoute: typeof ApiPublicAppNeedsRoute
   ApiPublicAppNotificationsRoute: typeof ApiPublicAppNotificationsRoute
   ApiPublicAppPeopleRoute: typeof ApiPublicAppPeopleRoute
@@ -1596,6 +1609,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicAppMyPostsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/app-my-uploads': {
+      id: '/api/public/app-my-uploads'
+      path: '/api/public/app-my-uploads'
+      fullPath: '/api/public/app-my-uploads'
+      preLoaderRoute: typeof ApiPublicAppMyUploadsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/app-needs': {
       id: '/api/public/app-needs'
       path: '/api/public/app-needs'
@@ -1786,6 +1806,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicAppMinistersRoute: ApiPublicAppMinistersRoute,
   ApiPublicAppMinistriesRoute: ApiPublicAppMinistriesRoute,
   ApiPublicAppMyPostsRoute: ApiPublicAppMyPostsRoute,
+  ApiPublicAppMyUploadsRoute: ApiPublicAppMyUploadsRoute,
   ApiPublicAppNeedsRoute: ApiPublicAppNeedsRoute,
   ApiPublicAppNotificationsRoute: ApiPublicAppNotificationsRoute,
   ApiPublicAppPeopleRoute: ApiPublicAppPeopleRoute,
