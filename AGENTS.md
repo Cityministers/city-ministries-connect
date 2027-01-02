@@ -46,3 +46,4 @@
 - A member-owned table must cascade from `profiles`/`auth.users` or be cleared in `src/lib/account.server.ts`; stores require account deletion to remove everything.
 - A church's details and page media change only through `ownedChurch` (owner only) and the `app-church-edit`/`app-church-media` routes. App samples hang off `SHOW_SAMPLES` (`expo/lib/samples.ts`).
 - Shot Amens, comments and messages are server-only (`app-shot-*`); `on_home` gates the home row only.
+- Every stored photo and video still passes `src/lib/media-scan.server.ts` first (never shown on "unsure"); agreements and hearts are written only by `src/lib/agreements.server.ts`; an anonymous free item's giver is masked wherever a name leaves the server (`giverShown`, `anonymousGivers`).

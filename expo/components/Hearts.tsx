@@ -49,9 +49,12 @@ export function HeartPicker({ value, onChange }: { value: number; onChange: (hea
           accessibilityRole="radio"
           accessibilityLabel={`${n} ${n === 1 ? "heart" : "hearts"}`}
           accessibilityState={{ checked: value === n }}
+          aria-checked={value === n}
           className="min-h-[52px] min-w-[52px] items-center justify-center active:opacity-60"
         >
           <SymbolView
+            // Remounted when it fills: the filled icon set is only fetched when an icon first appears.
+            key={n <= value ? "on" : "off"}
             {...symbolProps(n <= value ? "heart.fill" : "heart")}
             size={34}
             tintColor={n <= value ? colors.primary : colors.mutedForeground}

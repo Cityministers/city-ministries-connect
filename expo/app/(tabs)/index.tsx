@@ -91,6 +91,8 @@ export default function HomeScreen() {
           className="min-h-[48px] min-w-[48px] items-center justify-center rounded-full active:bg-secondary"
         >
           <SymbolView
+            // Remounted when it fills: the filled icon set is only fetched when an icon first appears.
+            key={homeChurch.church ? "on" : "off"}
             {...symbolProps(homeChurch.church ? "house.fill" : "house")}
             size={26}
             tintColor={homeChurch.church ? colors.primary : colors.foreground}

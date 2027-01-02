@@ -147,3 +147,14 @@
 - [ ] Sign in with Apple is required beside Google sign-in for the App Store (waits on the owner's Apple credentials, see above)
 - [ ] Not checked on a phone: the new account-page rows, church Edit details and Photos & videos (Quick view only); choosing a photo or video for a church on an iPhone
 
+## Safety, hearts and Home Church (Jan 2 2027)
+- [x] Free items need a photo; Give anonymously hides the giver on the item, its comments and its conversation
+- [x] Photos (free items, events, church pages, website profile pictures) and video stills (shots, event and church videos) are checked for nudity and violence before they show
+- [x] Map pin card and post pages show the poster's picture and name; Message button with one-tap "Are you available?" on ministries and needs; faces and names open profiles
+- [x] Agree in a conversation (free item or ministry), then only that person leaves 1 to 5 hearts once; hearts under the picture on the profile
+- [x] Home Church in the menu; app logo and home button in the header
+- [ ] Profiles exist only for members with an active ministry: a giver or commenter without one has no page to open and nowhere to show their hearts
+- [ ] Not checked: a picture with real nudity or violence being refused (only clean pictures and a non-picture were tried); event comments (no real event exists yet); video stills on an iPhone (needs a new build of the app)
+- [ ] Website profile pictures are checked when saved through the site's own form only
+- [ ] App: no profile picture upload yet (website only)
+
