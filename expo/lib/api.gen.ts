@@ -185,7 +185,7 @@ export interface AskIfAvailableInput {
 export interface AskIfAvailableOutput {
   conversationId: string;
 }
-/** Sends the one-tap question "Are you available?" about a ministry or a need; asking twice in a row sends nothing new. */
+/** Sends the one-tap question "Still available?" about a ministry or a need; asking twice in a row sends nothing new. */
 export function askIfAvailable(input: AskIfAvailableInput): Promise<AskIfAvailableOutput> {
   return api.post<AskIfAvailableOutput>(`/api/public/app-quick-ask`, input);
 }
@@ -771,6 +771,7 @@ export interface GetMeOutput {
   city: string;
   zip: string;
   onboarded: boolean;
+  photoUrl: string | null;
 }
 export function getMe(): Promise<GetMeOutput> {
   return api.get<GetMeOutput>(`/api/public/app-me`);
@@ -1408,6 +1409,14 @@ export function removeFriend(input: RemoveFriendInput): Promise<RemoveFriendOutp
   return api.delete<RemoveFriendOutput>(`/api/public/app-friends` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface RemoveMyPhotoOutput {
+  ok: boolean;
+}
+/** Takes the caller's profile picture off their profile. */
+export function removeMyPhoto(): Promise<RemoveMyPhotoOutput> {
+  return api.delete<RemoveMyPhotoOutput>(`/api/public/app-my-photo`);
+}
+
 export interface RemovePrayerCommentInput {
   id: string;
 }
@@ -1588,6 +1597,17 @@ export interface SetHomeChurchOutput {
 /** The member chooses one listed church as their home church, or clears the choice. */
 export function setHomeChurch(input: SetHomeChurchInput): Promise<SetHomeChurchOutput> {
   return api.put<SetHomeChurchOutput>(`/api/public/app-home-church`, input);
+}
+
+export interface SetMyPhotoInput {
+  photo: string;
+}
+export interface SetMyPhotoOutput {
+  photoUrl: string | null;
+}
+/** Replaces the caller's profile picture; the picture is checked before it is saved. */
+export function setMyPhoto(input: SetMyPhotoInput): Promise<SetMyPhotoOutput> {
+  return api.put<SetMyPhotoOutput>(`/api/public/app-my-photo`, input);
 }
 
 export interface SetPrayerPrayingInput {

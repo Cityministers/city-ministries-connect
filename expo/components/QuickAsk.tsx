@@ -9,7 +9,7 @@ import { goSignIn } from "@/lib/auth-flow";
 import { useSession } from "@/lib/supabase-auth";
 
 /**
- * The two ways to reach whoever posted a ministry or a need: "Are you available?", sent in one
+ * The two ways to reach whoever posted a ministry or a need: "Still available?", sent in one
  * tap with no typing, and Message, which opens the box for a full note.
  */
 export function QuickAsk({ kind, id }: { kind: "ministries" | "needs"; id: string }) {
@@ -38,7 +38,7 @@ export function QuickAsk({ kind, id }: { kind: "ministries" | "needs"; id: strin
       {sent ? (
         <Note tone="plain">Sent. Find the answer under Messages.</Note>
       ) : (
-        <Action label="Are you available?" kind="quiet" busy={busy} onPress={() => void ask()} />
+        <Action label="Still available?" kind="outline" busy={busy} onPress={() => void ask()} />
       )}
       {error ? <Note tone="error">{error}</Note> : null}
       <Action

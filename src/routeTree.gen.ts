@@ -83,6 +83,7 @@ import { Route as ApiPublicAppMeRouteImport } from './routes/api/public/app-me'
 import { Route as ApiPublicAppMessagesRouteImport } from './routes/api/public/app-messages'
 import { Route as ApiPublicAppMinistersRouteImport } from './routes/api/public/app-ministers'
 import { Route as ApiPublicAppMinistriesRouteImport } from './routes/api/public/app-ministries'
+import { Route as ApiPublicAppMyPhotoRouteImport } from './routes/api/public/app-my-photo'
 import { Route as ApiPublicAppMyPostsRouteImport } from './routes/api/public/app-my-posts'
 import { Route as ApiPublicAppMyUploadsRouteImport } from './routes/api/public/app-my-uploads'
 import { Route as ApiPublicAppNeedsRouteImport } from './routes/api/public/app-needs'
@@ -487,6 +488,11 @@ const ApiPublicAppMinistriesRoute = ApiPublicAppMinistriesRouteImport.update({
   path: '/api/public/app-ministries',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicAppMyPhotoRoute = ApiPublicAppMyPhotoRouteImport.update({
+  id: '/api/public/app-my-photo',
+  path: '/api/public/app-my-photo',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicAppMyPostsRoute = ApiPublicAppMyPostsRouteImport.update({
   id: '/api/public/app-my-posts',
   path: '/api/public/app-my-posts',
@@ -691,6 +697,7 @@ export interface FileRoutesByFullPath {
   '/api/public/app-messages': typeof ApiPublicAppMessagesRoute
   '/api/public/app-ministers': typeof ApiPublicAppMinistersRoute
   '/api/public/app-ministries': typeof ApiPublicAppMinistriesRoute
+  '/api/public/app-my-photo': typeof ApiPublicAppMyPhotoRoute
   '/api/public/app-my-posts': typeof ApiPublicAppMyPostsRoute
   '/api/public/app-my-uploads': typeof ApiPublicAppMyUploadsRoute
   '/api/public/app-needs': typeof ApiPublicAppNeedsRoute
@@ -790,6 +797,7 @@ export interface FileRoutesByTo {
   '/api/public/app-messages': typeof ApiPublicAppMessagesRoute
   '/api/public/app-ministers': typeof ApiPublicAppMinistersRoute
   '/api/public/app-ministries': typeof ApiPublicAppMinistriesRoute
+  '/api/public/app-my-photo': typeof ApiPublicAppMyPhotoRoute
   '/api/public/app-my-posts': typeof ApiPublicAppMyPostsRoute
   '/api/public/app-my-uploads': typeof ApiPublicAppMyUploadsRoute
   '/api/public/app-needs': typeof ApiPublicAppNeedsRoute
@@ -891,6 +899,7 @@ export interface FileRoutesById {
   '/api/public/app-messages': typeof ApiPublicAppMessagesRoute
   '/api/public/app-ministers': typeof ApiPublicAppMinistersRoute
   '/api/public/app-ministries': typeof ApiPublicAppMinistriesRoute
+  '/api/public/app-my-photo': typeof ApiPublicAppMyPhotoRoute
   '/api/public/app-my-posts': typeof ApiPublicAppMyPostsRoute
   '/api/public/app-my-uploads': typeof ApiPublicAppMyUploadsRoute
   '/api/public/app-needs': typeof ApiPublicAppNeedsRoute
@@ -992,6 +1001,7 @@ export interface FileRouteTypes {
     | '/api/public/app-messages'
     | '/api/public/app-ministers'
     | '/api/public/app-ministries'
+    | '/api/public/app-my-photo'
     | '/api/public/app-my-posts'
     | '/api/public/app-my-uploads'
     | '/api/public/app-needs'
@@ -1091,6 +1101,7 @@ export interface FileRouteTypes {
     | '/api/public/app-messages'
     | '/api/public/app-ministers'
     | '/api/public/app-ministries'
+    | '/api/public/app-my-photo'
     | '/api/public/app-my-posts'
     | '/api/public/app-my-uploads'
     | '/api/public/app-needs'
@@ -1191,6 +1202,7 @@ export interface FileRouteTypes {
     | '/api/public/app-messages'
     | '/api/public/app-ministers'
     | '/api/public/app-ministries'
+    | '/api/public/app-my-photo'
     | '/api/public/app-my-posts'
     | '/api/public/app-my-uploads'
     | '/api/public/app-needs'
@@ -1278,6 +1290,7 @@ export interface RootRouteChildren {
   ApiPublicAppMessagesRoute: typeof ApiPublicAppMessagesRoute
   ApiPublicAppMinistersRoute: typeof ApiPublicAppMinistersRoute
   ApiPublicAppMinistriesRoute: typeof ApiPublicAppMinistriesRoute
+  ApiPublicAppMyPhotoRoute: typeof ApiPublicAppMyPhotoRoute
   ApiPublicAppMyPostsRoute: typeof ApiPublicAppMyPostsRoute
   ApiPublicAppMyUploadsRoute: typeof ApiPublicAppMyUploadsRoute
   ApiPublicAppNeedsRoute: typeof ApiPublicAppNeedsRoute
@@ -1824,6 +1837,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicAppMinistriesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/app-my-photo': {
+      id: '/api/public/app-my-photo'
+      path: '/api/public/app-my-photo'
+      fullPath: '/api/public/app-my-photo'
+      preLoaderRoute: typeof ApiPublicAppMyPhotoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/app-my-posts': {
       id: '/api/public/app-my-posts'
       path: '/api/public/app-my-posts'
@@ -2095,6 +2115,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicAppMessagesRoute: ApiPublicAppMessagesRoute,
   ApiPublicAppMinistersRoute: ApiPublicAppMinistersRoute,
   ApiPublicAppMinistriesRoute: ApiPublicAppMinistriesRoute,
+  ApiPublicAppMyPhotoRoute: ApiPublicAppMyPhotoRoute,
   ApiPublicAppMyPostsRoute: ApiPublicAppMyPostsRoute,
   ApiPublicAppMyUploadsRoute: ApiPublicAppMyUploadsRoute,
   ApiPublicAppNeedsRoute: ApiPublicAppNeedsRoute,

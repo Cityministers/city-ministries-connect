@@ -14,10 +14,12 @@ export const Route = createFileRoute("/api/public/app-me")({
           const user = await getUser();
           const { data } = await supabase
             .from("profiles")
-            .select("display_name, city, zip, onboarded_at")
+            .select("display_name, city, zip, onboarded_at, avatar_url")
             .eq("id", userId)
             .maybeSingle();
+          const { signMyPhoto } = await import("@/lib/my-photo.server");
           return {
+            photoUrl: await signMyPhoto(userId, data?.avatar_url),
             id: userId,
             email: user?.email ?? "",
             emailConfirmed: user?.emailVerified ?? false,

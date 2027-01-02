@@ -91,7 +91,7 @@ export const Thread = z.object({
 
 /** A first message about a ministry, a need or a prayer posted with a name. */
 export const NewPostContact = z.object({ kind: z.enum(["ministry", "need", "prayer"]), id: z.uuid(), body: Body });
-/** The one-tap "Are you available?" about a ministry or a need. */
+/** The one-tap "Still available?" about a ministry or a need. */
 export const QuickAsk = z.object({ kind: z.enum(["ministry", "need"]), id: z.uuid() });
 
 /** Whether a conversation has something the member has not seen: a newer message from the other person. */

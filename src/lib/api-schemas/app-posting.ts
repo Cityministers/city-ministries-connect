@@ -113,6 +113,16 @@ export const Me = z.object({
   zip: z.string(),
   /** False until the member has given their name and place once. */
   onboarded: z.boolean(),
+  /** A short-lived address for the member's own profile picture. */
+  photoUrl: z.string().nullable().default(null),
+});
+
+/** Same ceiling as every other photo the phone sends inside a request. */
+export const MY_PHOTO_BYTES = 700_000;
+
+export const NewMyPhoto = z.object({
+  /** The picture as base64, already shrunk by the phone. */
+  photo: z.string().min(1, "Choose a photo.").max(Math.ceil(MY_PHOTO_BYTES / 3) * 4),
 });
 
 export const EditMe = z.object({

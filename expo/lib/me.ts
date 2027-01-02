@@ -56,3 +56,10 @@ export function useMe() {
     reload,
   };
 }
+
+/** Shows the member's new profile picture (or none) on every screen at once, without asking again. */
+export function showMyPhoto(photoUrl: string | null) {
+  if (!cached) return;
+  cached = { ...cached, photoUrl };
+  for (const listener of listeners) listener();
+}

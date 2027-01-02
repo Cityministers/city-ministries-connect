@@ -2,10 +2,12 @@ import { Image } from "expo-image";
 import { router } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { useState } from "react";
-import { FlatList, Text, View } from "react-native";
+import { SymbolView } from "expo-symbols";
+import { ActivityIndicator, FlatList, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AuthGate } from "@/components/AuthGate";
+import { ContactFace } from "@/components/ContactFace";
 import { Action, Heading, Note, TextLink } from "@/components/Form";
 import { KindBadge } from "@/components/KindBadge";
 import { useToast } from "@/components/ui/Toast";
@@ -14,14 +16,19 @@ import {
   deleteMyAccount,
   deleteMyFreeItem,
   deleteMyPost,
+  removeMyPhoto,
   removeShot,
+  setMyPhoto,
 } from "@/lib/api.gen";
+import { serverWords } from "@/lib/api-words";
 import { refreshFeed } from "@/lib/feed";
 import { dropFree } from "@/lib/free";
 import { useHome } from "@/lib/home";
 import { fonts, kinds } from "@/lib/kinds";
 import { readable } from "@/lib/layout";
-import type { Me } from "@/lib/me";
+import { showMyPhoto, type Me } from "@/lib/me";
+import { canPickPhoto, pickPhoto } from "@/lib/photo";
+import { symbolProps } from "@/lib/symbols";
 import { clearBlocked } from "@/lib/blocks";
 import { clearMyPosts, useMyPosts, type MyPost } from "@/lib/my-posts";
 import {
@@ -218,6 +225,49 @@ function Account({ me }: { me: Me }) {
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState("");
 
+  const [savingPhoto, setSavingPhoto] = useState(false);
+  const [photoError, setPhotoError] = useState("");
+
+  async function choosePhoto() {
+    setPhotoError("");
+    let picked;
+    try {
+      picked = await pickPhoto();
+    } catch (failure) {
+      setPhotoError(
+        failure instanceof Error && failure.message === "too-large"
+          ? "That photo is too large. Choose a different one."
+          : "We couldn't open that photo. Choose a different one.",
+      );
+      return;
+    }
+    if (!picked) return;
+    setSavingPhoto(true);
+    try {
+      const saved = await setMyPhoto({ photo: picked.base64 });
+      showMyPhoto(saved.photoUrl);
+      toast.show({ message: "Profile photo updated" });
+    } catch (problem) {
+      setPhotoError(
+        serverWords(problem) || "We couldn't save that photo. Check your connection and try again.",
+      );
+    }
+    setSavingPhoto(false);
+  }
+
+  async function dropPhoto() {
+    const before = me.photoUrl;
+    setPhotoError("");
+    showMyPhoto(null);
+    try {
+      await removeMyPhoto();
+      toast.show({ message: "Profile photo removed" });
+    } catch {
+      showMyPhoto(before);
+      setPhotoError("We couldn't remove your photo. Check your connection and try again.");
+    }
+  }
+
   const open = (url: string | undefined) => {
     if (url) void WebBrowser.openBrowserAsync(url);
   };
@@ -287,6 +337,48 @@ function Account({ me }: { me: Me }) {
 
   const header = (
     <View className="gap-inset px-margin pb-item">
+      <View className="flex-row items-center gap-inset">
+        <ContactFace url={me.photoUrl} size={96} />
+        <View className="flex-1 items-start">
+          {canPickPhoto ? (
+            <Pressable
+              onPress={() => void choosePhoto()}
+              disabled={savingPhoto}
+              accessibilityRole="button"
+              accessibilityLabel={me.photoUrl ? "Change photo" : "Add a photo"}
+              accessibilityState={{ busy: savingPhoto }}
+              className="min-h-[48px] flex-row items-center gap-stack rounded-control bg-secondary px-inset active:opacity-80"
+            >
+              {savingPhoto ? (
+                <ActivityIndicator color={colors.foreground} />
+              ) : (
+                <SymbolView
+                  {...symbolProps("photo.on.rectangle")}
+                  size={22}
+                  tintColor={colors.foreground}
+                  style={{ width: 22, height: 22 }}
+                />
+              )}
+              <Text
+                style={{
+                  fontFamily: fonts.bodyBold,
+                  fontSize: 17,
+                  lineHeight: 22,
+                  color: colors.foreground,
+                }}
+              >
+                {me.photoUrl ? "Change photo" : "Add a photo"}
+              </Text>
+            </Pressable>
+          ) : (
+            <Note>Update the app to add a photo.</Note>
+          )}
+          {me.photoUrl && !savingPhoto ? (
+            <TextLink label="Remove photo" onPress={() => void dropPhoto()} />
+          ) : null}
+        </View>
+      </View>
+      {photoError ? <Note tone="error">{photoError}</Note> : null}
       <View className="gap-inline">
         <Heading>{me.name || "Your account"}</Heading>
         <Note>{me.email}</Note>
@@ -294,28 +386,6 @@ function Account({ me }: { me: Me }) {
         <TextLink label="Change your name or place" onPress={() => router.push("/welcome")} />
       </View>
       <Action label="Your contacts" kind="quiet" onPress={() => router.push("/contacts")} />
-      <View className="gap-item">
-        <Action
-          label="Start Ministering"
-          onPress={() => router.push({ pathname: "/new/[kind]", params: { kind: "ministry" } })}
-        />
-        <View className="flex-row gap-item">
-          <View className="flex-1">
-            <Action
-              label="Post a Need"
-              kind="quiet"
-              onPress={() => router.push({ pathname: "/new/[kind]", params: { kind: "need" } })}
-            />
-          </View>
-          <View className="flex-1">
-            <Action
-              label="Post a Prayer"
-              kind="quiet"
-              onPress={() => router.push({ pathname: "/new/[kind]", params: { kind: "prayer" } })}
-            />
-          </View>
-        </View>
-      </View>
       <Text
         style={{
           fontFamily: fonts.display,
@@ -376,7 +446,7 @@ function Account({ me }: { me: Me }) {
       </View>
     ) : (
       <View className="px-margin">
-        <Note>What you post will appear here, where you can edit or delete it.</Note>
+        <Note>What you post from the home page or your church page will appear here, where you can edit or delete it.</Note>
       </View>
     );
 

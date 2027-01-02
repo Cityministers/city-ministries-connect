@@ -150,7 +150,7 @@
 ## Safety, hearts and Home Church (Jan 2 2027)
 - [x] Free items need a photo; Give anonymously hides the giver on the item, its comments and its conversation
 - [x] Photos (free items, events, church pages, website profile pictures) and video stills (shots, event and church videos) are checked for nudity and violence before they show
-- [x] Post pages show the poster's picture and name (the map pin card is icon, title, Open only since Jan 2); Message button with one-tap "Are you available?" on ministries and needs; faces and names open profiles
+- [x] Post pages show the poster's picture and name (the map pin card is icon, title, Open only since Jan 2); Message button with one-tap "Still available?" on ministries and needs; faces and names open profiles
 - [x] Agree in a conversation (free item or ministry), then only that person leaves 1 to 5 hearts once; hearts under the picture on the profile
 - [x] Home Church in the menu; app logo and home button in the header
 - [ ] Profiles exist only for members with an active ministry: a giver or commenter without one has no page to open and nowhere to show their hearts

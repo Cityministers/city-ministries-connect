@@ -588,7 +588,7 @@
       "method": "POST",
       "path": "/api/public/app-quick-ask",
       "file": "src/routes/api/public/app-quick-ask.ts",
-      "summary": "Sends the one-tap question \"Are you available?\" about a ministry or a need; asking twice in a row sends nothing new.",
+      "summary": "Sends the one-tap question \"Still available?\" about a ministry or a need; asking twice in a row sends nothing new.",
       "public": false,
       "input": {
         "$schema": "http://json-schema.org/draft-07/schema#",
@@ -3149,6 +3149,17 @@
           },
           "onboarded": {
             "type": "boolean"
+          },
+          "photoUrl": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -3158,7 +3169,8 @@
           "name",
           "city",
           "zip",
-          "onboarded"
+          "onboarded",
+          "photoUrl"
         ],
         "additionalProperties": false
       }
@@ -6110,6 +6122,28 @@
       }
     },
     {
+      "name": "removeMyPhoto",
+      "method": "DELETE",
+      "path": "/api/public/app-my-photo",
+      "file": "src/routes/api/public/app-my-photo.ts",
+      "summary": "Takes the caller's profile picture off their profile.",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "removePrayerComment",
       "method": "DELETE",
       "path": "/api/public/app-prayer-comments",
@@ -6776,6 +6810,48 @@
         },
         "required": [
           "church"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "setMyPhoto",
+      "method": "PUT",
+      "path": "/api/public/app-my-photo",
+      "file": "src/routes/api/public/app-my-photo.ts",
+      "summary": "Replaces the caller's profile picture; the picture is checked before it is saved.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "photo": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 933336
+          }
+        },
+        "required": [
+          "photo"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "photoUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "photoUrl"
         ],
         "additionalProperties": false
       }
@@ -7602,9 +7678,9 @@
     "src/lib/api-schemas/app-ministers.ts": "sha256:ffd256cdfa44f1aacf5f846ebda09c97d3d5478fe14ea2ff6e654cf369515ccf",
     "src/lib/api-schemas/app-my-uploads.ts": "sha256:27aa45da4be65014611bf3cfc900279de8abe9e9b0bb6ead87535a2a84605218",
     "src/lib/api-schemas/app-notifications.ts": "sha256:7dfbe4a3fa55a260e6c15108c63f2fe1774e3703991da2fbc415d514d93cace3",
-    "src/lib/api-schemas/app-people.ts": "sha256:ca48a706ee8e1026bc67caa93de291f904d43b3a5ffeb205c6ac69e520dd0a15",
+    "src/lib/api-schemas/app-people.ts": "sha256:1151414a81d7c4d6f629ebb118ccb2c52e43faebfbd1dee33017d092f4c0ec58",
     "src/lib/api-schemas/app-place.ts": "sha256:2be6a5ed31fbfaa56e507e9160dfb077c0d6c89a91a67f3129ce19bfaf29bfe4",
-    "src/lib/api-schemas/app-posting.ts": "sha256:a6353fcf4b46923d5ab241d71155926426fd7c62374b7b67a2c87b1e8739d273",
+    "src/lib/api-schemas/app-posting.ts": "sha256:de9179271a8b8e8ba886da3bfa07028d1f0ab8d76f13dd8bf8c18e63b81df000",
     "src/lib/api-schemas/app-prayers.ts": "sha256:45ac87792f7e1c892ce8abeb48012b21b355ec36015999edc41985d203d1e143",
     "src/lib/api-schemas/app-search.ts": "sha256:954dd82c1238d611d5ff1e2a5c97db5e79b9de2697bde94bf21ca0ecc8a50379",
     "src/lib/api-schemas/app-shots.ts": "sha256:f57b0b19beebad368dc820483ccf734608376ec1f971e324822f8b9c8f6e7568",
@@ -7617,7 +7693,7 @@
     "src/lib/church-register.server.ts": "sha256:26bd58c24eaf96293e9f4e858745e56f72ee8defac825fa4725ee65c8c373a30",
     "src/lib/cms.functions.ts": "sha256:feb7ff0698bb2c7b376e6855c6ebdf40e6e93efdf26f91cdbceec8f71bea9ec1",
     "src/lib/contacts.server.ts": "sha256:65d12bf3da8b4ce66e8ba837bbbbeb499fd6191ac8faa7ec618be570220138ff",
-    "src/lib/conversations.server.ts": "sha256:b4771a264c4f912d5aa3faf5a318664058f67baae02bad8c486d63263aa116eb",
+    "src/lib/conversations.server.ts": "sha256:bf140cf2e07c3fb487dc9c10ad0b5a5444d1ccddb3beed75cbc8edcdbe81dabc",
     "src/lib/country.ts": "sha256:eaa328ab70307aae756b6eaef478ae353c587ff7d350750d3a8d202728870f5a",
     "src/lib/emails/ActivityAlertEmail.tsx": "sha256:025aa6d8b55df6af605ec513d370f0da577c18b1b83ddd652ef4eceeb20465f8",
     "src/lib/events.server.ts": "sha256:6aa0e28d5157c2b993481ec814c6123abf7b909808db1904c1547a096afe5325",
@@ -7626,6 +7702,7 @@
     "src/lib/geocode.server.ts": "sha256:42771d74943ac3162a5974b53212e3c94f4eb594f2546422973a7d5afc702fd4",
     "src/lib/media-scan.server.ts": "sha256:ba6f4e91983259d0d7b1b97dd33ebd411c2991ebc1122f7c78feaf33a3c18b18",
     "src/lib/meetup-reminders.server.ts": "sha256:4dabd4820491678065075e866618a97fa4d6a4a6534b9dc0600d5e075f3c37b6",
+    "src/lib/my-photo.server.ts": "sha256:a3842618cf4b46ad12758f909cada9b985be977133fe8e83e9c9f8c71fabf3d0",
     "src/lib/people.server.ts": "sha256:2418dc65cf7b36f5c3e7326f9a2f89c15da1ed9d1f91470bf5740bc823d48e5b",
     "src/lib/prayer-responses.server.ts": "sha256:a9e00aa037f6faaa1174a1c87270c8fa5666b13feab9a3f1380dcbd35ce3dab8",
     "src/lib/report.server.ts": "sha256:548bf6371c519b224d726403e8ac0c40ed3a2d87122de3eacc65fa509e55bf88",
@@ -7660,10 +7737,11 @@
     "src/routes/api/public/app-friends.ts": "sha256:effd1180fee0191bf170b081ffb935c163d55868329d0dfc2b6546d5d232099a",
     "src/routes/api/public/app-home-church.ts": "sha256:6844b00fedf0ef67892d160547c049cadb5c009cfb3cb50158974333a6154aff",
     "src/routes/api/public/app-home.ts": "sha256:020745d52e7c0857137dd2fd6d1d2b7ef2df45751281dd1734a4a0f3184c6e41",
-    "src/routes/api/public/app-me.ts": "sha256:b8efc6aaeb361bbdcaebfc76df745457a501589804288fac52b70e4ae022db58",
+    "src/routes/api/public/app-me.ts": "sha256:6220158227694eb3a4d88cfcf12f1334c9919fc57aa9257602b3c5706318a171",
     "src/routes/api/public/app-messages.ts": "sha256:95790d13db0905c7496d67e7310008ebbcc3f153e40d6d54b83b39552accf253",
     "src/routes/api/public/app-ministers.ts": "sha256:e22315cbdb1e3a9e2b154bd84bfe88b6aa35014640f22e0cbb384b2c72751d70",
     "src/routes/api/public/app-ministries.ts": "sha256:0e7b29c683e5523eee53f1bb61a07bf87529036e64ce789fd654511d1dc8f332",
+    "src/routes/api/public/app-my-photo.ts": "sha256:80e6e7697e65f036255bd91e16a42cff8e27e48e695b4ac40666460e4a6c976d",
     "src/routes/api/public/app-my-posts.ts": "sha256:47280875803845f9ba8206809e0bbb8a53da6ba8f6cc76d70c4b3965ce2d9f72",
     "src/routes/api/public/app-my-uploads.ts": "sha256:bcfcadd4b89aaf1a6a2ee0393406c959d66aa5b6fd048da365ea12ce121ce6ca",
     "src/routes/api/public/app-needs.ts": "sha256:30e3b9744bfe7e6e8556b82965c9cb8e1693b9fc25617bdde85fd3f27dd1ccc1",
@@ -7673,7 +7751,7 @@
     "src/routes/api/public/app-prayer-amen.ts": "sha256:ee2ec3c14bdcaed84d0bb88772d352a51dcdcc65b914514506f8f0f85bc33585",
     "src/routes/api/public/app-prayer-comments.ts": "sha256:11c19550b178b16ed68c025529ae41f92ef0b403ba59118617dfbae104648a74",
     "src/routes/api/public/app-prayers.ts": "sha256:6b4bbc23c6d009810b35905b87a9acfdd4e346ce10a23779e2d2e0cd04f2b7be",
-    "src/routes/api/public/app-quick-ask.ts": "sha256:c18b30e5f0fc0dd053613fc2b5fbc86871af0c24fee79f6908daa451ab7f7f4e",
+    "src/routes/api/public/app-quick-ask.ts": "sha256:d05726aa6277bf8d906f0eb8e691dfe1f0848c65d30d02026c98c7f07301a897",
     "src/routes/api/public/app-reports.ts": "sha256:271b7e806e7430dad6212e4a6d3baa8cc9e1f1b1ae437fc000e93cd257706785",
     "src/routes/api/public/app-shot-amen.ts": "sha256:e92d76926a41eee027451f49392fdab0bef42b21b8ce49b4bd9f16d8673cee8d",
     "src/routes/api/public/app-shot-comments.ts": "sha256:d72335902c975ca1cf754c6b84a387b47b7eb481239872eda7071180d2cc06f0",

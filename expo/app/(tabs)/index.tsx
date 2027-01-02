@@ -69,12 +69,18 @@ export default function HomeScreen() {
     <View>
       <View className="flex-row items-center gap-stack pl-margin pr-item">
         <View className="flex-1 flex-row items-center" accessibilityRole="header">
-          <Image
-            source={require("../../assets/icon.png")}
-            contentFit="cover"
-            accessibilityLabel="City Ministers"
-            style={{ width: 44, height: 44, borderRadius: 10 }}
-          />
+          {/* The icon's pin sits in the middle of a wide dark field; the frame shows it closer so it reads. */}
+          <View
+            className="items-center justify-center overflow-hidden"
+            style={{ width: 64, height: 64, borderRadius: 14 }}
+          >
+            <Image
+              source={require("../../assets/icon.png")}
+              contentFit="cover"
+              accessibilityLabel="City Ministers"
+              style={{ width: 108, height: 108 }}
+            />
+          </View>
         </View>
         <Pressable
           onPress={() =>

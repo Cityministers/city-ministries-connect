@@ -172,10 +172,12 @@ export async function startConversationWithShotPoster(
   return openThread(userId, shot.ownerId, { shot_id: shotId }, body);
 }
 
-export const AVAILABLE_QUESTION = "Are you available?";
+export const AVAILABLE_QUESTION = "Still available?";
+/** What the one-tap question said before; either one counts as already asked. */
+const ASKED = [AVAILABLE_QUESTION, "Are you available?"];
 
 /**
- * Sends the one-tap "Are you available?" about a ministry or a need. It goes through the same
+ * Sends the one-tap "Still available?" about a ministry or a need. It goes through the same
  * path as every first message, so blocks apply; asking twice in a row sends nothing new.
  */
 export async function askIfAvailable(
@@ -199,7 +201,7 @@ export async function askIfAvailable(
       .order("created_at", { ascending: false })
       .limit(1)
       .maybeSingle();
-    if (last && last.sender_id === userId && last.body === AVAILABLE_QUESTION)
+    if (last && last.sender_id === userId && ASKED.includes(last.body))
       throw new ConversationError(400, "You already asked. Find the answer under Messages.");
   }
   return startConversationAbout(supabase, userId, postType, postId, AVAILABLE_QUESTION);

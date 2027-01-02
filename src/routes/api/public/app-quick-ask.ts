@@ -9,7 +9,7 @@ export const Route = createFileRoute("/api/public/app-quick-ask")({
     handlers: apiHandlers(
       apiPost({
         name: "askIfAvailable",
-        summary: "Sends the one-tap question \"Are you available?\" about a ministry or a need; asking twice in a row sends nothing new.",
+        summary: "Sends the one-tap question \"Still available?\" about a ministry or a need; asking twice in a row sends nothing new.",
         input: QuickAsk,
         output: z.object({ conversationId: z.uuid() }),
         handler: async ({ input, supabase, userId }) => {

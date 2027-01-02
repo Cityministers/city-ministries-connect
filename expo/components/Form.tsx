@@ -179,7 +179,8 @@ type ActionProps = {
   onPress: () => void;
   busy?: boolean;
   disabled?: boolean;
-  kind?: "primary" | "quiet" | "danger";
+  /** `outline` is a second choice that still reads as a button: gold edge and gold words. */
+  kind?: "primary" | "quiet" | "danger" | "outline";
 };
 
 /** A full-width button. `busy` shows the wait inside the button and stops a second tap. */
@@ -197,7 +198,9 @@ export function Action({
       ? colors.primaryForeground
       : kind === "danger"
         ? colors.destructive
-        : colors.foreground;
+        : kind === "outline"
+          ? colors.primary
+          : colors.foreground;
   return (
     <Pressable
       onPress={off ? undefined : onPress}
@@ -207,7 +210,9 @@ export function Action({
       className={
         kind === "primary"
           ? "min-h-[56px] flex-row items-center justify-center gap-stack rounded-control bg-primary px-inset active:opacity-80"
-          : "min-h-[56px] flex-row items-center justify-center gap-stack rounded-control bg-secondary px-inset active:opacity-80"
+          : kind === "outline"
+            ? "min-h-[56px] flex-row items-center justify-center gap-stack rounded-control border-2 border-primary bg-card px-inset active:opacity-80"
+            : "min-h-[56px] flex-row items-center justify-center gap-stack rounded-control bg-secondary px-inset active:opacity-80"
       }
       style={{ opacity: off && !busy ? 0.5 : 1 }}
     >
