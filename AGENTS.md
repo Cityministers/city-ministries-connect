@@ -45,4 +45,4 @@
 - Who runs a church's board is decided in one place: `churchStaff` (`src/lib/church-board.server.ts`) and `is_church_staff` in row-level security (the church, or an accepted member with the moderator role). Member rows are never opened to moderators in the database; their join decisions are written by the server after the check, and a join request is only ever inserted as a plain member.
 - A member-owned table must cascade from `profiles`/`auth.users` or be cleared in `src/lib/account.server.ts`; stores require account deletion to remove everything.
 - A church's details and page media change only through `ownedChurch` (owner only) and the `app-church-edit`/`app-church-media` routes. App samples hang off `SHOW_SAMPLES` (`expo/lib/samples.ts`).
-- Shot Amens, comments and messages are server-only (`app-shot-*`, `openShot`) after the block check; `neighborhood_videos.on_home` gates the home row, profiles list all approved videos.
+- Shot Amens, comments and messages are server-only (`app-shot-*`); `on_home` gates the home row only.
