@@ -6,8 +6,10 @@ import { Action, Note, TextLink } from "@/components/Form";
 import { KindIcon } from "@/components/KindIcon";
 import { KindBadge } from "@/components/KindBadge";
 import { MinisterFace } from "@/components/MinisterShelf";
+import { PersonShots } from "@/components/ShotShelf";
 import { Choice, PersonActions, symbol } from "@/components/PersonActions";
 import { useToast } from "@/components/ui/Toast";
+import { counted } from "@/lib/counts";
 import { useHome } from "@/lib/home";
 import { fonts } from "@/lib/kinds";
 import { readable } from "@/lib/layout";
@@ -25,7 +27,7 @@ function SampleActions({ amens }: { amens: number }) {
       <Action label="Message" onPress={sampleOnly("Messages work")} />
       <View className="flex-row flex-wrap gap-stack">
         <Choice
-          label={`Amen · ${amens}`}
+          label={counted("Amen", amens)}
           icon={(color) => <KindIcon kind="prayers" size={22} color={color} />}
           onPress={sampleOnly("Amen works")}
         />
@@ -171,6 +173,7 @@ function PersonPage({
               </Pressable>
             ))}
           </View>
+          {person.picture ? null : <PersonShots person={person.id} />}
         </>
       ) : ministers.status === "failed" ? (
         <View className="items-start gap-stack">

@@ -120,6 +120,22 @@ export function addFreeComment(input: AddFreeCommentInput): Promise<AddFreeComme
   return api.post<AddFreeCommentOutput>(`/api/public/app-free-comments`, input);
 }
 
+export interface AddShotCommentInput {
+  id: string;
+  body: string;
+}
+export interface AddShotCommentOutput {
+  id: string;
+  author: string;
+  body: string;
+  createdAt: string;
+  mine: boolean;
+  canRemove: boolean;
+}
+export function addShotComment(input: AddShotCommentInput): Promise<AddShotCommentOutput> {
+  return api.post<AddShotCommentOutput>(`/api/public/app-shot-comments`, input);
+}
+
 export interface AnswerFriendRequestInput {
   id: string;
   accept: boolean;
@@ -194,6 +210,17 @@ export interface ContactMinisterOutput {
 }
 export function contactMinister(input: ContactMinisterInput): Promise<ContactMinisterOutput> {
   return api.post<ContactMinisterOutput>(`/api/public/app-conversation`, input);
+}
+
+export interface ContactShotPosterInput {
+  id: string;
+  body: string;
+}
+export interface ContactShotPosterOutput {
+  conversationId: string;
+}
+export function contactShotPoster(input: ContactShotPosterInput): Promise<ContactShotPosterOutput> {
+  return api.post<ContactShotPosterOutput>(`/api/public/app-shot-contact`, input);
 }
 
 export interface CreateChurchInput {
@@ -957,6 +984,11 @@ export interface ListMyUploadsOutput {
     mine: boolean;
     waiting: boolean;
     postedAt: string;
+    authorPhotoUrl: string | null;
+    amens: number;
+    amened: boolean;
+    comments: number;
+    onHome: boolean;
     state: string;
   }[];
   freeItems: {
@@ -1034,9 +1066,27 @@ export function listPrayers(input: ListPrayersInput = {}): Promise<ListPrayersOu
   return api.get<ListPrayersOutput>(`/api/public/app-prayers` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface ListShotCommentsInput {
+  id: string;
+}
+export interface ListShotCommentsOutput {
+  comments: {
+    id: string;
+    author: string;
+    body: string;
+    createdAt: string;
+    mine: boolean;
+    canRemove: boolean;
+  }[];
+}
+export function listShotComments(input: ListShotCommentsInput): Promise<ListShotCommentsOutput> {
+  return api.get<ListShotCommentsOutput>(`/api/public/app-shot-comments` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface ListShotsInput {
   zip?: string;
   id?: string;
+  person?: string;
 }
 export interface ListShotsOutput {
   shots: {
@@ -1052,6 +1102,11 @@ export interface ListShotsOutput {
     mine: boolean;
     waiting: boolean;
     postedAt: string;
+    authorPhotoUrl: string | null;
+    amens: number;
+    amened: boolean;
+    comments: number;
+    onHome: boolean;
   }[];
 }
 export function listShots(input: ListShotsInput = {}): Promise<ListShotsOutput> {
@@ -1187,8 +1242,18 @@ export function removeShot(input: RemoveShotInput): Promise<RemoveShotOutput> {
   return api.delete<RemoveShotOutput>(`/api/public/app-shots` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface RemoveShotCommentInput {
+  id: string;
+}
+export interface RemoveShotCommentOutput {
+  ok: boolean;
+}
+export function removeShotComment(input: RemoveShotCommentInput): Promise<RemoveShotCommentOutput> {
+  return api.delete<RemoveShotCommentOutput>(`/api/public/app-shot-comments` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface ReportPostInput {
-  kind: "ministry" | "need" | "prayer" | "free" | "comment" | "freeComment" | "shot";
+  kind: "ministry" | "need" | "prayer" | "free" | "comment" | "freeComment" | "shot" | "shotComment";
   id: string;
   reason: "unsafe" | "harassment" | "scam" | "spam" | "other";
   details: string;
@@ -1314,6 +1379,18 @@ export function setFriend(input: SetFriendInput): Promise<SetFriendOutput> {
   return api.patch<SetFriendOutput>(`/api/public/app-friends`, input).then((data) => _knownEnums(data, {"props":{"friend":{"enum":["none","requested","incoming","friends"]}}}) as SetFriendOutput);
 }
 
+export interface SetShotAmenInput {
+  id: string;
+  on: boolean;
+}
+export interface SetShotAmenOutput {
+  amens: number;
+  amened: boolean;
+}
+export function setShotAmen(input: SetShotAmenInput): Promise<SetShotAmenOutput> {
+  return api.post<SetShotAmenOutput>(`/api/public/app-shot-amen`, input);
+}
+
 export interface StartChurchVideoInput {
   id: string;
   type: "video/mp4" | "video/quicktime";
@@ -1357,6 +1434,7 @@ export interface SubmitShotInput {
   city?: string;
   zip?: string;
   seconds: number;
+  onHome?: boolean;
   cover?: string;
 }
 export interface SubmitShotOutput {
@@ -1372,6 +1450,11 @@ export interface SubmitShotOutput {
   mine: boolean;
   waiting: boolean;
   postedAt: string;
+  authorPhotoUrl: string | null;
+  amens: number;
+  amened: boolean;
+  comments: number;
+  onHome: boolean;
 }
 export function submitShot(input: SubmitShotInput): Promise<SubmitShotOutput> {
   return api.post<SubmitShotOutput>(`/api/public/app-shots`, input).then((data) => _knownEnums(data, {"props":{"kind":{"enum":["tour","concern"]}}}) as SubmitShotOutput);

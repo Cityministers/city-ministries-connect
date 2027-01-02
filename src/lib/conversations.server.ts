@@ -140,10 +140,31 @@ export async function startConversationWithGiver(
   return openThread(userId, item.ownerId, { free_item_id: itemId }, body);
 }
 
+/**
+ * Starts (or reuses) a conversation with the member who posted a shot and sends the first note.
+ * `openShot` reads the shot as the caller, so it is one they may see.
+ */
+export async function startConversationWithShotPoster(
+  supabase: SupabaseClient<Database>,
+  userId: string,
+  shotId: string,
+  body: string,
+): Promise<string> {
+  const { openShot } = await import("./shots.server");
+  const shot = await openShot(supabase, userId, shotId);
+  if (!shot) throw new ConversationError(404, "That video is no longer here.");
+  if (shot.ownerId === userId) throw new ConversationError(400, "This is your own video.");
+  const { blockedBetween } = await import("./blocks.server");
+  if (await blockedBetween(userId, shot.ownerId))
+    throw new ConversationError(403, "You can't message this member.");
+  return openThread(userId, shot.ownerId, { shot_id: shotId }, body);
+}
+
 type Subject =
   | { post_type: PostKind; post_id: string }
   | { event_id: string }
-  | { free_item_id: string };
+  | { free_item_id: string }
+  | { shot_id: string };
 
 /** The thread between two members about one thing, with a new note in it. Callers check blocks first. */
 async function openThread(
@@ -176,7 +197,9 @@ async function openThread(
           ? about.eq("event_id", subject.event_id)
           : "free_item_id" in subject
             ? about.eq("free_item_id", subject.free_item_id)
-            : about.eq("post_type", subject.post_type).eq("post_id", subject.post_id)
+            : "shot_id" in subject
+              ? about.eq("shot_id", subject.shot_id)
+              : about.eq("post_type", subject.post_type).eq("post_id", subject.post_id)
       )
         .limit(1)
         .maybeSingle();
@@ -192,7 +215,9 @@ async function openThread(
           ? { event_id: subject.event_id }
           : "free_item_id" in subject
             ? { free_item_id: subject.free_item_id }
-            : { post_type: subject.post_type, post_id: subject.post_id },
+            : "shot_id" in subject
+              ? { shot_id: subject.shot_id }
+              : { post_type: subject.post_type, post_id: subject.post_id },
       )
       .select("id")
       .single();

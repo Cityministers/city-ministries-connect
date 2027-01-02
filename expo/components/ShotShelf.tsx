@@ -51,7 +51,7 @@ function AddCard() {
 }
 
 /** One shot: a tall picture with its length above and who posted it below. */
-function ShotCard({ shot }: { shot: ShotItem }) {
+function ShotCard({ shot, caption }: { shot: ShotItem; caption?: string }) {
   const colors = useThemeColors();
   const picture = shotPicture(shot);
   const name = shot.mine ? "You" : shot.author || "A neighbor";
@@ -119,7 +119,7 @@ function ShotCard({ shot }: { shot: ShotItem }) {
             color: shot.waiting ? colors.primary : colors.foreground,
           }}
         >
-          {shot.waiting ? "Waiting for approval" : name}
+          {shot.waiting ? "Waiting for approval" : (caption ?? name)}
         </Text>
       </View>
     </Pressable>
@@ -177,6 +177,38 @@ export function ShotShelf({ zip = "" }: { zip?: string }) {
           </Note>
         </View>
       ) : null}
+    </View>
+  );
+}
+
+/** A member's own row of videos on their profile; nothing at all when they have none. */
+export function PersonShots({ person }: { person: string }) {
+  const colors = useThemeColors();
+  const { shots } = useShots("", "", person);
+  if (!shots?.length) return null;
+  return (
+    <View className="gap-item">
+      <Text
+        accessibilityRole="header"
+        style={{
+          fontFamily: fonts.display,
+          fontSize: 22,
+          lineHeight: 28,
+          color: colors.foreground,
+        }}
+      >
+        Videos
+      </Text>
+      <FlatList
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        data={shots}
+        keyExtractor={(item) => item.id}
+        // Reaches past the page's side padding so cards slide off the screen edge.
+        style={{ marginHorizontal: -20 }}
+        contentContainerStyle={{ paddingHorizontal: 20, gap: 10 }}
+        renderItem={({ item }) => <ShotCard shot={item} caption={item.title} />}
+      />
     </View>
   );
 }

@@ -40,12 +40,13 @@ function EventCard({ item }: { item: EventItem }) {
           <CalendarHeart size={44} color={colors.mutedForeground} strokeWidth={1.5} />
         </View>
       )}
-      <View className="min-h-[76px] justify-center p-inset">
+      <View className="min-h-[52px] justify-center p-inset">
         <Text
+          numberOfLines={1}
           style={{
             fontFamily: fonts.display,
-            fontSize: 20,
-            lineHeight: 26,
+            fontSize: 17,
+            lineHeight: 22,
             color: colors.foreground,
           }}
         >
@@ -115,7 +116,7 @@ export function EventShelf({ zip = "" }: { zip?: string }) {
         </View>
       ) : waiting && !samples ? (
         <View
-          className="mx-margin h-[224px] rounded-control bg-muted"
+          className="mx-margin h-[200px] rounded-control bg-muted"
           accessibilityLabel="Loading events"
         />
       ) : items.length === 0 ? (

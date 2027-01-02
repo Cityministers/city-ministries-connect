@@ -7,6 +7,7 @@ import { KindIcon } from "@/components/KindIcon";
 import { Choice, symbol } from "@/components/PersonActions";
 import { useToast } from "@/components/ui/Toast";
 import { useEventAmen } from "@/lib/event-amen";
+import { counted } from "@/lib/counts";
 import { useHome } from "@/lib/home";
 import { getCommunityEvent, cancelCommunityEvent } from "@/lib/api.gen";
 import { eventShare, eventWhen, sampleEvents, type EventItem } from "@/lib/events";
@@ -46,14 +47,14 @@ function EventButtons({
       )}
       <View className="flex-row flex-wrap gap-stack">
         <Choice
-          label={amen.amens > 0 ? `Amen · ${amen.amens}` : "Amen"}
+          label={counted("Amen", amen.amens)}
           hint={amen.amened ? "You said Amen. Tap to take it back" : undefined}
           on={amen.amened}
           icon={(color) => <KindIcon kind="prayers" size={22} color={color} />}
           onPress={amen.toggle}
         />
         <Choice
-          label={comments > 0 ? `Comment · ${comments}` : "Comment"}
+          label={counted("Comment", comments)}
           icon={symbol("bubble.left")}
           onPress={onComment}
         />

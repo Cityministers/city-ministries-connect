@@ -9,6 +9,7 @@ import { KindIcon } from "@/components/KindIcon";
 import { useToast } from "@/components/ui/Toast";
 import { setAmen, setFollow, setFriend } from "@/lib/api.gen";
 import { goSignIn } from "@/lib/auth-flow";
+import { counted } from "@/lib/counts";
 import { fonts } from "@/lib/kinds";
 import { useTies, type Ties } from "@/lib/people";
 import { symbolProps } from "@/lib/symbols";
@@ -44,11 +45,15 @@ export function Choice({
       style={{ flexBasis: "47%", flexGrow: 1 }}
     >
       {icon(tint)}
+      {/* One line always: the word and its count never split. */}
       <Text
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.8}
         style={{
           fontFamily: fonts.bodyBold,
-          fontSize: 17,
-          lineHeight: 22,
+          fontSize: 15,
+          lineHeight: 20,
           color: tint,
           flexShrink: 1,
           textAlign: "center",
@@ -197,7 +202,7 @@ export function PersonActions({
       />
       <View className="flex-row flex-wrap gap-stack">
         <Choice
-          label={ties.amens > 0 ? `Amen · ${ties.amens}` : "Amen"}
+          label={counted("Amen", ties.amens)}
           hint={ties.amened ? "You said Amen. Tap to take it back" : undefined}
           on={ties.amened}
           icon={(color) => <KindIcon kind="prayers" size={22} color={color} />}

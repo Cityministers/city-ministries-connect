@@ -60,10 +60,13 @@ function NoticeRow({ notice }: { notice: Notice }) {
   const chat = /^messages\/([0-9a-f-]{36})$/.exec(notice.opens)?.[1];
   const event = /^events\/([0-9a-f-]{36})$/.exec(notice.opens)?.[1];
   const free = /^free\/([0-9a-f-]{36})$/.exec(notice.opens)?.[1];
+  const shot = /^shots\/([0-9a-f-]{36})$/.exec(notice.opens)?.[1];
   const place = event
     ? "the event"
     : free
       ? "the free item"
+    : shot
+      ? "the video"
     : church
       ? "the church's page"
       : chat
@@ -81,6 +84,8 @@ function NoticeRow({ notice }: { notice: Notice }) {
           ? router.push(`/events/${event}`)
           : free
             ? router.push(`/free-item/${free}`)
+          : shot
+            ? router.push(`/shots/${shot}`)
           : church
             ? router.push(`/church/${church}`)
             : chat

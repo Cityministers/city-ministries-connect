@@ -36,7 +36,7 @@ export const Route = createFileRoute("/api/public/app-messages")({
           const [convos, others, msgs] = await Promise.all([
             supabase
               .from("conversations")
-              .select("id, post_type, post_id, event_id, free_item_id, last_message_at")
+              .select("id, post_type, post_id, event_id, free_item_id, shot_id, last_message_at")
               .in("id", ids)
               .order("last_message_at", { ascending: false })
               .order("id", { ascending: true })
@@ -95,6 +95,15 @@ export const Route = createFileRoute("/api/public/app-messages")({
             for (const item of items ?? []) titleByPost.set(item.id, item.title);
           }
 
+          const shotIds = convos.data.filter((c) => c.shot_id).map((c) => c.shot_id!);
+          if (shotIds.length > 0) {
+            const { data: shots } = await supabase
+              .from("neighborhood_videos")
+              .select("id, title")
+              .in("id", shotIds);
+            for (const shot of shots ?? []) titleByPost.set(shot.id, shot.title);
+          }
+
           const { blockedBy } = await import("@/lib/blocks.server");
           const blocked = new Set(await blockedBy(supabase, userId));
 
@@ -112,7 +121,7 @@ export const Route = createFileRoute("/api/public/app-messages")({
                 return {
                   id: c.id,
                   otherName: nameById.get(otherByConvo.get(c.id) ?? "")?.trim() || "A neighbor",
-                  subject: titleByPost.get(c.event_id ?? c.free_item_id ?? c.post_id ?? "") ?? "",
+                  subject: titleByPost.get(c.event_id ?? c.free_item_id ?? c.shot_id ?? c.post_id ?? "") ?? "",
                   lastMessage: last?.body ?? "",
                   lastMessageAt: new Date(c.last_message_at).toISOString(),
                   unread: isUnread(theirs, userId, lastRead),

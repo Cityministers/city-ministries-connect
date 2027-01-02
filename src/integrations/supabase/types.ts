@@ -584,6 +584,7 @@ export type Database = {
           last_message_at: string
           post_id: string | null
           post_type: Database["public"]["Enums"]["post_kind"] | null
+          shot_id: string | null
           updated_at: string
         }
         ComputedFields: never
@@ -595,6 +596,7 @@ export type Database = {
           last_message_at?: string
           post_id?: string | null
           post_type?: Database["public"]["Enums"]["post_kind"] | null
+          shot_id?: string | null
           updated_at?: string
         }
         Update: {
@@ -605,6 +607,7 @@ export type Database = {
           last_message_at?: string
           post_id?: string | null
           post_type?: Database["public"]["Enums"]["post_kind"] | null
+          shot_id?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -620,6 +623,13 @@ export type Database = {
             columns: ["free_item_id"]
             isOneToOne: false
             referencedRelation: "church_free_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversations_shot_id_fkey"
+            columns: ["shot_id"]
+            isOneToOne: false
+            referencedRelation: "neighborhood_videos"
             referencedColumns: ["id"]
           },
         ]
@@ -1225,6 +1235,7 @@ export type Database = {
           kind: string
           lat: number
           lng: number
+          on_home: boolean
           owner_id: string
           status: string
           thumbnail_path: string | null
@@ -1244,6 +1255,7 @@ export type Database = {
           kind: string
           lat: number
           lng: number
+          on_home?: boolean
           owner_id: string
           status?: string
           thumbnail_path?: string | null
@@ -1262,6 +1274,7 @@ export type Database = {
           kind?: string
           lat?: number
           lng?: number
+          on_home?: boolean
           owner_id?: string
           status?: string
           thumbnail_path?: string | null
@@ -1770,6 +1783,72 @@ export type Database = {
         }
         Relationships: []
       }
+      shot_amens: {
+        Row: {
+          created_at: string
+          giver_id: string
+          id: string
+          video_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          giver_id: string
+          id?: string
+          video_id: string
+        }
+        Update: {
+          created_at?: string
+          giver_id?: string
+          id?: string
+          video_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shot_amens_video_id_fkey"
+            columns: ["video_id"]
+            isOneToOne: false
+            referencedRelation: "neighborhood_videos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shot_comments: {
+        Row: {
+          author_id: string
+          body: string
+          created_at: string
+          id: string
+          status: string
+          video_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_id: string
+          body: string
+          created_at?: string
+          id?: string
+          status?: string
+          video_id: string
+        }
+        Update: {
+          author_id?: string
+          body?: string
+          created_at?: string
+          id?: string
+          status?: string
+          video_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shot_comments_video_id_fkey"
+            columns: ["video_id"]
+            isOneToOne: false
+            referencedRelation: "neighborhood_videos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       site_content: {
         Row: {
           created_at: string
@@ -2134,6 +2213,14 @@ export type Database = {
         Returns: undefined
       }
       reopen_user_need: { Args: { _need_id: string }; Returns: undefined }
+      shot_counts: {
+        Args: { ids: string[] }
+        Returns: {
+          amens: number
+          comments: number
+          video_id: string
+        }[]
+      }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"

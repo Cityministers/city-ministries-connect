@@ -32,9 +32,50 @@ export const Shot = z.object({
   /** The caller's own shot that is not approved yet; only they see it. */
   waiting: z.boolean(),
   postedAt: z.iso.datetime({ offset: true }),
+  /** The poster's picture, for signed-in members only; it names the shot, never the member. */
+  authorPhotoUrl: z.string().nullable(),
+  amens: z.number(),
+  /** The caller said Amen. */
+  amened: z.boolean(),
+  comments: z.number(),
+  /** False for a video that lives on its poster's profile only. */
+  onHome: z.boolean(),
 });
 export const ShotList = z.object({ shots: z.array(Shot) });
-export const ShotsInput = AreaDetailInput;
+export const ShotsInput = AreaDetailInput.extend({
+  /** One of a member's active ministry posts: lists that member's approved videos, as their profile does. */
+  person: z.uuid().optional(),
+});
+
+/** What members can say under a shot, the same room as under a free item. */
+export const SHOT_COMMENT = { min: 1, max: 600 } as const;
+export const ShotAmen = z.object({ id: z.uuid(), on: z.boolean() });
+export const ShotAmens = z.object({ amens: z.number(), amened: z.boolean() });
+export const ShotComment = z.object({
+  id: z.uuid(),
+  author: z.string(),
+  body: z.string(),
+  createdAt: z.iso.datetime({ offset: true }),
+  /** The caller wrote it. */
+  mine: z.boolean(),
+  /** The caller may remove it: its writer, or the shot's poster. */
+  canRemove: z.boolean(),
+});
+export const NewShotComment = z.object({
+  id: z.uuid(),
+  body: z.string().trim().min(SHOT_COMMENT.min).max(SHOT_COMMENT.max),
+});
+export const ShotContact = z.object({ id: z.uuid(), body: z.string().trim().min(1).max(1000) });
+
+/** Photo links name a shot, never its poster's account or storage folder. */
+export function shotAuthorPhotoUrl(shotId: string, requestUrl: string): string {
+  return new URL(`/api/public/shot-author-photo/${shotId}`, requestUrl).href;
+}
+
+/** Whether a shot belongs in the home row: only one its poster chose to show there. */
+export function showsOnHome(onHome: boolean | undefined): boolean {
+  return onHome !== false;
+}
 
 export const NewShotUpload = z.object({ type: z.enum(["video/mp4", "video/quicktime"]) });
 
@@ -47,6 +88,8 @@ export const NewShot = z.object({
   city: z.string().trim().max(120).optional(),
   zip: z.string().trim().max(20).optional(),
   seconds: z.number().int().min(SHOT_LIMITS.seconds.min).max(SHOT_LIMITS.seconds.max),
+  /** Left out or true: also in the home row. False: on the poster's profile only. */
+  onHome: z.boolean().optional(),
   /** A still from the video as base64 JPEG, when the phone could make one. */
   cover: z
     .string()

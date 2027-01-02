@@ -18,6 +18,7 @@ import {
   useFreeAmen,
   useFreeItems,
 } from "@/lib/free";
+import { counted } from "@/lib/counts";
 import { useHome } from "@/lib/home";
 import { fonts } from "@/lib/kinds";
 import { eventLimits } from "@/lib/limits";
@@ -145,14 +146,14 @@ function FreeItem({ item, onTaken }: { item: Shown; onTaken: () => void }) {
         )}
         <View className="flex-row flex-wrap gap-stack">
           <Choice
-            label={amen.amens > 0 ? `Amen · ${amen.amens}` : "Amen"}
+            label={counted("Amen", amen.amens)}
             hint={amen.amened ? "You said Amen. Tap to take it back" : undefined}
             on={amen.amened}
             icon={(color) => <KindIcon kind="prayers" size={22} color={color} />}
             onPress={amen.toggle}
           />
           <Choice
-            label={comments > 0 ? `Comment · ${comments}` : "Comment"}
+            label={counted("Comment", comments)}
             icon={symbol("bubble.left")}
             onPress={() => commentBox.current?.focus()}
           />

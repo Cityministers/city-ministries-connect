@@ -2,7 +2,7 @@ import { Image } from "expo-image";
 import { router } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, Switch, Text, View } from "react-native";
 
 import { AuthGate } from "@/components/AuthGate";
 import { Action, Field, FormScreen, Heading, Note, TextLink } from "@/components/Form";
@@ -32,6 +32,7 @@ function ShotForm() {
   const [city, setCity] = useState("");
   const [zip, setZip] = useState("");
   const [placed, setPlaced] = useState(false);
+  const [onHome, setOnHome] = useState(true);
   const [busy, setBusy] = useState(false);
   const [tried, setTried] = useState(false);
   const [error, setError] = useState("");
@@ -90,6 +91,7 @@ function ShotForm() {
         city: city.trim(),
         zip: zip.trim(),
         seconds: chosen.seconds,
+        onHome,
         ...(chosen.cover ? { cover: chosen.cover.base64 } : {}),
       });
       toast.show({
@@ -117,7 +119,7 @@ function ShotForm() {
   const label = { fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 22 } as const;
   return (
     <FormScreen>
-      <Heading>Add a shot</Heading>
+      <Heading>Post a video</Heading>
       <Note>
         A shot is a video of 1 to 3 minutes showing your neighborhood or something it needs. Our
         team looks at each one before it appears.
@@ -245,6 +247,23 @@ function ShotForm() {
         maxLength={limits.zip}
         autoCapitalize="characters"
       />
+
+      <View className="min-h-[56px] flex-row items-center gap-item rounded-control bg-secondary px-inset py-stack">
+        <View className="flex-1">
+          <Note tone="plain">Also show on the home page</Note>
+          <Note>
+            {onHome
+              ? "It appears in the home page's Shots row and on your profile."
+              : "It appears on your profile only."}
+          </Note>
+        </View>
+        <Switch
+          accessibilityLabel="Also show on the home page"
+          value={onHome}
+          onValueChange={setOnHome}
+          trackColor={{ true: colors.primary }}
+        />
+      </View>
 
       {error ? <Note tone="error">{error}</Note> : null}
       <Action label="Send for approval" busy={busy} onPress={() => void send()} />

@@ -204,6 +204,7 @@ type Row =
   | { key: string; type: "shot"; shot: MyShot }
   | { key: string; type: "free"; item: MyFreeItem }
   | { key: string; type: "title"; title: string }
+  | { key: string; type: "action" }
   | { key: string; type: "note"; note: "posts" | "shots" | "free" };
 
 function Account({ me }: { me: Me }) {
@@ -404,6 +405,7 @@ function Account({ me }: { me: Me }) {
       ? posts.map((post): Row => ({ key: `${post.kind}-${post.id}`, type: "post", post }))
       : [{ key: "posts-note", type: "note", note: "posts" } satisfies Row]),
     { key: "shots-title", type: "title", title: "Your videos" },
+    { key: "shots-post", type: "action" },
     ...(shots.length
       ? shots.map((shot): Row => ({ key: `shot-${shot.id}`, type: "shot", shot }))
       : [{ key: "shots-note", type: "note", note: "shots" } satisfies Row]),
@@ -431,12 +433,18 @@ function Account({ me }: { me: Me }) {
           {row.title}
         </Text>
       );
+    if (row.type === "action")
+      return (
+        <View className="px-margin pb-item">
+          <Action label="Post a video" kind="quiet" onPress={() => router.push("/shots/new")} />
+        </View>
+      );
     if (row.type === "note")
       return row.note === "posts"
         ? postsNote
         : uploadsNote(
             row.note === "shots"
-              ? "Videos you post will appear here, where you can delete them."
+              ? "Videos you post will appear here and on your profile, where you can delete them."
               : "Free items you offer will appear here, where you can mark them taken or delete them.",
           );
     if (row.type === "shot") {

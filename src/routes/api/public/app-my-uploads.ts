@@ -12,7 +12,7 @@ export const Route = createFileRoute("/api/public/app-my-uploads")({
         name: "listMyUploads",
         summary: "The member's own shots and free items, for their account page.",
         output: MyUploads,
-        handler: async ({ supabase, userId }) => {
+        handler: async ({ supabase, userId, request }) => {
           const { SHOT_COLUMNS, showShots } = await import("@/lib/shots.server");
           const [videos, free] = await Promise.all([
             supabase
@@ -35,7 +35,7 @@ export const Route = createFileRoute("/api/public/app-my-uploads")({
           if (free.error) throw free.error;
 
           const stateById = new Map(videos.data.map((row) => [row.id, row.status]));
-          const shots = (await showShots(supabase, userId, videos.data)).map((shot) => ({
+          const shots = (await showShots(supabase, userId, videos.data, request.url)).map((shot) => ({
             ...shot,
             state: stateById.get(shot.id) ?? "pending",
           }));

@@ -12,7 +12,7 @@ export type NeighborhoodVideo = {
   city: string; zip: string; country: string; lat: number; lng: number; duration: number; status: string;
   createdAt: string; author: string; videoUrl: string | null; thumbnailUrl: string | null;
 };
-type VideoRow = Omit<Database["public"]["Tables"]["neighborhood_videos"]["Row"], "updated_at">;
+type VideoRow = Omit<Database["public"]["Tables"]["neighborhood_videos"]["Row"], "updated_at" | "on_home">;
 
 function publicClient() {
   const key = process.env["SUPABASE_PUBLISHABLE_KEY"]!;
@@ -47,7 +47,7 @@ async function decorate(rows: VideoRow[]): Promise<NeighborhoodVideo[]> {
 }
 
 export const listNeighborhoodVideos = createServerFn({ method: "GET" }).handler(async () => {
-  const { data, error } = await publicClient().from("neighborhood_videos").select(select).eq("status", "approved").order("created_at", { ascending: false }).limit(100);
+  const { data, error } = await publicClient().from("neighborhood_videos").select(select).eq("status", "approved").eq("on_home", true).order("created_at", { ascending: false }).limit(100);
   if (error) throw error;
   return decorate(data ?? []);
 });

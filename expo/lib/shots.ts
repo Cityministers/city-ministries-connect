@@ -1,7 +1,9 @@
 import { useFocusEffect } from "expo-router";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
-import { listShots, type ListShotsOutput } from "@/lib/api.gen";
+import { useToast } from "@/components/ui/Toast";
+import { listShots, setShotAmen, type ListShotsOutput } from "@/lib/api.gen";
+import { goSignIn } from "@/lib/auth-flow";
 import { useSession } from "@/lib/supabase-auth";
 import { SHOW_SAMPLES } from "./samples";
 
@@ -92,15 +94,27 @@ export function sampleShots(): ShotItem[] {
     mine: false,
     waiting: false,
     postedAt: new Date().toISOString(),
+    authorPhotoUrl: null,
+    amens: 5 + i * 7,
+    amened: false,
+    comments: SAMPLE_SHOT_COMMENTS.length,
+    onHome: true,
     sample: true,
   }));
 }
+export const SAMPLE_SHOT_COMMENTS = [
+  { id: "sample-shot-a", author: "Naomi P.", body: "Love seeing our neighborhood like this." },
+  { id: "sample-shot-b", author: "Caleb W.", body: "Thank you for sharing. Praying for your street!" },
+];
 export function sampleShot(id: string | undefined): ShotItem | undefined {
   return SHOW_SHOT_SAMPLES ? sampleShots().find((shot) => shot.id === id) : undefined;
 }
 
-/** Approved shots, newest first; with `zip` only that area, with `id` only that one. */
-export function useShots(zip = "", id = "") {
+/**
+ * Approved shots, newest first; with `zip` only that area, with `id` only that one, with `person`
+ * (one of a member's ministries) that member's videos, profile-only ones included.
+ */
+export function useShots(zip = "", id = "", person = "") {
   const { session, loading } = useSession();
   const [shots, setShots] = useState<ShotItem[] | undefined>(undefined);
   const [failed, setFailed] = useState(false);
@@ -110,7 +124,7 @@ export function useShots(zip = "", id = "") {
     useCallback(() => {
       let live = true;
       if (loading || skip) return;
-      void listShots(id ? { id } : zip ? { zip } : {})
+      void listShots(id ? { id } : person ? { person } : zip ? { zip } : {})
         .then((result) => {
           if (!live) return;
           setShots(result.shots);
@@ -122,7 +136,7 @@ export function useShots(zip = "", id = "") {
       return () => {
         live = false;
       };
-    }, [session?.user.id, loading, zip, id, ticket, skip]),
+    }, [session?.user.id, loading, zip, id, person, ticket, skip]),
   );
   return {
     shots,
@@ -132,4 +146,41 @@ export function useShots(zip = "", id = "") {
       setTicket((n) => n + 1);
     },
   };
+}
+
+/**
+ * A shot's Amen: shown at once, then settled with the server. A visitor is sent to sign in; a sample
+ * keeps its Amen on the screen only.
+ */
+export function useShotAmen(shot: { id: string; amens: number; amened: boolean; sample?: boolean }) {
+  const { session } = useSession();
+  const toast = useToast();
+  const [state, setState] = useState({ amens: shot.amens, amened: shot.amened });
+  const ticket = useRef(0);
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
+  useEffect(() => {
+    ticket.current++;
+    setState({ amens: shot.amens, amened: shot.amened });
+  }, [shot.id, shot.amens, shot.amened]);
+
+  function toggle() {
+    if (!shot.sample && !session) return goSignIn(`/shots/${shot.id}`);
+    const before = state;
+    const on = !before.amened;
+    setState({ amened: on, amens: Math.max(0, before.amens + (on ? 1 : -1)) });
+    if (shot.sample) return;
+    const mine = ++ticket.current;
+    // One after another: a quick on-then-off must not reach the server out of order.
+    const sent = queue.current.then(() => setShotAmen({ id: shot.id, on }));
+    queue.current = sent.catch(() => undefined);
+    sent
+      .then((answer) => {
+        if (mine === ticket.current) setState(answer);
+      })
+      .catch(() => {
+        if (mine === ticket.current) setState(before);
+        toast.show({ message: "That didn't go through. Check your connection and try again." });
+      });
+  }
+  return { ...state, toggle };
 }

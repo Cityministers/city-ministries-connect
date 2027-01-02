@@ -37,7 +37,7 @@ export function NeedIconPicker({
       ) : ways.length === 0 ? (
         <View className="flex-row gap-stack" accessibilityLabel="Loading icons">
           {[0, 1, 2].map((i) => (
-            <View key={i} className="h-[132px] w-[108px] rounded-control bg-muted" />
+            <View key={i} className="h-[132px] w-[120px] rounded-control bg-muted" />
           ))}
         </View>
       ) : (
@@ -59,7 +59,7 @@ export function NeedIconPicker({
                 role="radio"
                 aria-checked={on}
                 accessibilityLabel={item.label}
-                className="min-h-[132px] w-[108px] items-center gap-inline rounded-control px-inline py-stack active:opacity-70"
+                className="min-h-[132px] w-[120px] items-center gap-inline rounded-control px-inline py-stack active:opacity-70"
                 style={{
                   borderWidth: 2,
                   borderColor: on ? colors.primary : colors.border,
@@ -71,8 +71,8 @@ export function NeedIconPicker({
                   numberOfLines={3}
                   style={{
                     fontFamily: on ? fonts.bodyBold : fonts.body,
-                    fontSize: 15,
-                    lineHeight: 19,
+                    fontSize: 14,
+                    lineHeight: 18,
                     textAlign: "center",
                     color: colors.foreground,
                   }}

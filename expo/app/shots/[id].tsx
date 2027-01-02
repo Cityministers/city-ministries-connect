@@ -3,25 +3,45 @@ import { router, useLocalSearchParams } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import * as WebBrowser from "expo-web-browser";
 import { useEffect, useRef, useState } from "react";
-import { Pressable, Share, Text, View } from "react-native";
+import { Pressable, Share, Text, View, type TextInputInstance } from "react-native";
+
+import { Comments } from "@/components/Comments";
 
 import { Action, FormScreen, Note, TextLink } from "@/components/Form";
+import { KindIcon } from "@/components/KindIcon";
+import { MinisterFace } from "@/components/MinisterShelf";
 import { Choice, symbol } from "@/components/PersonActions";
 import { shotPicture } from "@/components/ShotShelf";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
-import { removeShot } from "@/lib/api.gen";
+import { addShotComment, listShotComments, removeShot, removeShotComment } from "@/lib/api.gen";
+import { counted } from "@/lib/counts";
 import { useHome } from "@/lib/home";
 import { fonts } from "@/lib/kinds";
-import { sampleShot, shotKind, shotLength, useShots, type ShotItem } from "@/lib/shots";
+import { eventLimits } from "@/lib/limits";
+import {
+  SAMPLE_SHOT_COMMENTS,
+  sampleShot,
+  shotKind,
+  shotLength,
+  useShotAmen,
+  useShots,
+  type ShotItem,
+} from "@/lib/shots";
 import { symbolProps } from "@/lib/symbols";
 import { radius, useThemeColors } from "@/lib/theme";
 
-/** One shot: its picture with Play, what it is, who posted it, then Share, with Report and Block last. */
+/**
+ * One shot, laid out like a post on the website: its picture with Play, what it is, who posted it,
+ * then Message, Amen, Comment and Share, the comments, and Report and Block last.
+ */
 function Shot({ shot }: { shot: ShotItem }) {
   const colors = useThemeColors();
   const toast = useToast();
   const home = useHome();
+  const amen = useShotAmen(shot);
+  const commentBox = useRef<TextInputInstance>(null);
+  const [comments, setComments] = useState(shot.comments);
   const [more, setMore] = useState(false);
   const [removing, setRemoving] = useState(false);
   const picture = shotPicture(shot);
@@ -127,23 +147,52 @@ function Shot({ shot }: { shot: ShotItem }) {
       {shot.waiting ? (
         <Note>Waiting for approval. Only you can see this shot until it is approved.</Note>
       ) : null}
-      <View>
-        <Text style={{ ...line, color: colors.mutedForeground }}>Posted by</Text>
-        <Text
-          style={{
-            fontFamily: fonts.bodyBold,
-            fontSize: 19,
-            lineHeight: 25,
-            color: colors.foreground,
-          }}
-        >
-          {shot.mine ? "You" : shot.author || "A neighbor"}
-        </Text>
+      <View className="flex-row items-center gap-item">
+        <MinisterFace url={shot.authorPhotoUrl} size={52} />
+        <View className="flex-1">
+          <Text style={{ ...line, color: colors.mutedForeground }}>Posted by</Text>
+          <Text
+            style={{
+              fontFamily: fonts.bodyBold,
+              fontSize: 19,
+              lineHeight: 25,
+              color: colors.foreground,
+            }}
+          >
+            {shot.mine ? "You" : shot.author || "A neighbor"}
+          </Text>
+        </View>
       </View>
       <View className="gap-stack">
-        <Action label={`Play video · ${shotLength(shot.seconds)}`} onPress={play} />
+        {shot.mine || shot.waiting ? null : (
+          <Action
+            label="Message"
+            onPress={() =>
+              shot.sample
+                ? sampleOnly("Messages work")
+                : router.push({ pathname: "/shots/contact/[id]", params: { id: shot.id } })
+            }
+          />
+        )}
+        <Action
+          label={`Play video · ${shotLength(shot.seconds)}`}
+          kind={shot.mine || shot.waiting ? undefined : "quiet"}
+          onPress={play}
+        />
         {shot.waiting ? null : (
           <View className="flex-row flex-wrap gap-stack">
+            <Choice
+              label={counted("Amen", amen.amens)}
+              hint={amen.amened ? "You said Amen. Tap to take it back" : undefined}
+              on={amen.amened}
+              icon={(color) => <KindIcon kind="prayers" size={22} color={color} />}
+              onPress={amen.toggle}
+            />
+            <Choice
+              label={counted("Comment", comments)}
+              icon={symbol("bubble.left")}
+              onPress={() => commentBox.current?.focus()}
+            />
             <Choice
               label="Share"
               icon={symbol("square.and.arrow.up")}
@@ -152,6 +201,24 @@ function Shot({ shot }: { shot: ShotItem }) {
           </View>
         )}
       </View>
+      {shot.waiting ? null : (
+        <Comments
+          inputRef={commentBox}
+          onCount={setComments}
+          of={{
+            id: shot.id,
+            sample: Boolean(shot.sample),
+            noun: "video",
+            path: `/shots/${shot.id}`,
+            reportKind: "shotComment",
+            samples: SAMPLE_SHOT_COMMENTS,
+            max: eventLimits.comment.max,
+            list: (id) => listShotComments({ id }).then((r) => r.comments),
+            add: (id, body) => addShotComment({ id, body }),
+            remove: (id) => removeShotComment({ id }),
+          }}
+        />
+      )}
       {shot.mine ? (
         <Action
           label="Remove my shot"

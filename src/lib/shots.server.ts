@@ -4,14 +4,15 @@ import type { Database } from "@/integrations/supabase/types";
 
 import { photoType } from "./api-schemas/app-church";
 import { placeLabel } from "./api-schemas/app-feed";
-import { ownShotFile, SHOT_LIMITS } from "./api-schemas/app-shots";
+import { ownAvatarPath } from "./api-schemas/app-ministers";
+import { ownShotFile, SHOT_LIMITS, shotAuthorPhotoUrl } from "./api-schemas/app-shots";
 
 type Db = SupabaseClient<Database>;
 
 /** The website's neighborhood videos: private files, shown through short-lived signed addresses. */
 export const SHOT_BUCKET = "neighborhood-videos";
 export const SHOT_COLUMNS =
-  "id, owner_id, kind, title, description, city, zip, video_path, thumbnail_path, duration_seconds, status, created_at" as const;
+  "id, owner_id, kind, title, description, city, zip, video_path, thumbnail_path, duration_seconds, status, created_at, on_home" as const;
 
 export type ShotRow = Pick<
   Database["public"]["Tables"]["neighborhood_videos"]["Row"],
@@ -27,20 +28,36 @@ export type ShotRow = Pick<
   | "duration_seconds"
   | "status"
   | "created_at"
+  | "on_home"
 >;
 
 /**
  * What the phone shows for rows the caller could already read. Names are read as the caller, so a
  * visitor gets none; only files in each owner's own folder are signed.
  */
-export async function showShots(supabase: Db, userId: string | null, rows: ShotRow[]) {
+export async function showShots(
+  supabase: Db,
+  userId: string | null,
+  rows: ShotRow[],
+  requestUrl: string,
+) {
   if (rows.length === 0) return [];
   const owners = [...new Set(rows.map((row) => row.owner_id))];
   const { data: profiles } = await supabase
     .from("profiles")
-    .select("id, display_name")
+    .select("id, display_name, avatar_url")
     .in("id", owners);
   const names = new Map((profiles ?? []).map((p) => [p.id, p.display_name?.trim() || null]));
+  const faced = new Set(
+    (profiles ?? []).filter((p) => ownAvatarPath(p.id, p.avatar_url)).map((p) => p.id),
+  );
+  const ids = rows.map((row) => row.id);
+  const counts = await shotCounts(ids);
+  // Read as the member: the database returns only their own Amens.
+  const { data: mine } = userId
+    ? await supabase.from("shot_amens").select("video_id").in("video_id", ids)
+    : { data: [] };
+  const amened = new Set((mine ?? []).map((a) => a.video_id));
 
   const paths = [
     ...new Set(
@@ -73,7 +90,46 @@ export async function showShots(supabase: Db, userId: string | null, rows: ShotR
     mine: row.owner_id === userId,
     waiting: row.status !== "approved",
     postedAt: new Date(row.created_at).toISOString(),
+    // Pictures are for signed-in members, as in People offering to serve.
+    authorPhotoUrl:
+      userId && faced.has(row.owner_id) ? shotAuthorPhotoUrl(row.id, requestUrl) : null,
+    amens: counts.get(row.id)?.amens ?? 0,
+    amened: amened.has(row.id),
+    comments: counts.get(row.id)?.comments ?? 0,
+    onHome: row.on_home,
   }));
+}
+
+/** Amen and comment totals only; no member's Amen is read out. */
+export async function shotCounts(
+  ids: string[],
+): Promise<Map<string, { amens: number; comments: number }>> {
+  const counts = new Map<string, { amens: number; comments: number }>();
+  if (ids.length === 0) return counts;
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data, error } = await supabaseAdmin.rpc("shot_counts", { ids });
+  if (error) throw error;
+  for (const row of data) counts.set(row.video_id, { amens: row.amens, comments: row.comments });
+  return counts;
+}
+
+/** An approved shot the caller may see and has not blocked the poster of, or null. */
+export async function openShot(
+  supabase: Db,
+  userId: string | null,
+  id: string,
+): Promise<{ id: string; ownerId: string; title: string } | null> {
+  const { data, error } = await supabase
+    .from("neighborhood_videos")
+    .select("id, owner_id, title")
+    .eq("id", id)
+    .eq("status", "approved")
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+  const { blockedBy } = await import("@/lib/blocks.server");
+  if ((await blockedBy(supabase, userId)).includes(data.owner_id)) return null;
+  return { id: data.id, ownerId: data.owner_id, title: data.title };
 }
 
 /** Whether the member's upload really arrived in their folder and is small enough. */

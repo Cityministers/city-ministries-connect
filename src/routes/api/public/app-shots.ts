@@ -12,6 +12,7 @@ import {
   shotHasPlace,
   ShotList,
   ShotsInput,
+  showsOnHome,
 } from "@/lib/api-schemas/app-shots";
 import { apiDelete, apiError, apiGet, apiHandlers, apiPost, apiPut } from "@/lib/api-route";
 
@@ -23,7 +24,7 @@ export const Route = createFileRoute("/api/public/app-shots")({
         public: true,
         input: ShotsInput,
         output: ShotList,
-        handler: async ({ input, supabase, userId }) => {
+        handler: async ({ input, supabase, userId, request }) => {
           const { SHOT_COLUMNS, showShots } = await import("@/lib/shots.server");
           // A signed-in member never sees someone they blocked.
           const { blockedBy } = await import("@/lib/blocks.server");
@@ -38,13 +39,33 @@ export const Route = createFileRoute("/api/public/app-shots")({
             if (hidden) lookup = lookup.not("owner_id", "in", hidden);
             const { data, error } = await lookup.maybeSingle();
             if (error) throw error;
-            return { shots: await showShots(supabase, userId, data ? [data] : []) };
+            return { shots: await showShots(supabase, userId, data ? [data] : [], request.url) };
           }
 
+          // One member's videos, as their profile lists them: home or profile-only alike.
+          if (input.person) {
+            const { ministerOwner } = await import("@/lib/people.server");
+            const ownerId = await ministerOwner(supabase, input.person);
+            const { blockedBy: blocks } = await import("@/lib/blocks.server");
+            if (!ownerId || (await blocks(supabase, userId)).includes(ownerId)) return { shots: [] };
+            const { data, error } = await supabase
+              .from("neighborhood_videos")
+              .select(SHOT_COLUMNS)
+              .eq("owner_id", ownerId)
+              .eq("status", "approved")
+              .order("created_at", { ascending: false })
+              .order("id", { ascending: true })
+              .limit(SHOT_LIMITS.shelf);
+            if (error) throw error;
+            return { shots: await showShots(supabase, userId, data, request.url) };
+          }
+
+          // The home row: only videos their posters chose to show there.
           let query = supabase
             .from("neighborhood_videos")
             .select(SHOT_COLUMNS)
-            .eq("status", "approved");
+            .eq("status", "approved")
+            .eq("on_home", true);
           if (hidden) query = query.not("owner_id", "in", hidden);
           const zip = areaZip(input.zip);
           if (zip) query = query.ilike("zip", `${zip}%`);
@@ -62,12 +83,13 @@ export const Route = createFileRoute("/api/public/app-shots")({
               .select(SHOT_COLUMNS)
               .eq("owner_id", userId)
               .eq("status", "pending")
+              .eq("on_home", true)
               .order("created_at", { ascending: false })
               .limit(SHOT_LIMITS.waiting);
             if (own.error) throw own.error;
             waiting = own.data;
           }
-          return { shots: await showShots(supabase, userId, [...waiting, ...data]) };
+          return { shots: await showShots(supabase, userId, [...waiting, ...data], request.url) };
         },
       }),
       // A video is too large to pass through this server, so the phone sends it straight to storage.
@@ -98,7 +120,7 @@ export const Route = createFileRoute("/api/public/app-shots")({
         name: "submitShot",
         input: NewShot,
         output: Shot,
-        handler: async ({ input, supabase, userId }) => {
+        handler: async ({ input, supabase, userId, request }) => {
           const { removeShotFiles, SHOT_COLUMNS, shotArrived, showShots, storeShotCover } =
             await import("@/lib/shots.server");
           const videoPath = `${userId}/${input.uploadId}`;
@@ -136,6 +158,7 @@ export const Route = createFileRoute("/api/public/app-shots")({
               duration_seconds: input.seconds,
               video_path: videoPath,
               thumbnail_path: coverPath,
+              on_home: showsOnHome(input.onHome),
             })
             .select(SHOT_COLUMNS)
             .single();
@@ -143,7 +166,7 @@ export const Route = createFileRoute("/api/public/app-shots")({
             await removeShotFiles(userId, [videoPath, coverPath]);
             throw error;
           }
-          return (await showShots(supabase, userId, [data]))[0]!;
+          return (await showShots(supabase, userId, [data], request.url))[0]!;
         },
       }),
       apiDelete({
