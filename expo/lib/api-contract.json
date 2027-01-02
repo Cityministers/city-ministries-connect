@@ -6579,7 +6579,7 @@
     "src/lib/church-register.server.ts": "sha256:26bd58c24eaf96293e9f4e858745e56f72ee8defac825fa4725ee65c8c373a30",
     "src/lib/cms.functions.ts": "sha256:feb7ff0698bb2c7b376e6855c6ebdf40e6e93efdf26f91cdbceec8f71bea9ec1",
     "src/lib/contacts.server.ts": "sha256:65d12bf3da8b4ce66e8ba837bbbbeb499fd6191ac8faa7ec618be570220138ff",
-    "src/lib/conversations.server.ts": "sha256:e49fc7b7ff99883935e56b9c945d35bf171f69fdf6ce00136b5d96f36213c93c",
+    "src/lib/conversations.server.ts": "sha256:6797c8f2f3024c70b827e456088e4e0ea68416da4e3ff9689905f74fab14584f",
     "src/lib/country.ts": "sha256:eaa328ab70307aae756b6eaef478ae353c587ff7d350750d3a8d202728870f5a",
     "src/lib/emails/ActivityAlertEmail.tsx": "sha256:025aa6d8b55df6af605ec513d370f0da577c18b1b83ddd652ef4eceeb20465f8",
     "src/lib/events.server.ts": "sha256:c903851dd8817c3cb3be3b90c2d0da294ef9cafe07637ae0f787774e8640e599",
