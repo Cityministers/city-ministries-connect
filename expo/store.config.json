@@ -31,5 +31,13 @@
         "fullDescription": "City Ministers helps believers connect with churches and ministers across their city. It puts local ministry, prayer and generosity in one simple place.\n\nDiscover churches\nBrowse a directory of churches and explore them on a map. Each church has its own page with a ministry board. You can request to join, and church leaders review and approve those requests.\n\nPrayer wall and needs\nSend a prayer request to a church's prayer wall, or post a need and let others respond. Reading and praying for people nearby becomes part of your daily routine.\n\nFree items\nOffer things you no longer need, or claim something that would help you. Each listing shows who is offering it, and you can message them directly.\n\nShort videos\nShare a video of one to three minutes to show what your ministry is doing and invite others to take part.\n\nMinister profiles\nSee what each person is offering to the community, from their time to their skills, and reach out through private messages.\n\nPersonal contacts\nKeep a list of the people you serve, with notes and gift ideas, so that you can remember and care for them well.\n\nSafe and respectful\nReport any post or person, and block accounts you do not want to see. Your blocked list is always one tap away, and notifications keep you up to date on replies and requests.\n\nInstall the app and join the believers serving your city."
       }
     }
+  },
+  "lovable": {
+    "appleAppRecord": {
+      "projectId": "88f94627-527d-40d9-bcec-aba6511ef576",
+      "bundleId": "cityministers.com",
+      "ascAppId": "6855338971",
+      "firstPushedAt": "2027-01-02T05:44:08Z"
+    }
   }
 }
