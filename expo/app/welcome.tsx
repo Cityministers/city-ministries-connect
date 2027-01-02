@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 
 import { AuthGate } from "@/components/AuthGate";
@@ -28,7 +28,10 @@ function Details({ me, next }: { me: Me; next: string | undefined }) {
     try {
       await updateMe({ name: name.trim(), city: city.trim(), zip: zip.trim() });
       await reload();
-      goNext(next);
+      // A new member is offered their home church once; someone registering a church goes straight there.
+      if (!me.onboarded && next !== "/new-church" && next !== "/home-church")
+        router.replace({ pathname: "/home-church", params: { first: "1", ...(next ? { next } : {}) } });
+      else goNext(next);
     } catch {
       setError("We couldn't save your details. Check your connection and try again.");
       setBusy(false);

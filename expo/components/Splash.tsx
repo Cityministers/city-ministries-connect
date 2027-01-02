@@ -23,7 +23,7 @@ import { useSession } from "@/lib/supabase-auth";
 import { useThemeColors } from "@/lib/theme";
 
 const fresco = require("../assets/splash-fresco.jpg");
-// The second page is an ochre fresco wall, like the first page's. The wall and the painting are
+// The ways page is an ochre fresco wall, like the first page's; the last page is the same wall in the dark. The wall and the painting are
 // two pictures: the bare wall covers any screen shape, and the painting's edges fade to nothing
 // over it, so the hands can be sized to the room they have without a seam, a stretch or a crop.
 const plaster = require("../assets/splash-plaster.jpg");
@@ -164,10 +164,13 @@ export function SplashGate({ children }: { children: ReactNode }) {
               <Text
                 accessibilityRole="header"
                 className="px-margin pb-item"
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.8}
                 style={{
                   fontFamily: fonts.display,
-                  fontSize: 36,
-                  lineHeight: 43,
+                  fontSize: 28,
+                  lineHeight: 34,
                   color: colors.parchmentInk,
                 }}
               >
@@ -278,13 +281,18 @@ export function SplashGate({ children }: { children: ReactNode }) {
         </View>
       ) : null}
       {showing && page === "about" ? (
-        <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.plaster }]}>
-          <StatusBar style="dark" />
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.background }]}>
+          <StatusBar style="light" />
           <Image
             source={plaster}
             contentFit="cover"
             accessible={false}
             style={StyleSheet.absoluteFill}
+          />
+          {/* The wall in the dark: the plaster's grain still shows faintly through the ink. */}
+          <View
+            pointerEvents="none"
+            style={[StyleSheet.absoluteFill, { backgroundColor: `${colors.background}E6` }]}
           />
           <ScrollView
             style={{ flex: 1 }}
@@ -298,7 +306,7 @@ export function SplashGate({ children }: { children: ReactNode }) {
                     fontFamily: fonts.display,
                     fontSize: 36,
                     lineHeight: 43,
-                    color: colors.parchmentInk,
+                    color: colors.foreground,
                   }}
                 >
                   {home.data?.headline ?? HEADLINE}
@@ -309,7 +317,7 @@ export function SplashGate({ children }: { children: ReactNode }) {
                       fontFamily: fonts.body,
                       fontSize: 18,
                       lineHeight: 27,
-                      color: colors.parchmentInk,
+                      color: colors.foreground,
                     }}
                   >
                     {home.data.tagline}
@@ -330,6 +338,7 @@ export function SplashGate({ children }: { children: ReactNode }) {
                   accessibilityLabel="Hands washing a foot over a bowl of water."
                   style={{
                     position: "absolute",
+                    opacity: 0.5,
                     width: paintingSide(room, width),
                     height: paintingSide(room, width),
                     left: (width - paintingSide(room, width)) / 2,
@@ -341,19 +350,19 @@ export function SplashGate({ children }: { children: ReactNode }) {
           </ScrollView>
           <View style={{ paddingTop: 8, paddingHorizontal: 20, paddingBottom: insets.bottom + 16 }}>
             <View className="w-full max-w-[440px] gap-item self-center">
-              <InkButton label="Create account" onPress={() => leave("/sign-up")} />
+              <Action label="Create account" onPress={() => leave("/sign-up")} />
               <Pressable
                 onPress={() => leave("church")}
                 accessibilityRole="button"
                 className="min-h-[56px] items-center justify-center rounded-control px-inset active:opacity-70"
-                style={{ borderWidth: 2, borderColor: colors.parchmentInk }}
+                style={{ borderWidth: 2, borderColor: colors.foreground }}
               >
                 <Text
                   style={{
                     fontFamily: fonts.bodyBold,
                     fontSize: 18,
                     lineHeight: 24,
-                    color: colors.parchmentInk,
+                    color: colors.foreground,
                   }}
                 >
                   Register a church
@@ -377,7 +386,7 @@ export function SplashGate({ children }: { children: ReactNode }) {
                         fontFamily: fonts.bodyBold,
                         fontSize: 17,
                         lineHeight: 22,
-                        color: colors.parchmentInk,
+                        color: colors.foreground,
                       }}
                     >
                       {label}

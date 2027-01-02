@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useReducer } from "react";
 
 import { getHomeChurch, setHomeChurch, type GetHomeChurchOutput } from "@/lib/api.gen";
+import { serverWords } from "@/lib/api-words";
 import { useSession } from "@/lib/supabase-auth";
 
 export type HomeChurch = NonNullable<GetHomeChurchOutput["church"]>;
@@ -8,6 +9,7 @@ export type HomeChurch = NonNullable<GetHomeChurchOutput["church"]>;
 // The member's home church, shared by the header's home button, the menu and the chooser.
 let cached: HomeChurch | null | undefined;
 let cachedFor: string | undefined;
+let failed = false;
 const listeners = new Set<() => void>();
 const tell = () => {
   for (const listener of listeners) listener();
@@ -25,9 +27,12 @@ export function useHomeChurch() {
       const { church } = await getHomeChurch();
       cached = church;
       cachedFor = uid;
+      failed = false;
       tell();
     } catch {
-      // The button still opens the chooser, which reads again.
+      // The chooser says so and offers to read again.
+      failed = true;
+      tell();
     }
   }, [uid]);
 
@@ -41,10 +46,14 @@ export function useHomeChurch() {
     if (!loading && uid && cachedFor !== uid) void reload();
   }, [loading, uid, reload]);
 
-  /** Shows the choice at once and puts the old one back when the server refuses. */
+  /**
+   * Shows the choice at once and puts the old one back when the server refuses. Answers "" when saved,
+   * otherwise the sentence to show.
+   */
   const choose = useCallback(
-    async (church: HomeChurch | null): Promise<boolean> => {
-      if (!uid) return false;
+    async (church: HomeChurch | null): Promise<string> => {
+      const sorry = "That didn't save. Check your connection and try again.";
+      if (!uid) return sorry;
       const before = cached;
       cached = church;
       cachedFor = uid;
@@ -52,12 +61,13 @@ export function useHomeChurch() {
       try {
         const saved = await setHomeChurch({ churchId: church?.id ?? null });
         cached = saved.church;
+        failed = false;
         tell();
-        return true;
-      } catch {
+        return "";
+      } catch (problem) {
         cached = before;
         tell();
-        return false;
+        return serverWords(problem) || sorry;
       }
     },
     [uid],
@@ -66,6 +76,8 @@ export function useHomeChurch() {
   return {
     signedIn: Boolean(uid),
     church: uid && cachedFor === uid ? cached : undefined,
+    /** The last read did not come back, so the member's church is unknown. */
+    failed: Boolean(uid) && cachedFor !== uid && failed,
     reload,
     choose,
   };
