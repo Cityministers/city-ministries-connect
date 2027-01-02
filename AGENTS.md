@@ -48,4 +48,4 @@
 - Shot Amens, comments, messages: server-only (`app-shot-*`); `on_home` gates the home row.
 - Uploads pass `media-scan.server.ts`; hearts via `agreements.server.ts`.
 - Message media: private `message-media` bucket under `<conversation id>/`, only via `message-media.server.ts` after its checks.
-- Post `audience` is enforced by restrictive RLS; profile-only posts and `profile_events` read only via `listProfilePosts`. No second FK to `churches` on post tables (breaks embeds).
+- Post `audience` is enforced by restrictive RLS; profile-only posts and `profile_events` read only via `listProfilePosts`. No second FK to `churches` on post tables.
