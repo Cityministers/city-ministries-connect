@@ -30,7 +30,6 @@ function Shot({ shot }: { shot: ShotItem }) {
     toast.show({ message: `This is a sample shot. ${what} on real shots.` });
 
   function play() {
-    if (shot.sample) return sampleOnly("Videos play");
     if (!shot.videoUrl) return toast.show({ message: "This video is unavailable right now." });
     void WebBrowser.openBrowserAsync(shot.videoUrl);
   }
@@ -123,7 +122,7 @@ function Shot({ shot }: { shot: ShotItem }) {
         </Text>
       ) : null}
       {shot.sample ? (
-        <Note>Sample shot with made-up details, for trying out this page.</Note>
+        <Note>Sample shot with made-up details and a short sample video, for trying out this page.</Note>
       ) : null}
       {shot.waiting ? (
         <Note>Waiting for approval. Only you can see this shot until it is approved.</Note>

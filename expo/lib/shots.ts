@@ -17,6 +17,9 @@ export type ShotItem = Omit<Listed, "kind"> & {
 
 export const SHOW_SHOT_SAMPLES = true;
 
+/** Where the sample videos are kept; they go when the samples go. */
+const SAMPLE_VIDEO_HOST = "https://cityministers.com";
+
 const SAMPLES: {
   title: string;
   kind: string;
@@ -25,60 +28,66 @@ const SAMPLES: {
   seconds: number;
   description: string;
   picture: number;
+  video: string;
 }[] = [
   {
     title: "A walk down our street",
     kind: "tour",
     author: "Ruth A.",
     place: "Sample City",
-    seconds: 84,
+    seconds: 10,
     description: "A quick look at the block and the neighbors who make it home.",
     picture: require("../assets/shot-samples/walk.jpg"),
+    video: "/__l5e/assets-v1/efcd8ff5-4a76-45a9-b970-a5e92382b998/walk.mp4",
   },
   {
     title: "Planting day at the garden",
     kind: "tour",
     author: "Priya N.",
     place: "Sample City",
-    seconds: 112,
+    seconds: 10,
     description: "The community garden beds are ready for spring. Come dig with us.",
     picture: require("../assets/shot-samples/garden.jpg"),
+    video: "/__l5e/assets-v1/479dd08e-0385-4e47-9c8b-b502af2b301c/garden.mp4",
   },
   {
     title: "Inside the food pantry",
     kind: "tour",
     author: "Esther K.",
     place: "Sample City",
-    seconds: 96,
+    seconds: 10,
     description: "What a Saturday morning at the pantry looks like.",
     picture: require("../assets/shot-samples/pantry.jpg"),
+    video: "/__l5e/assets-v1/94265b3e-606f-4565-a6c1-1936731856f9/pantry.mp4",
   },
   {
     title: "Fixing Mrs. Lee's porch",
     kind: "tour",
     author: "Marcus R.",
     place: "Sample City",
-    seconds: 147,
+    seconds: 10,
     description: "Two neighbors, one afternoon, and steps that are safe again.",
     picture: require("../assets/shot-samples/porch.jpg"),
+    video: "/__l5e/assets-v1/bd9fd9f7-c98c-4fd8-b730-dc8cd89bc396/porch.mp4",
   },
   {
     title: "This corner needs a light",
     kind: "concern",
     author: "Daniel O.",
     place: "Sample City",
-    seconds: 68,
+    seconds: 10,
     description: "The streetlight has been out for weeks and the sidewalk is broken.",
     picture: require("../assets/shot-samples/corner.jpg"),
+    video: "/__l5e/assets-v1/e1bf6062-8d31-4f11-bdee-1c706bb42f25/corner.mp4",
   },
 ];
 
 export function sampleShots(): ShotItem[] {
-  return SAMPLES.map((sample, i) => ({
+  return SAMPLES.map(({ video, ...sample }, i) => ({
     ...sample,
     id: `sample-${i}`,
     coverUrl: null,
-    videoUrl: null,
+    videoUrl: `${SAMPLE_VIDEO_HOST}${video}`,
     mine: false,
     waiting: false,
     postedAt: new Date().toISOString(),
