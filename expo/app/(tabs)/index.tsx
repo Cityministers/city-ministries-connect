@@ -72,13 +72,13 @@ export default function HomeScreen() {
           {/* The icon's pin sits in the middle of a wide dark field; the frame shows it closer so it reads. */}
           <View
             className="items-center justify-center overflow-hidden"
-            style={{ width: 64, height: 64, borderRadius: 14 }}
+            style={{ width: 52, height: 52, borderRadius: 12 }}
           >
             <Image
               source={require("../../assets/icon.png")}
               contentFit="cover"
               accessibilityLabel="City Ministers"
-              style={{ width: 108, height: 108 }}
+              style={{ width: 86, height: 86 }}
             />
           </View>
         </View>
