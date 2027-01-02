@@ -1,6 +1,16 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { AreaDetailInput, areaZip, searchClause, searchTerm, waysMatching } from "./app-search";
+import {
+  afterClause,
+  AreaDetailInput,
+  areaZip,
+  nextPage,
+  pageCursor,
+  readPageCursor,
+  searchClause,
+  searchTerm,
+  waysMatching,
+} from "./app-search";
 
 const columns = { names: ["name"], text: ["description"] };
 
@@ -53,5 +63,41 @@ describe("opening area search results", () => {
     const id = "11111111-1111-4111-8111-111111111111";
     assert.deepEqual(AreaDetailInput.parse({ id }), { id });
     assert.equal(AreaDetailInput.safeParse({ id: "not-an-id" }).success, false);
+  });
+});
+
+describe("full-list pages", () => {
+  test("a cursor carries the sort key and ID, and rejects values that could change a query", () => {
+    const cursor = pageCursor("2027-01-02T20:00:00+00:00", "11111111-1111-4111-8111-111111111111");
+    assert.deepEqual(readPageCursor(cursor), {
+      key: "2027-01-02T20:00:00+00:00",
+      id: "11111111-1111-4111-8111-111111111111",
+    });
+    assert.equal(readPageCursor('["bad,value","not-an-id"]'), null);
+    assert.equal(readPageCursor("not json"), null);
+  });
+
+  test("descending and ascending pages continue after the last row with a stable tie-breaker", () => {
+    const cursor = pageCursor("2027-01-02T20:00:00Z", "11111111-1111-4111-8111-111111111111");
+    assert.equal(
+      afterClause(cursor, "created_at", true),
+      "created_at.lt.2027-01-02T20:00:00Z,and(created_at.eq.2027-01-02T20:00:00Z,id.gt.11111111-1111-4111-8111-111111111111)",
+    );
+    assert.equal(
+      afterClause(cursor, "starts_at", false),
+      "starts_at.gt.2027-01-02T20:00:00Z,and(starts_at.eq.2027-01-02T20:00:00Z,id.gt.11111111-1111-4111-8111-111111111111)",
+    );
+  });
+
+  test("only a full page offers another cursor", () => {
+    const rows = [
+      { id: "11111111-1111-4111-8111-111111111111", at: "2027-01-02T20:00:00Z" },
+      { id: "22222222-2222-4222-8222-222222222222", at: "2027-01-01T20:00:00Z" },
+    ];
+    assert.equal(nextPage(rows, 3, (row) => row.at), null);
+    assert.equal(
+      nextPage(rows, 2, (row) => row.at),
+      pageCursor("2027-01-01T20:00:00Z", "22222222-2222-4222-8222-222222222222"),
+    );
   });
 });

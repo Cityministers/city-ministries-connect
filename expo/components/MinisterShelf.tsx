@@ -5,6 +5,7 @@ import { SymbolView } from "expo-symbols";
 import { Pressable, Text, View } from "react-native";
 
 import { TextLink } from "@/components/Form";
+import { SectionHeader } from "@/components/SectionHeader";
 import { Shelf } from "@/components/ui/Shelf";
 import { fonts } from "@/lib/kinds";
 import {
@@ -73,7 +74,7 @@ function openMinister(person: Minister) {
 }
 
 /** A home page card carries only the picture and the name; what they offer is on their page. */
-function MinisterCard({ person }: { person: Minister }) {
+export function MinisterCard({ person }: { person: Minister }) {
   const colors = useThemeColors();
   const name = ministerName(person);
   return (
@@ -112,22 +113,14 @@ export function MinisterShelf({ zip = "" }: { zip?: string }) {
     : samples.length > 0
       ? [...samples]
       : undefined;
-  // With nobody offering anything yet the row is left out; the buttons above it start the first one.
-  if (people?.length === 0 && !zip) return null;
   return (
     <View className="mt-group gap-item">
-      <Text
-        className="px-margin"
-        accessibilityRole="header"
-        style={{
-          fontFamily: fonts.display,
-          fontSize: 22,
-          lineHeight: 28,
-          color: colors.foreground,
-        }}
-      >
-        People offering to serve
-      </Text>
+      <SectionHeader
+        title="People offering to serve"
+        view="/ministers"
+        addLabel="Start Ministering"
+        onAdd={() => router.push({ pathname: "/new/[kind]", params: { kind: "ministries" } })}
+      />
       {people?.length === 0 ? (
         <Text
           className="px-margin"
@@ -138,7 +131,7 @@ export function MinisterShelf({ zip = "" }: { zip?: string }) {
             color: colors.mutedForeground,
           }}
         >
-          Nobody is offering to serve near {zip} yet.
+          {zip ? `Nobody is offering to serve near ${zip} yet.` : "Nobody is offering to serve yet. Start the first ministry."}
         </Text>
       ) : people ? (
         <Shelf

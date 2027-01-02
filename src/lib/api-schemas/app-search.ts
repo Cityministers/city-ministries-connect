@@ -1,13 +1,19 @@
 import { z } from "zod/v4";
 
 /** What a search on one of the phone app's lists looks in. */
-export const SearchBy = z.enum(["any", "zip", "city", "name", "church"]);
+export const SearchBy = z.enum(["any", "zip", "city", "name", "church", "ministry"]);
 export type SearchBy = z.infer<typeof SearchBy>;
 
 /** Optional on every list: no search text means the whole list, as before. */
 export const SearchInput = z.object({
   q: z.string().max(80).optional(),
   by: SearchBy.optional(),
+});
+
+/** A full list's next page. `full` distinguishes it from a home shelf where a section needs that. */
+export const PageInput = z.object({
+  after: z.string().max(240).optional(),
+  full: z.boolean().optional(),
 });
 
 /** Optional on the home page's lists: only what is in the caller's area. */
@@ -58,4 +64,53 @@ export function waysMatching(
   const words = term.toLowerCase();
   if (!words) return [];
   return ways.filter((way) => way.label.toLowerCase().includes(words)).map((way) => way.id);
+}
+
+/** The last row's sort key and unique ID, carried as a small JSON cursor. */
+export function pageCursor(key: string, id: string): string {
+  return JSON.stringify([key, id]);
+}
+
+/** Only a cursor this server could have written is used; an invalid one simply starts at the beginning. */
+export function readPageCursor(raw: string | undefined): { key: string; id: string } | null {
+  if (!raw) return null;
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed) || parsed.length !== 2) return null;
+    const [key, id] = parsed;
+    if (
+      typeof key !== "string" ||
+      typeof id !== "string" ||
+      key.length > 80 ||
+      !/^[0-9A-Za-z:+.\-]+$/.test(key) ||
+      !/^[0-9a-f-]{36}$/i.test(id)
+    ) {
+      return null;
+    }
+    return { key, id };
+  } catch {
+    return null;
+  }
+}
+
+/** A keyset filter for `(sort key, id)`, with the ID ascending as the tie-breaker. */
+export function afterClause(
+  after: string | undefined,
+  column: "created_at" | "updated_at" | "starts_at",
+  descending: boolean,
+): string {
+  const cursor = readPageCursor(after);
+  if (!cursor) return "";
+  const operator = descending ? "lt" : "gt";
+  return `${column}.${operator}.${cursor.key},and(${column}.eq.${cursor.key},id.gt.${cursor.id})`;
+}
+
+/** The next cursor, or null once the short last page arrives. */
+export function nextPage<T extends { id: string }>(
+  rows: readonly T[],
+  limit: number,
+  key: (row: T) => string,
+): string | null {
+  const last = rows[rows.length - 1];
+  return rows.length < limit || !last ? null : pageCursor(key(last), last.id);
 }

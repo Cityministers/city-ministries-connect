@@ -8,7 +8,16 @@ import {
   ministerPhotoUrl,
   ownAvatarPath,
 } from "@/lib/api-schemas/app-ministers";
-import { AreaDetailInput, areaZip } from "@/lib/api-schemas/app-search";
+import {
+  afterClause,
+  AreaDetailInput,
+  areaZip,
+  nextPage,
+  PageInput,
+  SearchInput,
+  searchClause,
+  searchTerm,
+} from "@/lib/api-schemas/app-search";
 import { apiGet, apiHandlers } from "@/lib/api-route";
 
 export const Route = createFileRoute("/api/public/app-ministers")({
@@ -17,12 +26,12 @@ export const Route = createFileRoute("/api/public/app-ministers")({
       apiGet({
         name: "listMinisters",
         public: true,
-        input: AreaDetailInput,
+        input: AreaDetailInput.extend({ ...SearchInput.shape, ...PageInput.shape }),
         output: MinisterList,
         handler: async ({ input, supabase, userId, request }) => {
           let query = supabase
             .from("user_ministries")
-            .select("id, owner_id, short_title, title, city, zip, icon_id")
+            .select("id, owner_id, short_title, title, city, zip, icon_id, updated_at")
             .eq("status", "active");
           // A signed-in member never sees someone they blocked.
           const { blockedBy } = await import("@/lib/blocks.server");
@@ -61,14 +70,50 @@ export const Route = createFileRoute("/api/public/app-ministers")({
           // Area filters apply only to shelves, not to a selected person's other offers.
           const zip = areaZip(input.zip);
           if (zip && !input.id) query = query.ilike("zip", `${zip}%`);
+          const term = input.id ? "" : searchTerm(input.q);
+          if (term) {
+            const by = input.by ?? "any";
+            // Names are read as the caller: private profiles simply do not join the search.
+            const matchingOwners =
+              by === "name" || by === "any"
+                ? (
+                    await supabase
+                      .from("profiles")
+                      .select("id")
+                      .ilike("display_name", `%${term}%`)
+                      .limit(200)
+                  ).data ?? []
+                : [];
+            const matchingIds = matchingOwners.map((row) => row.id);
+            if (by === "name") {
+              if (matchingIds.length === 0) return { people: [], next: null };
+              query = query.in("owner_id", matchingIds);
+            } else {
+              const clause =
+                by === "ministry"
+                  ? searchClause(term, "name", { names: ["short_title", "title"], text: [] })
+                  : searchClause(term, by, {
+                      names: ["short_title", "title"],
+                      text: [],
+                    });
+              query = query.or(
+                matchingIds.length
+                  ? `${clause},owner_id.in.(${matchingIds.join(",")})`
+                  : clause,
+              );
+            }
+          }
+          const after = input.id ? "" : afterClause(input.after, "updated_at", true);
+          if (after) query = query.or(after);
           const { data, error } = await query
             .order("updated_at", { ascending: false })
             .order("id", { ascending: true })
             .limit(200);
           if (error) throw error;
 
+          const rows = data ?? [];
           const grouped = groupByOwner(
-            (selected ? [selected, ...data.filter((row) => row.id !== selected.id)] : data).map(
+            (selected ? [selected, ...rows.filter((row) => row.id !== selected.id)] : rows).map(
               (row) => ({
                 id: row.id,
                 owner_id: row.owner_id,
@@ -110,6 +155,7 @@ export const Route = createFileRoute("/api/public/app-ministers")({
           }
 
           return {
+            next: input.id ? null : nextPage(rows, 200, (row) => row.updated_at),
             people: people.map((person) => ({
               id: person.id,
               name: profileById.get(person.ownerId)?.display_name?.trim() || null,

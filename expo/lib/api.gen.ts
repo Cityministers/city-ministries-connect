@@ -832,7 +832,7 @@ export function listBlockedMembers(): Promise<ListBlockedMembersOutput> {
 
 export interface ListChurchesInput {
   q?: string;
-  by?: "any" | "zip" | "city" | "name" | "church";
+  by?: "any" | "zip" | "city" | "name" | "church" | "ministry";
 }
 export interface ListChurchesOutput {
   churches: {
@@ -874,6 +874,10 @@ export function listChurchPrayers(input: ListChurchPrayersInput): Promise<ListCh
 
 export interface ListCommunityEventsInput {
   zip?: string;
+  q?: string;
+  by?: "any" | "zip" | "city" | "name" | "church" | "ministry";
+  after?: string;
+  full?: boolean;
 }
 export interface ListCommunityEventsOutput {
   events: {
@@ -900,6 +904,7 @@ export interface ListCommunityEventsOutput {
     amened: boolean;
     comments: number;
   }[];
+  next?: string | null;
 }
 export function listCommunityEvents(input: ListCommunityEventsInput = {}): Promise<ListCommunityEventsOutput> {
   return api.get<ListCommunityEventsOutput>(`/api/public/app-events` + "?input=" + encodeURIComponent(JSON.stringify(input)));
@@ -990,6 +995,10 @@ export function listFreeComments(input: ListFreeCommentsInput): Promise<ListFree
 export interface ListFreeItemsInput {
   zip?: string;
   id?: string;
+  q?: string;
+  by?: "any" | "zip" | "city" | "name" | "church" | "ministry";
+  after?: string;
+  full?: boolean;
 }
 export interface ListFreeItemsOutput {
   items: {
@@ -1011,6 +1020,7 @@ export interface ListFreeItemsOutput {
     comments: number;
     personId: string | null;
   }[];
+  next?: string | null;
 }
 /** The community free board: the newest things members are giving away to everyone. */
 export function listFreeItems(input: ListFreeItemsInput = {}): Promise<ListFreeItemsOutput> {
@@ -1053,6 +1063,10 @@ export function listJoinRequests(input: ListJoinRequestsInput): Promise<ListJoin
 export interface ListMinistersInput {
   zip?: string;
   id?: string;
+  q?: string;
+  by?: "any" | "zip" | "city" | "name" | "church" | "ministry";
+  after?: string;
+  full?: boolean;
 }
 export interface ListMinistersOutput {
   people: {
@@ -1066,6 +1080,7 @@ export interface ListMinistersOutput {
       wayId: string | null;
     }[];
   }[];
+  next?: string | null;
 }
 export function listMinisters(input: ListMinistersInput = {}): Promise<ListMinistersOutput> {
   return api.get<ListMinistersOutput>(`/api/public/app-ministers` + "?input=" + encodeURIComponent(JSON.stringify(input)));
@@ -1154,7 +1169,7 @@ export function listMyUploads(): Promise<ListMyUploadsOutput> {
 
 export interface ListNeedsInput {
   q?: string;
-  by?: "any" | "zip" | "city" | "name" | "church";
+  by?: "any" | "zip" | "city" | "name" | "church" | "ministry";
 }
 export interface ListNeedsOutput {
   posts: {
@@ -1217,7 +1232,7 @@ export function listPrayerComments(input: ListPrayerCommentsInput): Promise<List
 
 export interface ListPrayersInput {
   q?: string;
-  by?: "any" | "zip" | "city" | "name" | "church";
+  by?: "any" | "zip" | "city" | "name" | "church" | "ministry";
 }
 export interface ListPrayersOutput {
   posts: {
@@ -1265,6 +1280,10 @@ export function listShotComments(input: ListShotCommentsInput): Promise<ListShot
 export interface ListShotsInput {
   zip?: string;
   id?: string;
+  q?: string;
+  by?: "any" | "zip" | "city" | "name" | "church" | "ministry";
+  after?: string;
+  full?: boolean;
   person?: string;
 }
 export interface ListShotsOutput {
@@ -1288,6 +1307,7 @@ export interface ListShotsOutput {
     comments: number;
     onHome: boolean;
   }[];
+  next?: string | null;
 }
 export function listShots(input: ListShotsInput = {}): Promise<ListShotsOutput> {
   return api.get<ListShotsOutput>(`/api/public/app-shots` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"shots":{"items":{"props":{"kind":{"enum":["tour","concern"]}}}}}}) as ListShotsOutput);

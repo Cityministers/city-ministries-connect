@@ -20,7 +20,11 @@ export const Minister = z.object({
   offers: z.array(Offer),
 });
 
-export const MinisterList = z.object({ people: z.array(Minister) });
+export const MinisterList = z.object({
+  people: z.array(Minister),
+  /** The next page of people, when there is one. */
+  next: z.string().nullable().optional(),
+});
 
 export const MINISTER_LIMITS = { people: 20, offers: 6 } as const;
 

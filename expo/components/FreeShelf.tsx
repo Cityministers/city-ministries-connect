@@ -4,6 +4,7 @@ import { SymbolView } from "expo-symbols";
 import { Pressable, Text, View } from "react-native";
 
 import { TextLink } from "@/components/Form";
+import { SectionHeader } from "@/components/SectionHeader";
 import { Shelf } from "@/components/ui/Shelf";
 import {
   SAMPLE_FREE_ITEMS,
@@ -19,7 +20,7 @@ import { useThemeColors } from "@/lib/theme";
 const WIDE = 200;
 const TALL = 150;
 
-function SampleCard({ sample }: { sample: SampleFreeItem }) {
+export function SampleFreeCard({ sample }: { sample: SampleFreeItem }) {
   const colors = useThemeColors();
   return (
     <Pressable
@@ -81,7 +82,7 @@ export function FreePhoto({
   );
 }
 
-function FreeCard({ item }: { item: FreeListing }) {
+export function FreeCard({ item }: { item: FreeListing }) {
   const colors = useThemeColors();
   const where = item.church ? item.church.name : item.place;
   return (
@@ -129,33 +130,12 @@ export function FreeShelf({ zip = "" }: { zip?: string }) {
   const line = { fontFamily: fonts.body, fontSize: 17, lineHeight: 23 } as const;
   return (
     <View className="mt-inset gap-item">
-      <View className="flex-row items-center gap-item px-margin">
-        <Text
-          className="flex-1"
-          accessibilityRole="header"
-          style={{
-            fontFamily: fonts.display,
-            fontSize: 22,
-            lineHeight: 28,
-            color: colors.foreground,
-          }}
-        >
-          Free
-        </Text>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Post free item"
-          onPress={() => router.push("/free/new")}
-          className="h-[44px] w-[44px] items-center justify-center rounded-full bg-primary active:opacity-80"
-        >
-          <SymbolView
-            {...symbolProps("plus")}
-            size={24}
-            tintColor={colors.primaryForeground}
-            style={{ width: 24, height: 24 }}
-          />
-        </Pressable>
-      </View>
+      <SectionHeader
+        title="Free"
+        view="/free"
+        addLabel="Post free item"
+        onAdd={() => router.push("/free/new")}
+      />
       {SHOW_FREE_SAMPLES && !zip ? (
         <Shelf<FreeListing | SampleFreeItem>
           data={[...(free.items ?? []), ...SAMPLE_FREE_ITEMS]}
@@ -163,7 +143,7 @@ export function FreeShelf({ zip = "" }: { zip?: string }) {
           itemWidth={WIDE}
           accessibilityLabel="Free items"
           renderItem={(item) =>
-            "source" in item ? <SampleCard sample={item} /> : <FreeCard item={item} />
+            "source" in item ? <SampleFreeCard sample={item} /> : <FreeCard item={item} />
           }
         />
       ) : !free.items && free.status !== "failed" ? (

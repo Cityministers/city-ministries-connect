@@ -6,7 +6,16 @@ import { FreeDecision, FreeListing, freeStartsAs, giverShown, NewFreeItem } from
 import { placeLabel } from "@/lib/api-schemas/app-feed";
 import { giverPhotoUrl } from "@/lib/api-schemas/app-free";
 import { ownAvatarPath } from "@/lib/api-schemas/app-ministers";
-import { AreaDetailInput, areaZip } from "@/lib/api-schemas/app-search";
+import {
+  afterClause,
+  AreaDetailInput,
+  areaZip,
+  nextPage,
+  PageInput,
+  SearchInput,
+  searchClause,
+  searchTerm,
+} from "@/lib/api-schemas/app-search";
 import { apiDelete, apiError, apiGet, apiHandlers, apiPatch, apiPost } from "@/lib/api-route";
 
 export const Route = createFileRoute("/api/public/app-free-items")({
@@ -16,13 +25,13 @@ export const Route = createFileRoute("/api/public/app-free-items")({
         name: "listFreeItems",
         summary: "The community free board: the newest things members are giving away to everyone.",
         public: true,
-        input: AreaDetailInput,
-        output: z.object({ items: z.array(FreeListing) }),
+        input: AreaDetailInput.extend({ ...SearchInput.shape, ...PageInput.shape }),
+        output: z.object({ items: z.array(FreeListing), next: z.string().nullable().optional() }),
         handler: async ({ input, supabase, userId, request }) => {
           // Row-level security leaves out items in a Free section the caller may not see.
           let query = supabase
             .from("church_free_items")
-            .select("id, owner_id, church_id, title, description, photo_path, city, zip, anonymous")
+            .select("id, owner_id, church_id, title, description, photo_path, city, zip, anonymous, created_at")
             .eq("status", "active");
           // A church's own board is on its page, not on the shelf; one of its items still opens by id.
           if (!input.id) query = query.is("church_id", null);
@@ -32,6 +41,19 @@ export const Route = createFileRoute("/api/public/app-free-items")({
           const zip = areaZip(input.zip);
           if (input.id) query = query.eq("id", input.id);
           else if (zip) query = query.ilike("zip", `${zip}%`);
+          const term = input.id ? "" : searchTerm(input.q);
+          if (term) {
+            query = query.or(
+              searchClause(term, input.by ?? "any", {
+                names: ["title"],
+                text: ["description"],
+              }),
+            );
+          }
+          if (!input.id) {
+            const after = afterClause(input.after, "created_at", true);
+            if (after) query = query.or(after);
+          }
           const { data, error } = await query
             .order("created_at", { ascending: false })
             .order("id", { ascending: true })
@@ -71,6 +93,7 @@ export const Route = createFileRoute("/api/public/app-free-items")({
           );
 
           return {
+            next: input.id ? null : nextPage(data, 30, (row) => row.created_at),
             items: data.map((row) => {
               const church = row.church_id ? churchById.get(row.church_id) : undefined;
               return {

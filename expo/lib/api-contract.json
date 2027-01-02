@@ -3403,7 +3403,8 @@
               "zip",
               "city",
               "name",
-              "church"
+              "church",
+              "ministry"
             ]
           }
         }
@@ -3617,6 +3618,28 @@
           "zip": {
             "type": "string",
             "maxLength": 12
+          },
+          "q": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "by": {
+            "type": "string",
+            "enum": [
+              "any",
+              "zip",
+              "city",
+              "name",
+              "church",
+              "ministry"
+            ]
+          },
+          "after": {
+            "type": "string",
+            "maxLength": 240
+          },
+          "full": {
+            "type": "boolean"
           }
         }
       },
@@ -3739,6 +3762,16 @@
               ],
               "additionalProperties": false
             }
+          },
+          "next": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -4123,6 +4156,28 @@
             "type": "string",
             "minLength": 36,
             "maxLength": 40
+          },
+          "q": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "by": {
+            "type": "string",
+            "enum": [
+              "any",
+              "zip",
+              "city",
+              "name",
+              "church",
+              "ministry"
+            ]
+          },
+          "after": {
+            "type": "string",
+            "maxLength": 240
+          },
+          "full": {
+            "type": "boolean"
           }
         }
       },
@@ -4250,6 +4305,16 @@
               ],
               "additionalProperties": false
             }
+          },
+          "next": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -4418,6 +4483,28 @@
             "type": "string",
             "minLength": 36,
             "maxLength": 40
+          },
+          "q": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "by": {
+            "type": "string",
+            "enum": [
+              "any",
+              "zip",
+              "city",
+              "name",
+              "church",
+              "ministry"
+            ]
+          },
+          "after": {
+            "type": "string",
+            "maxLength": 240
+          },
+          "full": {
+            "type": "boolean"
           }
         }
       },
@@ -4498,6 +4585,16 @@
               ],
               "additionalProperties": false
             }
+          },
+          "next": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -4996,7 +5093,8 @@
               "zip",
               "city",
               "name",
-              "church"
+              "church",
+              "ministry"
             ]
           }
         }
@@ -5320,7 +5418,8 @@
               "zip",
               "city",
               "name",
-              "church"
+              "church",
+              "ministry"
             ]
           }
         }
@@ -5580,6 +5679,28 @@
             "minLength": 36,
             "maxLength": 40
           },
+          "q": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "by": {
+            "type": "string",
+            "enum": [
+              "any",
+              "zip",
+              "city",
+              "name",
+              "church",
+              "ministry"
+            ]
+          },
+          "after": {
+            "type": "string",
+            "maxLength": 240
+          },
+          "full": {
+            "type": "boolean"
+          },
           "person": {
             "type": "string",
             "minLength": 36,
@@ -5717,6 +5838,16 @@
               ],
               "additionalProperties": false
             }
+          },
+          "next": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -7768,15 +7899,15 @@
     "src/lib/api-schemas/app-feed.ts": "sha256:5c62b4a3a0164146be362756bf9c1da063a763bacf83491d20918c3842093e8e",
     "src/lib/api-schemas/app-free.ts": "sha256:e5c04ad06dcc62a8a2d60dabd0e966b5136ba1133684fd9cc5f9912b56f77184",
     "src/lib/api-schemas/app-home.ts": "sha256:7de26cb2c3387f5095d6bd81b3bc9922076aa00f7e384457324b2caa5dae00a5",
-    "src/lib/api-schemas/app-ministers.ts": "sha256:e8db53862acc2b48de1edd0293edb48df601d252f1e24b9ec754bb87771c633e",
+    "src/lib/api-schemas/app-ministers.ts": "sha256:ca3da91fc24b2e1ff8d23769455639e3794651be7e0d8a15b6c23ddb0d1373b3",
     "src/lib/api-schemas/app-my-uploads.ts": "sha256:27aa45da4be65014611bf3cfc900279de8abe9e9b0bb6ead87535a2a84605218",
     "src/lib/api-schemas/app-notifications.ts": "sha256:7dfbe4a3fa55a260e6c15108c63f2fe1774e3703991da2fbc415d514d93cace3",
     "src/lib/api-schemas/app-people.ts": "sha256:28d6e97df86f248a6b9b2aeabfb31e34302803cbf7455cd3b252293e207e9159",
     "src/lib/api-schemas/app-place.ts": "sha256:2be6a5ed31fbfaa56e507e9160dfb077c0d6c89a91a67f3129ce19bfaf29bfe4",
     "src/lib/api-schemas/app-posting.ts": "sha256:de9179271a8b8e8ba886da3bfa07028d1f0ab8d76f13dd8bf8c18e63b81df000",
     "src/lib/api-schemas/app-prayers.ts": "sha256:45ac87792f7e1c892ce8abeb48012b21b355ec36015999edc41985d203d1e143",
-    "src/lib/api-schemas/app-search.ts": "sha256:c2f2ee60128f9c21952d75000f99c018d1c645f4e205047e6886a34d1858f3da",
-    "src/lib/api-schemas/app-shots.ts": "sha256:a43148820df0371052177563c019998647d48a0b9d8084fafd1c8c18dd995ecd",
+    "src/lib/api-schemas/app-search.ts": "sha256:e48983335970cc695cf18d8cede71a4c745f4de7e94c0c41e9debc4a6cdce5dd",
+    "src/lib/api-schemas/app-shots.ts": "sha256:99955b80d9943f93a83c286e65a6e598dc13a96db795966e55c7897bc296fd98",
     "src/lib/app-place.server.ts": "sha256:f54516ca089ff75d771fd3a5faf94cf0a32e182dd5110a51921bc9bce987d2c0",
     "src/lib/avatar-photo.server.ts": "sha256:8c317a5fff8d0716e58f6789204014084cb2f02615fbace06861b06c4d3547a8",
     "src/lib/blocks.server.ts": "sha256:526e22830644672a19c5b6646733511451610aca5d51bd8270dab9dcd1fd08d7",
@@ -7823,17 +7954,17 @@
     "src/routes/api/public/app-event-hosts.ts": "sha256:77e99a9dbb4bd03f7e3ba8686a60c328676fc084f8d0ece10097467c57ac4f35",
     "src/routes/api/public/app-event-media.ts": "sha256:d5efef6c122f95967612e4424f0da77ff56b25b67ceb43954c9cc0cb807e8981",
     "src/routes/api/public/app-event.ts": "sha256:eeff8c5ab6dfb8fe6fe0f2576a27e65f027aea3a844e344d1547bea1e1cc4298",
-    "src/routes/api/public/app-events.ts": "sha256:050562d3e1b62a292aa0cbdf93e4e173893b3e0aad1ccc2c473ca99031b1941c",
+    "src/routes/api/public/app-events.ts": "sha256:919bf256eee6710fa72f2cbec21876a68c4249b08796cbc544748aa3731fc106",
     "src/routes/api/public/app-free-amen.ts": "sha256:a2e0a9ecb969397ecf9870aba15d8500739db815b0bb2015fd4aad55045a845c",
     "src/routes/api/public/app-free-comments.ts": "sha256:47c28ee485db4713643f7926df0bdc5182b321c340ba936c1e6e6b6c7d74b3b8",
     "src/routes/api/public/app-free-contact.ts": "sha256:97e02b673c705bab62685397a0227ab3737a8d678c9b24ae51dd5ddd3f47c542",
-    "src/routes/api/public/app-free-items.ts": "sha256:142e304679616bf57555418cdeb91dad51d769341ff86326ce74d5d5614ed773",
+    "src/routes/api/public/app-free-items.ts": "sha256:79ec1498b01902424e6dd094032c043f4546eb8fff9c663b833efa3a6103e8e2",
     "src/routes/api/public/app-friends.ts": "sha256:efe13f1b5eeca6264df87f256e2f648645a4dadb7b4b5188d2e017e6f34d2cfc",
     "src/routes/api/public/app-home-church.ts": "sha256:6844b00fedf0ef67892d160547c049cadb5c009cfb3cb50158974333a6154aff",
     "src/routes/api/public/app-home.ts": "sha256:020745d52e7c0857137dd2fd6d1d2b7ef2df45751281dd1734a4a0f3184c6e41",
     "src/routes/api/public/app-me.ts": "sha256:6220158227694eb3a4d88cfcf12f1334c9919fc57aa9257602b3c5706318a171",
     "src/routes/api/public/app-messages.ts": "sha256:7bd94a716ddb37c0ec9de2e8df0907d061c29c2a0e1d899e23e6ca6fb751625e",
-    "src/routes/api/public/app-ministers.ts": "sha256:af39356dcf55a9b96edf058a100b03896d86b70978bc0215a7ca4b8859932057",
+    "src/routes/api/public/app-ministers.ts": "sha256:96714ad34b26bbd76cbe1e0db2dc9e3617d824fd18a3f28bd97c9b65759324c9",
     "src/routes/api/public/app-ministries.ts": "sha256:0e7b29c683e5523eee53f1bb61a07bf87529036e64ce789fd654511d1dc8f332",
     "src/routes/api/public/app-my-photo.ts": "sha256:80e6e7697e65f036255bd91e16a42cff8e27e48e695b4ac40666460e4a6c976d",
     "src/routes/api/public/app-my-posts.ts": "sha256:47280875803845f9ba8206809e0bbb8a53da6ba8f6cc76d70c4b3965ce2d9f72",
@@ -7850,7 +7981,7 @@
     "src/routes/api/public/app-shot-amen.ts": "sha256:e92d76926a41eee027451f49392fdab0bef42b21b8ce49b4bd9f16d8673cee8d",
     "src/routes/api/public/app-shot-comments.ts": "sha256:d72335902c975ca1cf754c6b84a387b47b7eb481239872eda7071180d2cc06f0",
     "src/routes/api/public/app-shot-contact.ts": "sha256:aec0a536d9838d8833decf249506953951cd3812dc8576ff5cab302fcbcb5637",
-    "src/routes/api/public/app-shots.ts": "sha256:b5eef7efbf6bb6b728a52c9f3406bbe7429bdc642df39ac512e3d36857083e36",
+    "src/routes/api/public/app-shots.ts": "sha256:6398524b05584edbae6bf04745b7838c2848bd640c4b51b73dcdb2ce49ba0c70",
     "src/routes/api/public/app-team-messages.ts": "sha256:e93ced3c29244e3aa66a213c02ca13ac9556efb5c12a28a7cc526f0eb2a32b5c",
     "src/routes/api/public/church-member-photo.$churchId.$ref.ts": "sha256:5cd2b26e79033434a13123d5a8c7183a104bd7a5799d68f905542a87ec45fea6",
     "src/routes/api/public/free-giver-photo.$id.ts": "sha256:68cde61d4e788b001446c5b7c325033bdf09aa8cfb44009b0ef084523bd07374",

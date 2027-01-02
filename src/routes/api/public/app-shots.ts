@@ -3,7 +3,7 @@ import { z } from "zod/v4";
 
 import { exceptOwners } from "@/lib/api-schemas/app-blocks";
 import { VIDEO_TYPES, VideoUpload } from "@/lib/api-schemas/app-events";
-import { areaZip } from "@/lib/api-schemas/app-search";
+import { afterClause, areaZip, nextPage, searchClause, searchTerm } from "@/lib/api-schemas/app-search";
 import {
   NewShot,
   NewShotUpload,
@@ -69,6 +69,19 @@ export const Route = createFileRoute("/api/public/app-shots")({
           if (hidden) query = query.not("owner_id", "in", hidden);
           const zip = areaZip(input.zip);
           if (zip) query = query.ilike("zip", `${zip}%`);
+          const term = searchTerm(input.q);
+          if (term) {
+            query = query.or(
+              searchClause(term, input.by ?? "any", {
+                names: ["title"],
+                text: ["description"],
+              }),
+            );
+          }
+          if (input.full) {
+            const after = afterClause(input.after, "created_at", true);
+            if (after) query = query.or(after);
+          }
           const { data, error } = await query
             .order("created_at", { ascending: false })
             .order("id", { ascending: true })
@@ -77,7 +90,7 @@ export const Route = createFileRoute("/api/public/app-shots")({
 
           // The member's own shots still waiting for approval lead the row, for them only.
           let waiting: typeof data = [];
-          if (userId && !zip) {
+          if (userId && !zip && !input.full) {
             const own = await supabase
               .from("neighborhood_videos")
               .select(SHOT_COLUMNS)
@@ -89,7 +102,10 @@ export const Route = createFileRoute("/api/public/app-shots")({
             if (own.error) throw own.error;
             waiting = own.data;
           }
-          return { shots: await showShots(supabase, userId, [...waiting, ...data], request.url) };
+          return {
+            shots: await showShots(supabase, userId, [...waiting, ...data], request.url),
+            next: input.full ? nextPage(data, SHOT_LIMITS.shelf, (row) => row.created_at) : null,
+          };
         },
       }),
       // A video is too large to pass through this server, so the phone sends it straight to storage.

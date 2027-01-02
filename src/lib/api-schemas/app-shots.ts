@@ -1,6 +1,6 @@
 import { z } from "zod/v4";
 
-import { AreaDetailInput } from "./app-search";
+import { AreaDetailInput, PageInput, SearchInput } from "./app-search";
 
 /** A shot is one of the website's neighborhood videos: a member's short video, shown once it is approved. */
 export const SHOT_LIMITS = {
@@ -43,8 +43,14 @@ export const Shot = z.object({
   /** False for a video that lives on its poster's profile only. */
   onHome: z.boolean(),
 });
-export const ShotList = z.object({ shots: z.array(Shot) });
+export const ShotList = z.object({
+  shots: z.array(Shot),
+  /** The next page of stories, when there is one. */
+  next: z.string().nullable().optional(),
+});
 export const ShotsInput = AreaDetailInput.extend({
+  ...SearchInput.shape,
+  ...PageInput.shape,
   /** One of a member's active ministry posts: lists that member's approved videos, as their profile does. */
   person: z.string().min(36).max(40).optional(),
 });

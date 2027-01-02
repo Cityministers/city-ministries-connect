@@ -4,6 +4,7 @@ import { SymbolView } from "expo-symbols";
 import { FlatList, Pressable, Text, View } from "react-native";
 
 import { Note, TextLink } from "@/components/Form";
+import { SectionHeader } from "@/components/SectionHeader";
 import { fonts } from "@/lib/kinds";
 import { sampleShots, shotLength, SHOW_SHOT_SAMPLES, useShots, type ShotItem } from "@/lib/shots";
 import { symbolProps } from "@/lib/symbols";
@@ -16,42 +17,18 @@ export function shotPicture(shot: ShotItem): number | { uri: string } | null {
   return shot.picture ?? (shot.coverUrl ? { uri: shot.coverUrl } : null);
 }
 
-/** The first card of the row: the gold plus that starts a new shot. */
-function AddCard() {
-  const colors = useThemeColors();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel="Add a story"
-      onPress={() => router.push("/shots/new")}
-      className="items-center justify-center gap-item rounded-card border border-border bg-card active:opacity-80"
-      style={CARD}
-    >
-      <View className="h-[48px] w-[48px] items-center justify-center rounded-full bg-primary">
-        <SymbolView
-          {...symbolProps("plus")}
-          size={26}
-          tintColor={colors.primaryForeground}
-          style={{ width: 26, height: 26 }}
-        />
-      </View>
-      <Text
-        style={{
-          fontFamily: fonts.bodyBold,
-          fontSize: 16,
-          lineHeight: 21,
-          color: colors.foreground,
-          textAlign: "center",
-        }}
-      >
-        Add a story
-      </Text>
-    </Pressable>
-  );
-}
-
 /** One shot: a tall picture with its length above and who posted it below. */
-function ShotCard({ shot, caption }: { shot: ShotItem; caption?: string }) {
+export function ShotCard({
+  shot,
+  caption,
+  width = CARD.width,
+  height = CARD.height,
+}: {
+  shot: ShotItem;
+  caption?: string;
+  width?: number;
+  height?: number;
+}) {
   const colors = useThemeColors();
   const picture = shotPicture(shot);
   const name = shot.mine ? "You" : shot.author || "A neighbor";
@@ -65,7 +42,7 @@ function ShotCard({ shot, caption }: { shot: ShotItem; caption?: string }) {
       }${shot.sample ? ", Sample story" : ""}`}
       onPress={() => router.push({ pathname: "/shots/[id]", params: { id: shot.id } })}
       className="overflow-hidden rounded-card border border-border bg-card active:opacity-80"
-      style={CARD}
+      style={{ width, height }}
     >
       {picture ? (
         <Image
@@ -126,7 +103,7 @@ function ShotCard({ shot, caption }: { shot: ShotItem; caption?: string }) {
   );
 }
 
-/** The home page's row of shots, the plus first; with `zip`, only real shots in that area. */
+/** The home page's row of stories; with `zip`, only real stories in that area. */
 export function ShotShelf({ zip = "" }: { zip?: string }) {
   const colors = useThemeColors();
   const { shots, status, retry } = useShots(zip);
@@ -134,26 +111,18 @@ export function ShotShelf({ zip = "" }: { zip?: string }) {
   const items = [...(shots ?? []), ...(samples ? sampleShots() : [])];
   return (
     <View className="mt-item gap-item">
-      <Text
-        accessibilityRole="header"
-        className="px-margin"
-        style={{
-          fontFamily: fonts.display,
-          fontSize: 22,
-          lineHeight: 28,
-          color: colors.foreground,
-        }}
-      >
-        Stories
-      </Text>
+      <SectionHeader
+        title="Stories"
+        view="/shots"
+        addLabel="Add a story"
+        onAdd={() => router.push("/shots/new")}
+      />
       <FlatList
         horizontal
         showsHorizontalScrollIndicator={false}
         data={items}
         keyExtractor={(item) => item.id}
         contentContainerStyle={{ paddingHorizontal: 20, gap: 10 }}
-        ListHeaderComponent={<AddCard />}
-        ListHeaderComponentStyle={{ marginRight: items.length ? 10 : 0 }}
         ListFooterComponent={
           status === "loading" && !samples ? (
             <View

@@ -480,6 +480,42 @@ export default function RootLayout() {
                             headerShadowVisible: false,
                           }}
                         />
+                        <Stack.Screen
+                          name="events/index"
+                          options={{
+                            headerShown: true,
+                            title: "Community events",
+                            headerBackTitle: "Back",
+                            headerShadowVisible: false,
+                          }}
+                        />
+                        <Stack.Screen
+                          name="free/index"
+                          options={{
+                            headerShown: true,
+                            title: "Free",
+                            headerBackTitle: "Back",
+                            headerShadowVisible: false,
+                          }}
+                        />
+                        <Stack.Screen
+                          name="shots/index"
+                          options={{
+                            headerShown: true,
+                            title: "Stories",
+                            headerBackTitle: "Back",
+                            headerShadowVisible: false,
+                          }}
+                        />
+                        <Stack.Screen
+                          name="ministers"
+                          options={{
+                            headerShown: true,
+                            title: "People",
+                            headerBackTitle: "Back",
+                            headerShadowVisible: false,
+                          }}
+                        />
                       </Stack>
                     </SplashGate>
                   </LovableApiGate>

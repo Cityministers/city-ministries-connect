@@ -12,6 +12,7 @@ export function SearchField({
   placeholder,
   label,
   onSubmit,
+  autoFocus = false,
 }: {
   value: string;
   onChange: (text: string) => void;
@@ -19,6 +20,8 @@ export function SearchField({
   label: string;
   /** Called when the keyboard's search key is pressed. */
   onSubmit?: () => void;
+  /** Opened from a section's search icon: put the cursor in the field. */
+  autoFocus?: boolean;
 }) {
   const colors = useThemeColors();
   return (
@@ -37,6 +40,7 @@ export function SearchField({
         accessibilityLabel={label}
         returnKeyType="search"
         onSubmitEditing={onSubmit}
+        autoFocus={autoFocus}
         autoCorrect={false}
         autoCapitalize="none"
         className="min-h-[52px] flex-1"

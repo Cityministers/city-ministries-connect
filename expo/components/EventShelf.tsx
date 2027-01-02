@@ -1,10 +1,10 @@
 import { Image } from "expo-image";
 import { router } from "expo-router";
-import { SymbolView } from "expo-symbols";
 import { CalendarHeart } from "lucide-react-native";
 import { FlatList, Pressable, Text, View } from "react-native";
 import { eventTiles } from "@/components/EventMedia";
 import { Note } from "@/components/Form";
+import { SectionHeader } from "@/components/SectionHeader";
 import {
   sampleEvents,
   SHOW_EVENT_SAMPLES,
@@ -12,11 +12,10 @@ import {
   type EventItem,
 } from "@/lib/events";
 import { fonts } from "@/lib/kinds";
-import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
 
 /** A home page event card carries the event's first picture and its title; everything else shows once it is opened. */
-function EventCard({ item }: { item: EventItem }) {
+export function EventCard({ item, width = 264 }: { item: EventItem; width?: number }) {
   const colors = useThemeColors();
   const first = eventTiles(item).find((tile) => !tile.video);
   return (
@@ -24,7 +23,8 @@ function EventCard({ item }: { item: EventItem }) {
       accessibilityRole="button"
       accessibilityLabel={`${item.title}${item.sample ? ", Sample event" : ""}`}
       onPress={() => router.push({ pathname: "/events/[id]", params: { id: item.id } })}
-      className="w-[264px] overflow-hidden rounded-control border border-border bg-card active:opacity-80"
+      className="overflow-hidden rounded-control border border-border bg-card active:opacity-80"
+      style={{ width }}
     >
       {/* The height is fixed so the title never jumps as the picture arrives. */}
       {first ? (
@@ -65,33 +65,12 @@ export function EventShelf({ zip = "" }: { zip?: string }) {
   const items = [...events, ...(samples ? sampleEvents() : [])];
   return (
     <View className="mt-item gap-item">
-      <View className="flex-row items-center gap-item px-margin">
-        <Text
-          accessibilityRole="header"
-          className="flex-1"
-          style={{
-            fontFamily: fonts.display,
-            fontSize: 22,
-            lineHeight: 28,
-            color: colors.foreground,
-          }}
-        >
-          Community events
-        </Text>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Post community event"
-          onPress={() => router.push("/events/new")}
-          className="h-[44px] w-[44px] items-center justify-center rounded-full bg-primary active:opacity-80"
-        >
-          <SymbolView
-            {...symbolProps("plus")}
-            size={24}
-            tintColor={colors.primaryForeground}
-            style={{ width: 24, height: 24 }}
-          />
-        </Pressable>
-      </View>
+      <SectionHeader
+        title="Community events"
+        view="/events"
+        addLabel="Post community event"
+        onAdd={() => router.push("/events/new")}
+      />
       <FlatList
         horizontal
         showsHorizontalScrollIndicator={false}

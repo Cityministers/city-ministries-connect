@@ -1,5 +1,12 @@
 # City Ministers roadmap
 
+## Homepage section controls and searchable lists
+- [x] Home Stories, Community events, Free and People offering to serve rows have View, search and a round plus; existing order, cards and map are unchanged.
+- [x] Full Events, Free, Stories and People pages use the existing cards, debounced search, filters, loading/empty/retry states and Load more.
+- [x] The four list operations accept optional search and cursor fields; older callers remain valid and the generated app contract is current.
+- [ ] Real iPhone and Android checks of the new full-list pages (Quick view and local API checks only).
+
+
 - [x] Refine the Spiritual Gifts questions with compact dark layout and consolidated voice controls
 
 - [x] Add an optional spiritual-gift invitation page without changing the main flow

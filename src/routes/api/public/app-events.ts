@@ -7,7 +7,16 @@ import {
   localEventTime,
 } from "@/lib/api-schemas/app-events";
 import { exceptOwners } from "@/lib/api-schemas/app-blocks";
-import { AreaInput, areaZip } from "@/lib/api-schemas/app-search";
+import {
+  afterClause,
+  AreaInput,
+  areaZip,
+  nextPage,
+  PageInput,
+  SearchInput,
+  searchClause,
+  searchTerm,
+} from "@/lib/api-schemas/app-search";
 
 export const Route = createFileRoute("/api/public/app-events")({
   server: {
@@ -15,8 +24,8 @@ export const Route = createFileRoute("/api/public/app-events")({
       apiGet({
         name: "listCommunityEvents",
         public: true,
-        input: AreaInput,
-        output: z.object({ events: z.array(CommunityEvent) }),
+        input: AreaInput.extend({ ...SearchInput.shape, ...PageInput.shape }),
+        output: z.object({ events: z.array(CommunityEvent), next: z.string().nullable().optional() }),
         handler: async ({ input, supabase, userId }) => {
           const { blockedBy } = await import("@/lib/blocks.server");
           const hidden = exceptOwners(await blockedBy(supabase, userId));
@@ -30,10 +39,46 @@ export const Route = createFileRoute("/api/public/app-events")({
           if (hidden) query = query.not("owner_id", "in", hidden);
           const zip = areaZip(input.zip);
           if (zip) query = query.ilike("zip", `${zip}%`);
+          const term = searchTerm(input.q);
+          if (term) {
+            const by = input.by ?? "any";
+            // PostgREST cannot put an embedded church's name inside the base table's OR tree.
+            // Find the host IDs first, then use the event's own church_id column.
+            let hostIds: string[] = [];
+            if (by === "any" || by === "church") {
+              const hosts = await supabase
+                .from("churches")
+                .select("id")
+                .eq("status", "active")
+                .eq("events_approved", true)
+                .ilike("name", `%${term}%`)
+                .limit(200);
+              if (hosts.error) throw hosts.error;
+              hostIds = (hosts.data ?? []).map((row) => row.id);
+            }
+            if (by === "church") {
+              if (hostIds.length === 0) return { events: [], next: null };
+              query = query.in("church_id", hostIds);
+            } else {
+              const clause = searchClause(term, by, {
+                names: ["title"],
+                text: ["description", "venue"],
+              });
+              query = query.or(
+                hostIds.length ? `${clause},church_id.in.(${hostIds.join(",")})` : clause,
+              );
+            }
+          }
+          const after = afterClause(input.after, "starts_at", false);
+          if (after) query = query.or(after);
           const { data, error } = await query.order("starts_at").order("id").limit(20);
           if (error) throw error;
+          const rows = data ?? [];
           const { showEvents } = await import("@/lib/events.server");
-          return { events: await showEvents(supabase, userId, data ?? []) };
+          return {
+            events: await showEvents(supabase, userId, rows),
+            next: nextPage(rows, 20, (row) => row.starts_at),
+          };
         },
       }),
       apiPost({
