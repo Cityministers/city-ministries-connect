@@ -68,42 +68,51 @@ export async function requestToJoinChurch(
   return "pending";
 }
 
-/** The church says yes or no to someone who asked to join. Only the church's owner may. */
+/** The church, or one of its moderators, says yes or no to someone who asked to join. */
 export async function decideJoinRequest(
   supabase: Client,
   userId: string,
   input: { churchId: string; requestId: string; approve: boolean },
 ): Promise<"done" | "not-owner" | "gone"> {
-  const { data: church } = await supabase
-    .from("churches")
-    .select("owner_id, name")
-    .eq("id", input.churchId)
-    .maybeSingle();
-  if (!church || church.owner_id !== userId) return "not-owner";
+  const { churchStaff } = await import("./church-board.server");
+  const staffed = await churchStaff(supabase, userId, input.churchId);
+  if (!staffed) return "not-owner";
+  const church = staffed.church;
 
   const { data: row } = await supabase
     .from("church_members")
     .select("id, user_id")
     .eq("id", input.requestId)
     .eq("church_id", input.churchId)
+    .eq("status", "pending")
     .maybeSingle();
   if (!row) return "gone";
 
+  // A moderator has no right of their own to change member rows (that would let one choose
+  // moderators), so their answer is written with privileged access: after the check above, and
+  // only for this one request while it is still waiting.
+  const writer =
+    staffed.role === "owner"
+      ? supabase
+      : (await import("@/integrations/supabase/client.server")).supabaseAdmin;
+
   if (!input.approve) {
-    const { error } = await supabase
+    const { error } = await writer
       .from("church_members")
       .delete()
       .eq("id", input.requestId)
-      .eq("church_id", input.churchId);
+      .eq("church_id", input.churchId)
+      .eq("status", "pending");
     if (error) throw new Error(error.message);
     return "done";
   }
 
-  const { error } = await supabase
+  const { error } = await writer
     .from("church_members")
-    .update({ status: "approved" })
+    .update({ status: "approved", role: "member" })
     .eq("id", input.requestId)
-    .eq("church_id", input.churchId);
+    .eq("church_id", input.churchId)
+    .eq("status", "pending");
   if (error) throw new Error(error.message);
 
   const { notifyUser } = await import("./social.server");

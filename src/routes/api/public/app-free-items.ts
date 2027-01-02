@@ -157,7 +157,7 @@ export const Route = createFileRoute("/api/public/app-free-items")({
       }),
       apiPatch({
         name: "decideFreeItem",
-        summary: "The church approves or declines an item waiting for its Free board.",
+        summary: "The church, or one of its moderators, approves or declines an item waiting for its Free board.",
         input: FreeDecision,
         output: z.object({ ok: z.boolean() }),
         handler: async ({ input, supabase, userId }) => {
@@ -168,12 +168,10 @@ export const Route = createFileRoute("/api/public/app-free-items")({
             .eq("status", "pending")
             .maybeSingle();
           if (!item?.church_id) throw apiError(404, "This item is no longer waiting.");
-          const { data: church } = await supabase
-            .from("churches")
-            .select("owner_id, name")
-            .eq("id", item.church_id)
-            .maybeSingle();
-          if (!church || church.owner_id !== userId) throw apiError(403, "Only the church can decide this.");
+          const { churchStaff } = await import("@/lib/church-board.server");
+          const staffed = await churchStaff(supabase, userId, item.church_id);
+          if (!staffed) throw apiError(403, "Only the church can decide this.");
+          const church = staffed.church;
 
           // Members can only ever set an item to taken, so the approval itself is privileged: it runs after
           // the church check above and touches this one item only while it is still waiting.
@@ -187,7 +185,13 @@ export const Route = createFileRoute("/api/public/app-free-items")({
                   .eq("church_id", item.church_id)
                   .eq("status", "pending")
                   .select("id")
-              : await supabase.from("church_free_items").delete().eq("id", item.id).eq("status", "pending").select("id");
+              : await supabaseAdmin
+                  .from("church_free_items")
+                  .delete()
+                  .eq("id", item.id)
+                  .eq("church_id", item.church_id)
+                  .eq("status", "pending")
+                  .select("id");
           if (changed.error) throw changed.error;
           if (changed.data.length === 0) throw apiError(404, "This item is no longer waiting.");
 

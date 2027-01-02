@@ -2120,6 +2120,7 @@ export type Database = {
         Args: { _church_id: string; _user_id: string }
         Returns: boolean
       }
+      is_church_staff: { Args: { _church_id: string }; Returns: boolean }
       is_suspended: { Args: { _user_id: string }; Returns: boolean }
       notify_followers: {
         Args: {

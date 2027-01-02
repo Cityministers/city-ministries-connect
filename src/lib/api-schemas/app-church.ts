@@ -63,8 +63,12 @@ export const ChurchProfile = z.object({
     /** Items waiting for the church's approval: all of them for the church, a giver's own otherwise. */
     waiting: z.array(FreeItem),
   }),
-  /** People waiting for the church's answer; only counted for the church itself. */
+  /** People waiting for the church's answer; only counted for the church and its moderators. */
   requests: z.number(),
+  /** Set when the caller helps run this church: their part, and how much is waiting on its board. */
+  manage: z
+    .object({ role: z.enum(["owner", "moderator"]), waiting: z.number() })
+    .nullable(),
 });
 
 export type Membership = z.infer<typeof ChurchProfile>["membership"];

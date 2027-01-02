@@ -55,6 +55,8 @@ import { Route as AuthenticatedPeopleIdRouteImport } from './routes/_authenticat
 import { Route as ApiPublicActivityAlertRouteImport } from './routes/api/public/activity-alert'
 import { Route as ApiPublicAppBlocksRouteImport } from './routes/api/public/app-blocks'
 import { Route as ApiPublicAppChurchRouteImport } from './routes/api/public/app-church'
+import { Route as ApiPublicAppChurchBoardRouteImport } from './routes/api/public/app-church-board'
+import { Route as ApiPublicAppChurchPrayersRouteImport } from './routes/api/public/app-church-prayers'
 import { Route as ApiPublicAppChurchRequestsRouteImport } from './routes/api/public/app-church-requests'
 import { Route as ApiPublicAppChurchesRouteImport } from './routes/api/public/app-churches'
 import { Route as ApiPublicAppContactsRouteImport } from './routes/api/public/app-contacts'
@@ -324,6 +326,17 @@ const ApiPublicAppChurchRoute = ApiPublicAppChurchRouteImport.update({
   path: '/api/public/app-church',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicAppChurchBoardRoute = ApiPublicAppChurchBoardRouteImport.update({
+  id: '/api/public/app-church-board',
+  path: '/api/public/app-church-board',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicAppChurchPrayersRoute =
+  ApiPublicAppChurchPrayersRouteImport.update({
+    id: '/api/public/app-church-prayers',
+    path: '/api/public/app-church-prayers',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicAppChurchRequestsRoute =
   ApiPublicAppChurchRequestsRouteImport.update({
     id: '/api/public/app-church-requests',
@@ -555,6 +568,8 @@ export interface FileRoutesByFullPath {
   '/api/public/activity-alert': typeof ApiPublicActivityAlertRoute
   '/api/public/app-blocks': typeof ApiPublicAppBlocksRoute
   '/api/public/app-church': typeof ApiPublicAppChurchRoute
+  '/api/public/app-church-board': typeof ApiPublicAppChurchBoardRoute
+  '/api/public/app-church-prayers': typeof ApiPublicAppChurchPrayersRoute
   '/api/public/app-church-requests': typeof ApiPublicAppChurchRequestsRoute
   '/api/public/app-churches': typeof ApiPublicAppChurchesRoute
   '/api/public/app-contacts': typeof ApiPublicAppContactsRoute
@@ -637,6 +652,8 @@ export interface FileRoutesByTo {
   '/api/public/activity-alert': typeof ApiPublicActivityAlertRoute
   '/api/public/app-blocks': typeof ApiPublicAppBlocksRoute
   '/api/public/app-church': typeof ApiPublicAppChurchRoute
+  '/api/public/app-church-board': typeof ApiPublicAppChurchBoardRoute
+  '/api/public/app-church-prayers': typeof ApiPublicAppChurchPrayersRoute
   '/api/public/app-church-requests': typeof ApiPublicAppChurchRequestsRoute
   '/api/public/app-churches': typeof ApiPublicAppChurchesRoute
   '/api/public/app-contacts': typeof ApiPublicAppContactsRoute
@@ -721,6 +738,8 @@ export interface FileRoutesById {
   '/api/public/activity-alert': typeof ApiPublicActivityAlertRoute
   '/api/public/app-blocks': typeof ApiPublicAppBlocksRoute
   '/api/public/app-church': typeof ApiPublicAppChurchRoute
+  '/api/public/app-church-board': typeof ApiPublicAppChurchBoardRoute
+  '/api/public/app-church-prayers': typeof ApiPublicAppChurchPrayersRoute
   '/api/public/app-church-requests': typeof ApiPublicAppChurchRequestsRoute
   '/api/public/app-churches': typeof ApiPublicAppChurchesRoute
   '/api/public/app-contacts': typeof ApiPublicAppContactsRoute
@@ -805,6 +824,8 @@ export interface FileRouteTypes {
     | '/api/public/activity-alert'
     | '/api/public/app-blocks'
     | '/api/public/app-church'
+    | '/api/public/app-church-board'
+    | '/api/public/app-church-prayers'
     | '/api/public/app-church-requests'
     | '/api/public/app-churches'
     | '/api/public/app-contacts'
@@ -887,6 +908,8 @@ export interface FileRouteTypes {
     | '/api/public/activity-alert'
     | '/api/public/app-blocks'
     | '/api/public/app-church'
+    | '/api/public/app-church-board'
+    | '/api/public/app-church-prayers'
     | '/api/public/app-church-requests'
     | '/api/public/app-churches'
     | '/api/public/app-contacts'
@@ -970,6 +993,8 @@ export interface FileRouteTypes {
     | '/api/public/activity-alert'
     | '/api/public/app-blocks'
     | '/api/public/app-church'
+    | '/api/public/app-church-board'
+    | '/api/public/app-church-prayers'
     | '/api/public/app-church-requests'
     | '/api/public/app-churches'
     | '/api/public/app-contacts'
@@ -1040,6 +1065,8 @@ export interface RootRouteChildren {
   ApiPublicActivityAlertRoute: typeof ApiPublicActivityAlertRoute
   ApiPublicAppBlocksRoute: typeof ApiPublicAppBlocksRoute
   ApiPublicAppChurchRoute: typeof ApiPublicAppChurchRoute
+  ApiPublicAppChurchBoardRoute: typeof ApiPublicAppChurchBoardRoute
+  ApiPublicAppChurchPrayersRoute: typeof ApiPublicAppChurchPrayersRoute
   ApiPublicAppChurchRequestsRoute: typeof ApiPublicAppChurchRequestsRoute
   ApiPublicAppChurchesRoute: typeof ApiPublicAppChurchesRoute
   ApiPublicAppContactsRoute: typeof ApiPublicAppContactsRoute
@@ -1401,6 +1428,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicAppChurchRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/app-church-board': {
+      id: '/api/public/app-church-board'
+      path: '/api/public/app-church-board'
+      fullPath: '/api/public/app-church-board'
+      preLoaderRoute: typeof ApiPublicAppChurchBoardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/app-church-prayers': {
+      id: '/api/public/app-church-prayers'
+      path: '/api/public/app-church-prayers'
+      fullPath: '/api/public/app-church-prayers'
+      preLoaderRoute: typeof ApiPublicAppChurchPrayersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/app-church-requests': {
       id: '/api/public/app-church-requests'
       path: '/api/public/app-church-requests'
@@ -1721,6 +1762,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicActivityAlertRoute: ApiPublicActivityAlertRoute,
   ApiPublicAppBlocksRoute: ApiPublicAppBlocksRoute,
   ApiPublicAppChurchRoute: ApiPublicAppChurchRoute,
+  ApiPublicAppChurchBoardRoute: ApiPublicAppChurchBoardRoute,
+  ApiPublicAppChurchPrayersRoute: ApiPublicAppChurchPrayersRoute,
   ApiPublicAppChurchRequestsRoute: ApiPublicAppChurchRequestsRoute,
   ApiPublicAppChurchesRoute: ApiPublicAppChurchesRoute,
   ApiPublicAppContactsRoute: ApiPublicAppContactsRoute,

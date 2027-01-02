@@ -10,6 +10,7 @@ import {
   membershipOf,
   sectionVisible,
 } from "@/lib/api-schemas/app-church";
+import { staffRole } from "@/lib/api-schemas/app-church-board";
 import { placeLabel } from "@/lib/api-schemas/app-feed";
 import { apiDelete, apiError, apiGet, apiHandlers, apiPatch, apiPost, withoutUndefined } from "@/lib/api-route";
 
@@ -39,12 +40,13 @@ export const Route = createFileRoute("/api/public/app-church")({
             userId && row.owner_id !== userId
               ? await supabase
                   .from("church_members")
-                  .select("status")
+                  .select("status, role")
                   .eq("church_id", row.id)
                   .eq("user_id", userId)
                   .maybeSingle()
               : { data: null };
           const membership = membershipOf(row.owner_id, userId, mine?.status);
+          const role = staffRole(row.owner_id, userId, mine);
           const boardVisible = sectionVisible(row.board_public, membership);
           const freeVisible = sectionVisible(row.free_public, membership);
 
@@ -97,15 +99,29 @@ export const Route = createFileRoute("/api/public/app-church")({
                 .order("id", { ascending: true })
                 .limit(100)
             : { data: [] };
-          const [ministries, needs, free, waiting] = await Promise.all([
+          const [ministries, needs, free, waiting, waitingPosts, waitingPrayers] = await Promise.all([
             ministryIds.length ? ministryQuery : Promise.resolve({ data: [], error: null }),
             needIds.length ? needQuery : Promise.resolve({ data: [], error: null }),
             freeVisible
               ? freeQuery.order("created_at", { ascending: false }).order("id", { ascending: true }).limit(100)
               : Promise.resolve({ data: [], error: null }),
-            membership === "owner"
+            role
               ? supabase
                   .from("church_members")
+                  .select("id", { count: "exact", head: true })
+                  .eq("church_id", row.id)
+                  .eq("status", "pending")
+              : Promise.resolve({ count: 0 }),
+            role
+              ? supabase
+                  .from("church_posts")
+                  .select("id", { count: "exact", head: true })
+                  .eq("church_id", row.id)
+                  .eq("status", "pending")
+              : Promise.resolve({ count: 0 }),
+            role
+              ? supabase
+                  .from("prayers")
                   .select("id", { count: "exact", head: true })
                   .eq("church_id", row.id)
                   .eq("status", "pending")
@@ -177,7 +193,7 @@ export const Route = createFileRoute("/api/public/app-church")({
               open: row.free_public,
               visible: freeVisible,
               canAdd: freeVisible,
-              canApprove: membership === "owner",
+              canApprove: role !== null,
               waiting: (offered ?? []).map((item) => ({
                 id: item.id,
                 title: item.title,
@@ -196,6 +212,12 @@ export const Route = createFileRoute("/api/public/app-church")({
               })),
             },
             requests: waiting.count ?? 0,
+            manage: role
+              ? {
+                  role,
+                  waiting: (waiting.count ?? 0) + (waitingPosts.count ?? 0) + (waitingPrayers.count ?? 0),
+                }
+              : null,
           };
         },
       }),

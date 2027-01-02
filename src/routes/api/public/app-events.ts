@@ -4,7 +4,6 @@ import { apiDelete, apiError, apiGet, apiHandlers, apiPatch, apiPost } from "@/l
 import {
   CommunityEvent,
   EventInput,
-  eventHostAllowed,
   localEventTime,
 } from "@/lib/api-schemas/app-events";
 import { exceptOwners } from "@/lib/api-schemas/app-blocks";
@@ -42,13 +41,8 @@ export const Route = createFileRoute("/api/public/app-events")({
         input: EventInput,
         output: z.object({ id: z.uuid() }),
         handler: async ({ input, supabase, userId }) => {
-          const { data: church, error: hostError } = await supabase
-            .from("churches")
-            .select("owner_id,status,events_approved")
-            .eq("id", input.churchId)
-            .maybeSingle();
-          if (hostError) throw hostError;
-          if (!eventHostAllowed(church, userId))
+          const { mayHostEvents } = await import("@/lib/events.server");
+          if (!(await mayHostEvents(supabase, userId, input.churchId)))
             throw apiError(403, "Your church needs approval before posting events.");
           const startsAt = localEventTime(input.localTime, input.timeZone);
           if (!startsAt || Date.parse(startsAt) <= Date.now())
@@ -77,12 +71,8 @@ export const Route = createFileRoute("/api/public/app-events")({
         input: EventInput.extend({ id: z.uuid() }),
         output: z.object({ id: z.uuid() }),
         handler: async ({ input, supabase, userId }) => {
-          const { data: church } = await supabase
-            .from("churches")
-            .select("owner_id,status,events_approved")
-            .eq("id", input.churchId)
-            .maybeSingle();
-          if (!eventHostAllowed(church, userId))
+          const { mayHostEvents } = await import("@/lib/events.server");
+          if (!(await mayHostEvents(supabase, userId, input.churchId)))
             throw apiError(403, "Your church needs approval before posting events.");
           const startsAt = localEventTime(input.localTime, input.timeZone);
           if (!startsAt || Date.parse(startsAt) <= Date.now())
@@ -100,7 +90,6 @@ export const Route = createFileRoute("/api/public/app-events")({
             })
             .eq("id", input.id)
             .eq("church_id", input.churchId)
-            .eq("owner_id", userId)
             .select("id")
             .maybeSingle();
           if (error) throw error;
@@ -113,11 +102,18 @@ export const Route = createFileRoute("/api/public/app-events")({
         input: z.object({ id: z.uuid() }),
         output: z.object({ ok: z.boolean() }),
         handler: async ({ input, supabase, userId }) => {
+          const { data: event } = await supabase
+            .from("community_events")
+            .select("church_id")
+            .eq("id", input.id)
+            .maybeSingle();
+          const { mayHostEvents } = await import("@/lib/events.server");
+          if (!event || !(await mayHostEvents(supabase, userId, event.church_id)))
+            throw apiError(403, "Only an approved hosting church can cancel this event.");
           const { data, error } = await supabase
             .from("community_events")
             .update({ status: "canceled" })
             .eq("id", input.id)
-            .eq("owner_id", userId)
             .select("id")
             .maybeSingle();
           if (error) throw error;

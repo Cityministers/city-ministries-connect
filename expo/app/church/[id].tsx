@@ -12,6 +12,7 @@ import {
   closeFreeItem,
   decideFreeItem,
   leaveChurch,
+  moderateChurchPrayer,
   requestToJoinChurch,
   updateChurchSections,
 } from "@/lib/api.gen";
@@ -23,6 +24,7 @@ import {
   type ChurchProfile,
   type FreeItem,
 } from "@/lib/church";
+import { useChurchWall, type WallPrayer } from "@/lib/church-board";
 import { fonts, kinds } from "@/lib/kinds";
 import { readable } from "@/lib/layout";
 import { symbolProps } from "@/lib/symbols";
@@ -321,7 +323,64 @@ function FreeRow({
   );
 }
 
-type Row = { part: "board"; post: BoardPost } | { part: "free"; item: FreeItem };
+type Row =
+  | { part: "board"; post: BoardPost }
+  | { part: "free"; item: FreeItem }
+  | { part: "wall"; prayer: WallPrayer };
+
+/** A prayer on the church's wall; the church and its moderators can hide or remove it. */
+function PrayerRow({
+  prayer,
+  onModerate,
+}: {
+  prayer: WallPrayer;
+  onModerate?: (prayer: WallPrayer, action: "hide" | "remove") => void;
+}) {
+  const colors = useThemeColors();
+  return (
+    <View className="gap-stack rounded-control bg-card p-inset">
+      <Pressable
+        onPress={() => router.push(`/post/prayers/${prayer.id}`)}
+        accessibilityRole="button"
+        accessibilityLabel={`${kinds.prayers.one}: ${prayer.title}`}
+        className="min-h-[44px] gap-stack active:opacity-80"
+      >
+        <Text
+          style={{
+            fontFamily: fonts.bodyBold,
+            fontSize: 18,
+            lineHeight: 24,
+            color: colors.foreground,
+          }}
+        >
+          {prayer.title}
+        </Text>
+        <Text
+          numberOfLines={3}
+          style={{ fontFamily: fonts.body, fontSize: 17, lineHeight: 24, color: colors.foreground }}
+        >
+          {prayer.body}
+        </Text>
+        <Text
+          style={{
+            fontFamily: fonts.body,
+            fontSize: 15,
+            lineHeight: 20,
+            color: colors.mutedForeground,
+          }}
+        >
+          {prayer.mine ? "Posted by you" : (prayer.author ?? "Posted without a name")}
+        </Text>
+      </Pressable>
+      {onModerate ? (
+        <View className="flex-row flex-wrap gap-x-group">
+          <TextLink label="Hide" onPress={() => onModerate(prayer, "hide")} />
+          <TextLink label="Remove" onPress={() => onModerate(prayer, "remove")} />
+        </View>
+      ) : null}
+    </View>
+  );
+}
 
 export default function ChurchScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -329,6 +388,7 @@ export default function ChurchScreen() {
   const insets = useSafeAreaInsets();
   const toast = useToast();
   const { profile, problem, reload, uid } = useChurch(id);
+  const { wall, failed: wallFailed, reload: reloadWall, drop: dropPrayer } = useChurchWall(id);
 
   if (!profile) {
     return (
@@ -358,6 +418,17 @@ export default function ChurchScreen() {
 
   const { church, board, free, membership } = profile;
   const owner = membership === "owner";
+  const manage = profile.manage;
+
+  function moderate(prayer: WallPrayer, action: "hide" | "remove") {
+    dropPrayer(prayer.id);
+    moderateChurchPrayer({ id: prayer.id, action })
+      .then(() => toast.show({ message: action === "hide" ? "Prayer hidden" : "Prayer removed" }))
+      .catch(() => {
+        toast.show({ message: "That didn't go through. Try again." });
+        void reloadWall();
+      });
+  }
 
   async function setOpen(part: "board" | "free", open: boolean) {
     patchChurch(church.id, uid, (p) => ({ ...p, [part]: { ...p[part], open } }));
@@ -415,7 +486,8 @@ export default function ChurchScreen() {
       });
   }
 
-  const sections: { key: "board" | "free"; data: Row[] }[] = [
+  const sections: { key: "wall" | "board" | "free"; data: Row[] }[] = [
+    { key: "wall", data: (wall?.prayers ?? []).map((prayer) => ({ part: "wall", prayer })) },
     { key: "board", data: board.posts.map((post) => ({ part: "board", post })) },
     { key: "free", data: free.items.map((item) => ({ part: "free", item })) },
   ];
@@ -456,17 +528,17 @@ export default function ChurchScreen() {
         </Text>
       ) : null}
       <Joining profile={profile} uid={uid} onChanged={() => void reload()} />
-      {owner ? (
+      {manage ? (
         <Pressable
-          onPress={() => router.push(`/church-requests/${church.id}`)}
+          onPress={() => router.push(`/church-board/${church.id}`)}
           accessibilityRole="button"
           accessibilityLabel={
-            profile.requests > 0 ? `Join requests, ${profile.requests} waiting` : "Join requests"
+            manage.waiting > 0 ? `Church board, ${manage.waiting} waiting` : "Church board"
           }
           className="min-h-[56px] flex-row items-center gap-item rounded-control bg-secondary px-inset active:opacity-80"
         >
           <SymbolView
-            {...symbolProps("person.badge.plus")}
+            {...symbolProps("list.bullet")}
             size={24}
             tintColor={colors.primary}
             style={{ width: 24, height: 24 }}
@@ -480,17 +552,17 @@ export default function ChurchScreen() {
               color: colors.foreground,
             }}
           >
-            Join requests
+            Church board
           </Text>
           <Text
             style={{
               fontFamily: fonts.bodyBold,
               fontSize: 17,
               lineHeight: 22,
-              color: profile.requests > 0 ? colors.primary : colors.mutedForeground,
+              color: manage.waiting > 0 ? colors.primary : colors.mutedForeground,
             }}
           >
-            {profile.requests > 0 ? `${profile.requests} waiting` : "None"}
+            {manage.waiting > 0 ? `${manage.waiting} waiting` : "Up to date"}
           </Text>
           <SymbolView
             {...symbolProps("chevron.right")}
@@ -543,14 +615,20 @@ export default function ChurchScreen() {
       contentInsetAdjustmentBehavior="automatic"
       sections={sections}
       keyExtractor={(row) =>
-        row.part === "board" ? `${row.post.kind}-${row.post.id}` : row.item.id
+        row.part === "board"
+          ? `${row.post.kind}-${row.post.id}`
+          : row.part === "wall"
+            ? `prayer-${row.prayer.id}`
+            : row.item.id
       }
       stickySectionHeadersEnabled={false}
       ListHeaderComponent={header}
       ItemSeparatorComponent={() => <View className="h-[12px]" />}
       contentContainerStyle={{ ...readable, padding: 20, paddingBottom: insets.bottom + 32 }}
       renderSectionHeader={({ section }) =>
-        section.key === "board" ? (
+        section.key === "wall" ? (
+          <PartTitle title="Prayer wall" open owner={false} onChange={() => undefined} />
+        ) : section.key === "board" ? (
           <PartTitle
             title="Ministry Board"
             open={board.open}
@@ -567,13 +645,34 @@ export default function ChurchScreen() {
         )
       }
       renderItem={({ item: row }) =>
-        row.part === "board" ? (
+        row.part === "wall" ? (
+          <PrayerRow prayer={row.prayer} onModerate={wall?.canModerate ? moderate : undefined} />
+        ) : row.part === "board" ? (
           <BoardRow post={row.post} />
         ) : (
           <FreeRow item={row.item} owner={owner} onClose={close} />
         )
       }
       renderSectionFooter={({ section }) => {
+        if (section.key === "wall") {
+          return (
+            <View className="gap-item" style={{ paddingTop: (wall?.prayers.length ?? 0) > 0 ? 12 : 0 }}>
+              {!wall && wallFailed ? (
+                <Note>We couldn't load the prayer wall. Pull the page back into view to try again.</Note>
+              ) : !wall ? (
+                <View className="h-[96px] rounded-control bg-muted" accessibilityLabel="Loading" />
+              ) : wall.prayers.length === 0 ? (
+                <Note>Prayers this church approves for its wall will appear here.</Note>
+              ) : null}
+              <Action
+                label="Post a prayer here"
+                kind="quiet"
+                onPress={() => router.push(`/new/prayer?church=${church.id}`)}
+              />
+              <Note>The church approves each prayer before it appears on its wall.</Note>
+            </View>
+          );
+        }
         if (section.key === "board") {
           if (!board.visible)
             return (

@@ -71,6 +71,11 @@ export async function showEvents(
   const { signChurchMedia } = await import("./church-profile.server");
   const faces = await signChurchMedia(rows.map((r) => r.churches.avatar_url ?? ""));
   const countById = new Map((counts.data ?? []).map((c) => [c.event_id, c]));
+  const moderated = await moderatedChurches(
+    supabase,
+    userId,
+    rows.filter((r) => r.churches.owner_id !== userId).map((r) => r.church_id),
+  );
   const amened = new Set((mine.data ?? []).map((a) => a.event_id));
 
   return rows.map((r) => ({
@@ -86,7 +91,7 @@ export async function showEvents(
     zip: r.zip,
     canceled: r.status === "canceled",
     mine: r.owner_id === userId,
-    canEdit: eventHostAllowed(r.churches, userId ?? ""),
+    canEdit: eventHostAllowed(r.churches, userId ?? "", moderated.has(r.church_id)),
     hostPhotoUrl: faces.get(r.churches.avatar_url ?? "") ?? null,
     media: files
       .filter((m) => m.event_id === r.id && urlByPath.has(m.path))
@@ -121,16 +126,48 @@ export async function openEvent(
   return { id: data.id, ownerId: data.owner_id, title: data.title };
 }
 
-/** The event when the caller is its approved hosting church, with the media it already has. */
+/** The churches, out of these, where the caller is an accepted member made moderator. */
+export async function moderatedChurches(
+  supabase: Db,
+  userId: string | null,
+  churchIds: string[],
+): Promise<Set<string>> {
+  if (!userId || churchIds.length === 0) return new Set();
+  const { data, error } = await supabase
+    .from("church_members")
+    .select("church_id")
+    .eq("user_id", userId)
+    .eq("role", "moderator")
+    .eq("status", "approved")
+    .in("church_id", [...new Set(churchIds)]);
+  if (error) throw error;
+  return new Set(data.map((m) => m.church_id));
+}
+
+/** Whether the caller may post and edit events for this church: the approved church or one of its moderators. */
+export async function mayHostEvents(supabase: Db, userId: string, churchId: string): Promise<boolean> {
+  const { data: church, error } = await supabase
+    .from("churches")
+    .select("owner_id, status, events_approved")
+    .eq("id", churchId)
+    .maybeSingle();
+  if (error) throw error;
+  if (!church) return false;
+  const moderator =
+    church.owner_id !== userId && (await moderatedChurches(supabase, userId, [churchId])).has(churchId);
+  return eventHostAllowed(church, userId, moderator);
+}
+
+/** The event when the caller is its approved hosting church or one of its moderators, with the media it already has. */
 export async function hostedEvent(supabase: Db, userId: string, eventId: string) {
   const { data, error } = await supabase
     .from("community_events")
-    .select("id, owner_id, status, churches!inner(owner_id, status, events_approved)")
+    .select("id, church_id, status")
     .eq("id", eventId)
     .maybeSingle();
   if (error) throw error;
-  if (!data || data.owner_id !== userId || data.status !== "active") return null;
-  if (!eventHostAllowed(data.churches, userId)) return null;
+  if (!data || data.status !== "active") return null;
+  if (!(await mayHostEvents(supabase, userId, data.church_id))) return null;
   const { data: media, error: mediaError } = await supabase
     .from("community_event_media")
     .select("id, kind, path")

@@ -226,11 +226,14 @@ function PostForm({
   me,
   wayParam,
   editId,
+  churchParam,
 }: {
   kind: PostKind;
   me: Me;
   wayParam?: string;
   editId?: string;
+  /** Opened from a church's prayer wall: the prayer starts out addressed to that church. */
+  churchParam?: string;
 }) {
   const colors = useThemeColors();
   const toast = useToast();
@@ -250,6 +253,14 @@ function PostForm({
   const [zip, setZip] = useState(editing?.zip ?? me.zip);
   const [anonymous, setAnonymous] = useState(false);
   const [church, setChurch] = useState<Church | null>(null);
+  const churchList = useFeed("churches").data?.churches;
+  const [churchAsked, setChurchAsked] = useState(Boolean(churchParam) && kind === "prayer");
+  useEffect(() => {
+    if (!churchAsked || !churchList) return;
+    const found = churchList.find((c) => c.id === churchParam);
+    if (found) setChurch(found);
+    setChurchAsked(false);
+  }, [churchAsked, churchList, churchParam]);
   // The icon a new need is filed under; neighbors search and browse by it.
   const [needIcon, setNeedIcon] = useState<string | null>(null);
   const [verseRef, setVerseRef] = useState("");
@@ -494,9 +505,14 @@ function PostForm({
 }
 
 export default function NewPostScreen() {
-  const { kind, way, edit } = useLocalSearchParams<{ kind: string; way?: string; edit?: string }>();
+  const { kind, way, edit, church } = useLocalSearchParams<{
+    kind: string;
+    way?: string;
+    edit?: string;
+    church?: string;
+  }>();
   if (kind !== "ministry" && kind !== "need" && kind !== "prayer") return <Redirect href="/" />;
   return (
-    <AuthGate>{(me) => <PostForm kind={kind} me={me} wayParam={way} editId={edit} />}</AuthGate>
+    <AuthGate>{(me) => <PostForm kind={kind} me={me} wayParam={way} editId={edit} churchParam={church} />}</AuthGate>
   );
 }

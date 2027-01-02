@@ -42,7 +42,7 @@
 - [ ] App: check sign-in and posting on the iPhone simulator; Google sign-in needs a real phone build
 - [ ] Publish the website so installed phones can reach sign-in, posting and search
 - [ ] App: Android map (needs a Google Maps key; Android shows the list with a note until then)
-- [ ] App: church prayer walls
+- [x] App: church prayer walls
 - [ ] App: its own icon in place of the placeholder
 - [ ] Website: once the app is live, turn the site into a page that points to the app plus the admin CMS sign-in (owner's plan; do not start until the owner says so)
 - [ ] App: Apple checklist and store listing
@@ -81,7 +81,7 @@
 - [ ] App: take a photo with the camera for a free item (library only for now); choose one of your churches when posting from home
 - [ ] Website: free items do not appear anywhere on the website yet
 - [x] Community free board (home) shows only members' own items; a church's Free board lists an item only after the church approves it (giver can withdraw; church approves or declines; both get a notice)
-- [ ] Church moderators cannot approve free items yet (the church's owner only)
+- [x] Church moderators approve free items
 - [ ] Not checked: free item approval on an iPhone
 
 ## People, messages and friends in the app (Dec 30 2026)
@@ -124,3 +124,12 @@
 - [ ] App: reporting an event itself; event videos open in the phone's own player rather than playing in place
 - [ ] Website: events, their comments and Amens do not appear on the website
 - [x] App: private contact list from the account page (photo, profession, gifts, notes, search, text an invite, share a contact)
+
+## Church board in the app and moderators (Jan 1 2027)
+- [x] App: Church board page (posts and prayers waiting, already on the board, join requests, members, choose moderators) and a Prayer wall on the church's page with Post a prayer here
+- [x] Moderators help run the board: posts, prayers, free items and join requests; choosing moderators and removing members stays with the church
+- [x] Moderators of an approved church post, edit and cancel its community events (owner's answer, Jan 1 2027)
+- [ ] App: ask to list your ministry or need on a church's board (website only for now, so "Posts waiting" fills from the website)
+- [ ] Website: moderators can still only look after prayers there; the Church board page on the website stays for the church itself
+- [ ] App: a notice to moderators when something new waits (only the church itself is told today)
+- [ ] Not checked: the Church board and prayer wall on an iPhone

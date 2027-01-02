@@ -37,3 +37,11 @@ test("a comment notice opens its event in the app", () => {
     "events/0aaaaaaa-0000-4000-8000-000000000000",
   );
 });
+
+test("a moderator of an approved church can post its events", () => {
+  assert.equal(eventHostAllowed({ owner_id: "owner", status: "active", events_approved: true }, "mod", true), true);
+});
+test("moderating a church that is not approved for events allows nothing", () => {
+  assert.equal(eventHostAllowed({ owner_id: "owner", status: "active", events_approved: false }, "mod", true), false);
+  assert.equal(eventHostAllowed({ owner_id: "owner", status: "inactive", events_approved: true }, "mod", true), false);
+});

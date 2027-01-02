@@ -256,6 +256,15 @@ export default function RootLayout() {
                           }}
                         />
                         <Stack.Screen
+                          name="church-board/[id]"
+                          options={{
+                            headerShown: true,
+                            title: "",
+                            headerBackTitle: "Back",
+                            headerShadowVisible: false,
+                          }}
+                        />
+                        <Stack.Screen
                           name="church-requests/[id]"
                           options={{
                             headerShown: true,

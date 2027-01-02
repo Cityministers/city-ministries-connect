@@ -127,6 +127,20 @@
       "when": 1798745507719,
       "tag": "0017_contacts",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1798861361921,
+      "tag": "0018_church_moderators_help_run_the_board",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1798861535865,
+      "tag": "0019_church_moderators_post_events",
+      "breakpoints": true
     }
   ]
 }

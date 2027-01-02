@@ -1,11 +1,20 @@
 import { z } from "zod/v4";
 
+/**
+ * Events are posted by a church the site owner approved for them: the church itself, or a member
+ * it made a moderator. Registration alone, or moderating an unapproved church, never allows it.
+ */
 export function eventHostAllowed(
   church: { owner_id: string; status: string; events_approved: boolean } | null,
   userId: string,
+  moderator = false,
 ) {
   return Boolean(
-    church && church.owner_id === userId && church.status === "active" && church.events_approved,
+    church &&
+      userId &&
+      (church.owner_id === userId || moderator) &&
+      church.status === "active" &&
+      church.events_approved,
   );
 }
 export function localEventTime(local: string, zone: string): string | null {
