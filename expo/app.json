@@ -7,11 +7,7 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
     "scheme": "p88f94627527d40d9bcecaba6511ef576",
-    "platforms": [
-      "ios",
-      "android",
-      "web"
-    ],
+    "platforms": ["ios", "android", "web"],
     "ios": {
       "supportsTablet": false,
       "requireFullScreen": true,
@@ -41,7 +37,10 @@
       ]
     ],
     "android": {
-      "package": "app.cityministers.wp576t"
+      "package": "app.cityministers.wp576t",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon.png"
+      }
     }
   }
 }
