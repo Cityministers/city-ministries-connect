@@ -32,7 +32,9 @@ export const Route = createFileRoute("/api/public/app-ministers")({
           let query = supabase
             .from("user_ministries")
             .select("id, owner_id, short_title, title, city, zip, icon_id, updated_at")
-            .eq("status", "active");
+            .eq("status", "active")
+            // A profile-only post stays off the boards, for its owner too.
+            .neq("audience", "profile");
           // A signed-in member never sees someone they blocked.
           const { blockedBy } = await import("@/lib/blocks.server");
           const hidden = exceptOwners(await blockedBy(supabase, userId));

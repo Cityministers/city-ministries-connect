@@ -1,3 +1,4 @@
+import { prayerAnonymous } from "@/lib/api-schemas/app-audience";
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
@@ -21,7 +22,9 @@ export const Route = createFileRoute("/api/public/app-prayers")({
           let query = supabase
             .from("prayers")
             .select("id, owner_id, short_title, body, city, zip, lat, lng, anonymous")
-            .eq("status", "active");
+            .eq("status", "active")
+            // A profile-only post stays off the boards, for its owner too.
+            .neq("audience", "profile");
           if (term) {
             // A prayer on a church's prayer wall is found by that church's name.
             let wall = "";
@@ -106,17 +109,22 @@ export const Route = createFileRoute("/api/public/app-prayers")({
           }
           pin = pin ?? (await pinFor(city, zip, country));
           const status = prayerStatus(input.churchId);
+          // A prayer sent to a church's wall already has its place; the choice is for the others.
+          const { audienceOf } = await import("@/lib/audience.server");
+          const where = await audienceOf(supabase, userId, input.churchId ? undefined : input.audience);
           const { data: row, error } = await supabase
             .from("prayers")
             .insert({
               owner_id: userId,
+              audience: where.audience,
+              audience_church_id: where.churchId,
               church_id: input.churchId ?? null,
               short_title: input.title,
               body: input.body,
               city,
               zip,
               country_code: country,
-              anonymous: input.anonymous,
+              anonymous: prayerAnonymous(where.audience, input.anonymous),
               lat: pin?.lat ?? null,
               lng: pin?.lng ?? null,
               status,

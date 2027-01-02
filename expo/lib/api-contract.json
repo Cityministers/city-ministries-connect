@@ -1086,6 +1086,13 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 20
+          },
+          "audience": {
+            "type": "string",
+            "enum": [
+              "public",
+              "church"
+            ]
           }
         },
         "required": [
@@ -1156,6 +1163,14 @@
           "verseText": {
             "type": "string",
             "maxLength": 600
+          },
+          "audience": {
+            "type": "string",
+            "enum": [
+              "public",
+              "church",
+              "profile"
+            ]
           }
         },
         "required": [
@@ -1214,6 +1229,14 @@
           "wayId": {
             "type": "string",
             "maxLength": 80
+          },
+          "audience": {
+            "type": "string",
+            "enum": [
+              "public",
+              "church",
+              "profile"
+            ]
           }
         },
         "required": [
@@ -1277,6 +1300,14 @@
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "audience": {
+            "type": "string",
+            "enum": [
+              "public",
+              "church",
+              "profile"
+            ]
           }
         },
         "required": [
@@ -1298,6 +1329,76 @@
         "required": [
           "id",
           "pending"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "createProfileEvent",
+      "method": "POST",
+      "path": "/api/public/app-profile-events",
+      "file": "src/routes/api/public/app-profile-events.ts",
+      "summary": "Any member adds an event of their own. It shows on their profile only, never in Community events or on a church page.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "localTime": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "timeZone": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "venue": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "city": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "zip": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20
+          }
+        },
+        "required": [
+          "title",
+          "description",
+          "localTime",
+          "timeZone",
+          "venue",
+          "city",
+          "zip"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
         ],
         "additionalProperties": false
       }
@@ -1584,6 +1685,13 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 20
+          },
+          "audience": {
+            "type": "string",
+            "enum": [
+              "public",
+              "church"
+            ]
           },
           "id": {
             "type": "string",
@@ -5579,6 +5687,130 @@
       }
     },
     {
+      "name": "listProfilePosts",
+      "method": "GET",
+      "path": "/api/public/app-profile-posts",
+      "file": "src/routes/api/public/app-profile-posts.ts",
+      "summary": "The posts a member keeps on their own profile only, for signed-in members who open that profile.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "posts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "ministry",
+                    "need",
+                    "prayer",
+                    "free",
+                    "event"
+                  ]
+                },
+                "title": {
+                  "type": "string"
+                },
+                "body": {
+                  "type": "string"
+                },
+                "place": {
+                  "type": "string"
+                },
+                "wayId": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "photoUrl": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "startsAt": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "timeZone": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "venue": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "title",
+                "body",
+                "place",
+                "wayId",
+                "photoUrl",
+                "startsAt",
+                "timeZone",
+                "venue"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "posts"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "listShotComments",
       "method": "GET",
       "path": "/api/public/app-shot-comments",
@@ -5989,6 +6221,14 @@
           },
           "anonymous": {
             "type": "boolean"
+          },
+          "audience": {
+            "type": "string",
+            "enum": [
+              "public",
+              "church",
+              "profile"
+            ]
           }
         },
         "required": [
@@ -6302,6 +6542,40 @@
       "method": "DELETE",
       "path": "/api/public/app-prayer-comments",
       "file": "src/routes/api/public/app-prayer-comments.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "removeProfileEvent",
+      "method": "DELETE",
+      "path": "/api/public/app-profile-events",
+      "file": "src/routes/api/public/app-profile-events.ts",
       "public": false,
       "input": {
         "$schema": "http://json-schema.org/draft-07/schema#",
@@ -7890,12 +8164,13 @@
     "src/lib/api-auth.server.ts": "sha256:c12e6943f3a7e396340aff50f630e1f78ec789352ce58ed69c778f0b11e953cc",
     "src/lib/api-route.ts": "sha256:fabfcda897ac0e5479e85ec6c8ea0939a3d89058eb8966cede6b41ce746247c0",
     "src/lib/api-schemas/app-agreements.ts": "sha256:cee78f2a8ffd1c3388774061b02784158a48a38e205e21eb5d80da1e5a629570",
+    "src/lib/api-schemas/app-audience.ts": "sha256:7ef3afafb70a64dfb4e4db209ea4db990361bad2e14fdb9df8caf33c87406f61",
     "src/lib/api-schemas/app-blocks.ts": "sha256:590e0eeb0819b7d0c595e967cbfb7cd1233ae99d18f630a13158c49c9ec1c270",
     "src/lib/api-schemas/app-church-board.ts": "sha256:8546888d5073b8e5f59923be882cc05e9a005849eb6954abf347ad0b070fb11a",
     "src/lib/api-schemas/app-church-edit.ts": "sha256:dada4ad84fc9fb05212f388ce8ceec9f34fbd9945a5cd5835d45c50f4ec3d90f",
-    "src/lib/api-schemas/app-church.ts": "sha256:75515af9e148aae6b02491f4a88af60de591320aa17872ddd3ea4d0b7a721d2e",
+    "src/lib/api-schemas/app-church.ts": "sha256:d6c747dbfc3c4692a67e2d115df58a7f42d4be92ab73b3f1e60b388cdce0d7ab",
     "src/lib/api-schemas/app-contacts.ts": "sha256:e003ae8ae50422069c6ae96d47711a7bb7a24e6fc2431efed091584773115317",
-    "src/lib/api-schemas/app-events.ts": "sha256:83142bf6de4ac62ae782272496b31354e4f04e4ecad93932516de89cf14ba1ae",
+    "src/lib/api-schemas/app-events.ts": "sha256:509cfdd5f791cf5d6b29e38da733a505b939e3f198647e39b5c5a22c31e29248",
     "src/lib/api-schemas/app-feed.ts": "sha256:5c62b4a3a0164146be362756bf9c1da063a763bacf83491d20918c3842093e8e",
     "src/lib/api-schemas/app-free.ts": "sha256:e5c04ad06dcc62a8a2d60dabd0e966b5136ba1133684fd9cc5f9912b56f77184",
     "src/lib/api-schemas/app-home.ts": "sha256:7de26cb2c3387f5095d6bd81b3bc9922076aa00f7e384457324b2caa5dae00a5",
@@ -7904,11 +8179,12 @@
     "src/lib/api-schemas/app-notifications.ts": "sha256:7dfbe4a3fa55a260e6c15108c63f2fe1774e3703991da2fbc415d514d93cace3",
     "src/lib/api-schemas/app-people.ts": "sha256:28d6e97df86f248a6b9b2aeabfb31e34302803cbf7455cd3b252293e207e9159",
     "src/lib/api-schemas/app-place.ts": "sha256:2be6a5ed31fbfaa56e507e9160dfb077c0d6c89a91a67f3129ce19bfaf29bfe4",
-    "src/lib/api-schemas/app-posting.ts": "sha256:de9179271a8b8e8ba886da3bfa07028d1f0ab8d76f13dd8bf8c18e63b81df000",
+    "src/lib/api-schemas/app-posting.ts": "sha256:92b525744d6699cc4ccfa9b0fe51bf566f823f4159f2677d9bbdd2a63de446b2",
     "src/lib/api-schemas/app-prayers.ts": "sha256:45ac87792f7e1c892ce8abeb48012b21b355ec36015999edc41985d203d1e143",
     "src/lib/api-schemas/app-search.ts": "sha256:e48983335970cc695cf18d8cede71a4c745f4de7e94c0c41e9debc4a6cdce5dd",
     "src/lib/api-schemas/app-shots.ts": "sha256:99955b80d9943f93a83c286e65a6e598dc13a96db795966e55c7897bc296fd98",
     "src/lib/app-place.server.ts": "sha256:f54516ca089ff75d771fd3a5faf94cf0a32e182dd5110a51921bc9bce987d2c0",
+    "src/lib/audience.server.ts": "sha256:ff93cec112bc6f498fb80724e6fe39ff41cf5ad1d3fed43a95bb3912fe3d8bb4",
     "src/lib/avatar-photo.server.ts": "sha256:8c317a5fff8d0716e58f6789204014084cb2f02615fbace06861b06c4d3547a8",
     "src/lib/blocks.server.ts": "sha256:526e22830644672a19c5b6646733511451610aca5d51bd8270dab9dcd1fd08d7",
     "src/lib/church-board.server.ts": "sha256:3afaa769b5796c0e51c5fc67dc51a7e58efa61d7c85d0b6598546bde6ee910c7",
@@ -7954,28 +8230,30 @@
     "src/routes/api/public/app-event-hosts.ts": "sha256:77e99a9dbb4bd03f7e3ba8686a60c328676fc084f8d0ece10097467c57ac4f35",
     "src/routes/api/public/app-event-media.ts": "sha256:d5efef6c122f95967612e4424f0da77ff56b25b67ceb43954c9cc0cb807e8981",
     "src/routes/api/public/app-event.ts": "sha256:eeff8c5ab6dfb8fe6fe0f2576a27e65f027aea3a844e344d1547bea1e1cc4298",
-    "src/routes/api/public/app-events.ts": "sha256:919bf256eee6710fa72f2cbec21876a68c4249b08796cbc544748aa3731fc106",
+    "src/routes/api/public/app-events.ts": "sha256:4fd08b20ace6bc47568482ebe9bce7400f311c58cc4f64660d5fe50d18c53599",
     "src/routes/api/public/app-free-amen.ts": "sha256:a2e0a9ecb969397ecf9870aba15d8500739db815b0bb2015fd4aad55045a845c",
     "src/routes/api/public/app-free-comments.ts": "sha256:47c28ee485db4713643f7926df0bdc5182b321c340ba936c1e6e6b6c7d74b3b8",
     "src/routes/api/public/app-free-contact.ts": "sha256:97e02b673c705bab62685397a0227ab3737a8d678c9b24ae51dd5ddd3f47c542",
-    "src/routes/api/public/app-free-items.ts": "sha256:79ec1498b01902424e6dd094032c043f4546eb8fff9c663b833efa3a6103e8e2",
+    "src/routes/api/public/app-free-items.ts": "sha256:1ec6a3294b7d1632ef01c1b8ce89410d9ca1c1e62ac8ad9219d82df1a2eea893",
     "src/routes/api/public/app-friends.ts": "sha256:efe13f1b5eeca6264df87f256e2f648645a4dadb7b4b5188d2e017e6f34d2cfc",
     "src/routes/api/public/app-home-church.ts": "sha256:6844b00fedf0ef67892d160547c049cadb5c009cfb3cb50158974333a6154aff",
     "src/routes/api/public/app-home.ts": "sha256:020745d52e7c0857137dd2fd6d1d2b7ef2df45751281dd1734a4a0f3184c6e41",
     "src/routes/api/public/app-me.ts": "sha256:6220158227694eb3a4d88cfcf12f1334c9919fc57aa9257602b3c5706318a171",
     "src/routes/api/public/app-messages.ts": "sha256:7bd94a716ddb37c0ec9de2e8df0907d061c29c2a0e1d899e23e6ca6fb751625e",
-    "src/routes/api/public/app-ministers.ts": "sha256:96714ad34b26bbd76cbe1e0db2dc9e3617d824fd18a3f28bd97c9b65759324c9",
-    "src/routes/api/public/app-ministries.ts": "sha256:0e7b29c683e5523eee53f1bb61a07bf87529036e64ce789fd654511d1dc8f332",
+    "src/routes/api/public/app-ministers.ts": "sha256:aa2ad7ae93b9c1a8c9eca7268cdf42b480f3d20b7fd5f673b2d25a61e3543cf5",
+    "src/routes/api/public/app-ministries.ts": "sha256:4f830034eeabe80403ed4c76e12d600ab728436a805b90e14f4fc9f32ce77af6",
     "src/routes/api/public/app-my-photo.ts": "sha256:80e6e7697e65f036255bd91e16a42cff8e27e48e695b4ac40666460e4a6c976d",
     "src/routes/api/public/app-my-posts.ts": "sha256:47280875803845f9ba8206809e0bbb8a53da6ba8f6cc76d70c4b3965ce2d9f72",
     "src/routes/api/public/app-my-uploads.ts": "sha256:bcfcadd4b89aaf1a6a2ee0393406c959d66aa5b6fd048da365ea12ce121ce6ca",
-    "src/routes/api/public/app-needs.ts": "sha256:30e3b9744bfe7e6e8556b82965c9cb8e1693b9fc25617bdde85fd3f27dd1ccc1",
+    "src/routes/api/public/app-needs.ts": "sha256:687d60435be62746f19291ddc2e4d20b2babe355c7b25aded60fc72e0ecdb898",
     "src/routes/api/public/app-notifications.ts": "sha256:41a0cc8d9a3ebf7325eb5672fdcba8a4b744ff23dc9b5c8e2f2dcf49c46a6157",
     "src/routes/api/public/app-people.ts": "sha256:109460da8e925efc2690b857c9d6cb642ad33e4f52c12ce990ac4abb6aed66b6",
     "src/routes/api/public/app-place.ts": "sha256:f93d05d2784f419cb6a70184cb252bde5ec12bb3fd472875bc75ebe760961245",
     "src/routes/api/public/app-prayer-amen.ts": "sha256:ee2ec3c14bdcaed84d0bb88772d352a51dcdcc65b914514506f8f0f85bc33585",
     "src/routes/api/public/app-prayer-comments.ts": "sha256:11c19550b178b16ed68c025529ae41f92ef0b403ba59118617dfbae104648a74",
-    "src/routes/api/public/app-prayers.ts": "sha256:6b4bbc23c6d009810b35905b87a9acfdd4e346ce10a23779e2d2e0cd04f2b7be",
+    "src/routes/api/public/app-prayers.ts": "sha256:6bfd1aef929dc0ce5c52c80ebab741bb514a2da2cc1007ff169ddd0255c2aa4d",
+    "src/routes/api/public/app-profile-events.ts": "sha256:7954acd5c198f77a80f5ffeff47c212f6afa67bd876c521c2515ddee84293638",
+    "src/routes/api/public/app-profile-posts.ts": "sha256:e0b5984856199bd9bbe9c986f16b221c8a3e84c56fb82f51b194b81a87875f30",
     "src/routes/api/public/app-quick-ask.ts": "sha256:d05726aa6277bf8d906f0eb8e691dfe1f0848c65d30d02026c98c7f07301a897",
     "src/routes/api/public/app-reports.ts": "sha256:271b7e806e7430dad6212e4a6d3baa8cc9e1f1b1ae437fc000e93cd257706785",
     "src/routes/api/public/app-shot-amen.ts": "sha256:e92d76926a41eee027451f49392fdab0bef42b21b8ce49b4bd9f16d8673cee8d",

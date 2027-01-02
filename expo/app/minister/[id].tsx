@@ -7,6 +7,7 @@ import { Action, Note, TextLink } from "@/components/Form";
 import { KindIcon } from "@/components/KindIcon";
 import { KindBadge } from "@/components/KindBadge";
 import { MinisterFace } from "@/components/MinisterShelf";
+import { ProfilePosts } from "@/components/ProfilePosts";
 import { PersonShots } from "@/components/ShotShelf";
 import { Choice, PersonActions, symbol } from "@/components/PersonActions";
 import { useToast } from "@/components/ui/Toast";
@@ -182,6 +183,7 @@ function PersonPage({
               </Pressable>
             ))}
           </View>
+          {person.picture ? null : <ProfilePosts person={person.id} />}
           {person.picture ? null : <PersonShots person={person.id} />}
           {person.picture ? null : <HeartNotes hearts={hearts} path={`/minister/${person.id}`} />}
         </>

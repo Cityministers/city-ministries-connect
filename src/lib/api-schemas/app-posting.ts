@@ -1,5 +1,7 @@
 import { z } from "zod/v4";
 
+import { Audience } from "./app-audience";
+
 /** The limits the website's own posting forms use, shared so the phone app can never post what the site would refuse. */
 export const LIMITS = {
   title: { min: 2, max: 24 },
@@ -30,6 +32,8 @@ export const NewMinistry = z.object({
   wayId: z.string().trim().max(80).optional(),
   verseRef: z.string().trim().max(60).optional(),
   verseText: z.string().trim().max(600).optional(),
+  /** Who sees it; left out, everyone. */
+  audience: Audience.optional(),
 });
 
 export const NewNeed = z.object({
@@ -39,6 +43,8 @@ export const NewNeed = z.object({
   zip: Zip,
   /** The icon the need is filed under: one of the ways to minister. The app's form requires it. */
   wayId: z.string().trim().max(80).optional(),
+  /** Who sees it; left out, everyone. */
+  audience: Audience.optional(),
 });
 
 /** A need is filed only under an icon from the list; anything else is refused rather than stored. */
@@ -55,6 +61,8 @@ export const NewPrayer = z.object({
   anonymous: z.boolean().default(false),
   /** A prayer sent to a church's prayer wall; it waits for that church's moderators. */
   churchId: z.uuid().optional(),
+  /** Who sees it; left out, everyone. A prayer sent to a church's wall ignores it. */
+  audience: Audience.optional(),
 });
 
 export const Created = z.object({

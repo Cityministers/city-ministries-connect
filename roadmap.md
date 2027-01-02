@@ -178,3 +178,13 @@
 - [x] Church page: Members row (everyone who chose it as Home Church, signed-in only, blocked left out) and Free items as a picture carousel with the gold plus
 - [ ] Not checked: sending a prayer message to a real member; member pictures in the Members row (the test member had none); iPhone/Android device
 - [ ] Publish the website so installed apps reach these (still waiting on Joseph's yes about the Free-item photo requirement for TestFlight 1.0)
+
+
+## Plus on View pages and "Who can see this?" (Jan 2 2027)
+- [x] Round plus on Community events, Free, People offering to serve, Stories and the Map page
+- [x] Every new ministry, need, prayer and free item asks Public / My church only / Only on my profile; events ask too
+- [x] Church only = Home Church (church, accepted members, members who chose it); profile only shows on the person's page under "On this profile"
+- [x] Any member can add an event to their own profile only; listed and deletable under "Your events" on their page
+- [ ] Not checked: a church-only post seen by a second member of the same church (the test member had no Home Church); iPhone/Android device
+- [ ] Profile-only posts and personal events have no page of their own yet (no Amen, Comment or Report on them; the profile's Message and Report cover them); personal events carry no photos
+- [ ] Publish the website so installed apps reach these

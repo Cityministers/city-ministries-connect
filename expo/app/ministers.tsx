@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useCallback } from "react";
 
 import { MinisterCard } from "@/components/MinisterShelf";
@@ -57,6 +57,7 @@ export default function MinistersPage() {
           filters={filters}
           label="Search people offering to serve"
           autoFocus={focus === "search"}
+          add={{ label: "Start Ministering", onPress: () => router.push({ pathname: "/new/[kind]", params: { kind: "ministry" } }) }}
         />
       }
       renderCard={(item) => <MinisterCard person={item} />}

@@ -96,6 +96,8 @@ export const Route = createFileRoute("/api/public/app-events")({
             .from("community_events")
             .insert({
               church_id: input.churchId,
+              audience: input.audience ?? "public",
+              audience_church_id: input.audience === "church" ? input.churchId : null,
               owner_id: userId,
               title: input.title,
               description: input.description,

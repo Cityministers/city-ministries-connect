@@ -307,6 +307,7 @@ export interface CreateCommunityEventInput {
   venue: string;
   city: string;
   zip: string;
+  audience?: "public" | "church";
 }
 export interface CreateCommunityEventOutput {
   id: string;
@@ -323,6 +324,7 @@ export interface CreateMinistryInput {
   wayId?: string;
   verseRef?: string;
   verseText?: string;
+  audience?: "public" | "church" | "profile";
 }
 export interface CreateMinistryOutput {
   id: string;
@@ -338,6 +340,7 @@ export interface CreateNeedInput {
   city?: string;
   zip?: string;
   wayId?: string;
+  audience?: "public" | "church" | "profile";
 }
 export interface CreateNeedOutput {
   id: string;
@@ -354,6 +357,7 @@ export interface CreatePrayerInput {
   zip?: string;
   anonymous?: boolean;
   churchId?: string;
+  audience?: "public" | "church" | "profile";
 }
 export interface CreatePrayerOutput {
   id: string;
@@ -361,6 +365,23 @@ export interface CreatePrayerOutput {
 }
 export function createPrayer(input: CreatePrayerInput): Promise<CreatePrayerOutput> {
   return api.post<CreatePrayerOutput>(`/api/public/app-prayers`, input);
+}
+
+export interface CreateProfileEventInput {
+  title: string;
+  description: string;
+  localTime: string;
+  timeZone: string;
+  venue: string;
+  city: string;
+  zip: string;
+}
+export interface CreateProfileEventOutput {
+  id: string;
+}
+/** Any member adds an event of their own. It shows on their profile only, never in Community events or on a church page. */
+export function createProfileEvent(input: CreateProfileEventInput): Promise<CreateProfileEventOutput> {
+  return api.post<CreateProfileEventOutput>(`/api/public/app-profile-events`, input);
 }
 
 export interface DecideBoardPostInput {
@@ -438,6 +459,7 @@ export interface EditCommunityEventInput {
   venue: string;
   city: string;
   zip: string;
+  audience?: "public" | "church";
   id: string;
 }
 export interface EditCommunityEventOutput {
@@ -1259,6 +1281,28 @@ export function listPrayers(input: ListPrayersInput = {}): Promise<ListPrayersOu
   return api.get<ListPrayersOutput>(`/api/public/app-prayers` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface ListProfilePostsInput {
+  id: string;
+}
+export interface ListProfilePostsOutput {
+  posts: {
+    id: string;
+    kind: "ministry" | "need" | "prayer" | "free" | "event" | "__unknown__";
+    title: string;
+    body: string;
+    place: string;
+    wayId: string | null;
+    photoUrl: string | null;
+    startsAt: string | null;
+    timeZone: string | null;
+    venue: string | null;
+  }[];
+}
+/** The posts a member keeps on their own profile only, for signed-in members who open that profile. */
+export function listProfilePosts(input: ListProfilePostsInput): Promise<ListProfilePostsOutput> {
+  return api.get<ListProfilePostsOutput>(`/api/public/app-profile-posts` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"posts":{"items":{"props":{"kind":{"enum":["ministry","need","prayer","free","event"]}}}}}}) as ListProfilePostsOutput);
+}
+
 export interface ListShotCommentsInput {
   id: string;
 }
@@ -1348,6 +1392,7 @@ export interface OfferFreeItemInput {
   description?: string;
   photo: string;
   anonymous?: boolean;
+  audience?: "public" | "church" | "profile";
 }
 export interface OfferFreeItemOutput {
   id: string;
@@ -1449,6 +1494,16 @@ export interface RemovePrayerCommentOutput {
 }
 export function removePrayerComment(input: RemovePrayerCommentInput): Promise<RemovePrayerCommentOutput> {
   return api.delete<RemovePrayerCommentOutput>(`/api/public/app-prayer-comments` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface RemoveProfileEventInput {
+  id: string;
+}
+export interface RemoveProfileEventOutput {
+  ok: boolean;
+}
+export function removeProfileEvent(input: RemoveProfileEventInput): Promise<RemoveProfileEventOutput> {
+  return api.delete<RemoveProfileEventOutput>(`/api/public/app-profile-events` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
 export interface RemoveShotInput {

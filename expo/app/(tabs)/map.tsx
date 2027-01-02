@@ -1,7 +1,9 @@
+import { router } from "expo-router";
 import { useMemo, useState } from "react";
 import { Platform, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { AddButton } from "@/components/AddButton";
 import { CityMap } from "@/components/CityMap";
 import type { Pin } from "@/components/CityMap.shared";
 import { FeedList } from "@/components/Feed";
@@ -16,6 +18,14 @@ const layers: { label: string; value: Kind }[] = [
   { label: kinds.prayers.title, value: "prayers" },
   { label: kinds.churches.title, value: "churches" },
 ];
+
+/** What the map's plus starts on each layer. */
+const add: Record<Kind, { label: string; form: string }> = {
+  ministries: { label: "Start Ministering", form: "ministry" },
+  needs: { label: "Post a Need", form: "need" },
+  prayers: { label: "Post a Prayer", form: "prayer" },
+  churches: { label: "Register a church", form: "" },
+};
 
 export default function MapScreen() {
   const insets = useSafeAreaInsets();
@@ -67,6 +77,17 @@ export default function MapScreen() {
     >
       <View style={{ height: Math.max(280, Math.round(height * 0.42)) }}>
         <CityMap pins={pins} selectedId={picked?.id ?? null} onSelect={setSelected} />
+        <View style={{ position: "absolute", right: 16, bottom: 16 }}>
+          <AddButton
+            size={56}
+            label={add[kind].label}
+            onPress={() =>
+              kind === "churches"
+                ? router.push("/new-church")
+                : router.push({ pathname: "/new/[kind]", params: { kind: add[kind].form } })
+            }
+          />
+        </View>
       </View>
 
       <View className="gap-item px-margin pb-stack pt-item">

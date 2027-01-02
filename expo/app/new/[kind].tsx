@@ -1,3 +1,4 @@
+import { AUDIENCE_ERROR, AudienceChoice, type Audience } from "@/components/AudienceChoice";
 import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { FlatList, Pressable, Switch, Text, View } from "react-native";
@@ -252,6 +253,7 @@ function PostForm({
   const [city, setCity] = useState(editing?.city ?? me.city);
   const [zip, setZip] = useState(editing?.zip ?? me.zip);
   const [anonymous, setAnonymous] = useState(false);
+  const [audience, setAudience] = useState<Audience | null>(null);
   const [church, setChurch] = useState<Church | null>(null);
   const churchList = useFeed("churches").data?.churches;
   const [churchAsked, setChurchAsked] = useState(Boolean(churchParam) && kind === "prayer");
@@ -322,9 +324,15 @@ function PostForm({
   const iconError =
     kind === "need" && !editId && !needIcon ? "Choose the icon closest to your need." : "";
 
+  // A prayer sent to a church's wall already has its place, and an edit keeps the one it has.
+  const asksAudience = !editId && !church;
+  const audienceError = asksAudience && !audience ? AUDIENCE_ERROR : "";
+  const profileOnly = asksAudience && audience === "profile";
+  const sendAudience = asksAudience && audience ? { audience } : {};
+
   async function submit() {
     setTried(true);
-    if (iconError || titleError || bodyError || placeError) return;
+    if (iconError || titleError || bodyError || placeError || audienceError) return;
     setBusy(true);
     setError("");
     const place = { city: city.trim(), zip: zip.trim() };
@@ -350,6 +358,7 @@ function PostForm({
           ...place,
           ...(wayId ? { wayId } : {}),
           ...(verseRef.trim() ? { verseRef: verseRef.trim(), verseText: verseText.trim() } : {}),
+          ...sendAudience,
         });
       } else if (kind === "need") {
         await createNeed({
@@ -357,14 +366,16 @@ function PostForm({
           description: body.trim(),
           ...place,
           ...(needIcon ? { wayId: needIcon } : {}),
+          ...sendAudience,
         });
       } else {
         const made = await createPrayer({
           title: title.trim(),
           body: body.trim(),
           ...place,
-          anonymous,
+          anonymous: profileOnly ? false : anonymous,
           ...(church ? { churchId: church.id } : {}),
+          ...sendAudience,
         });
         if (made.pending) {
           refreshFeed("prayers");
@@ -377,7 +388,15 @@ function PostForm({
         }
       }
       refreshFeed(feedOf[kind]);
-      toast.show({ message: words.done });
+      if (profileOnly) {
+        await mine.reload();
+        toast.show({ message: "Posted to your profile only" });
+        router.replace("/you");
+        return;
+      }
+      toast.show({
+        message: audience === "church" ? "Posted for your church only" : words.done,
+      });
       router.replace(kind === "ministry" ? "/map" : kind === "need" ? "/needs" : "/prayers");
     } catch (failure) {
       if (failure instanceof ApiError && failure.status === 403 && kind === "need") {
@@ -458,7 +477,14 @@ function PostForm({
           />
         </>
       )}
-      {kind === "prayer" ? (
+      {asksAudience ? (
+        <AudienceChoice
+          value={audience}
+          onChange={setAudience}
+          error={tried ? audienceError || undefined : undefined}
+        />
+      ) : null}
+      {kind === "prayer" && !profileOnly ? (
         <View className="min-h-[56px] flex-row items-center gap-item">
           <View className="flex-1 gap-inline">
             <Note tone="plain">Post anonymously</Note>

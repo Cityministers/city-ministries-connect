@@ -21,7 +21,9 @@ export const Route = createFileRoute("/api/public/app-needs")({
           let query = supabase
             .from("user_needs")
             .select("id, owner_id, short_title, title, description, city, zip, lat, lng, category")
-            .eq("status", "active");
+            .eq("status", "active")
+            // A profile-only post stays off the boards, for its owner too.
+            .neq("audience", "profile");
           if (term) {
             // Needs are not tied to a church, so a church search looks everywhere.
             const by = input.by === "church" ? "any" : (input.by ?? "any");
@@ -74,10 +76,14 @@ export const Route = createFileRoute("/api/public/app-needs")({
           const { memberCountry, pinFor } = await import("@/lib/app-place.server");
           const country = await memberCountry(supabase, userId);
           const pin = await pinFor(input.city, input.zip, country);
+          const { audienceOf } = await import("@/lib/audience.server");
+          const where = await audienceOf(supabase, userId, input.audience);
           const { data: row, error } = await supabase
             .from("user_needs")
             .insert({
               owner_id: userId,
+              audience: where.audience,
+              audience_church_id: where.churchId,
               short_title: input.title,
               title: input.title,
               description: input.description,
@@ -94,7 +100,8 @@ export const Route = createFileRoute("/api/public/app-needs")({
 
           // Let neighbors in the same city or postal code know, as the website does.
           const { neighborsOf, notifyUser } = await import("@/lib/social.server");
-          for (const uid of await neighborsOf(input.city, input.zip)) {
+          // Only a public need is announced; a church-only or profile-only one stays where it was put.
+          for (const uid of where.audience === "public" ? await neighborsOf(input.city, input.zip) : []) {
             await notifyUser({
               userId: uid,
               actorId: userId,

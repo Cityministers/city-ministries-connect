@@ -93,6 +93,8 @@ import { Route as ApiPublicAppPlaceRouteImport } from './routes/api/public/app-p
 import { Route as ApiPublicAppPrayerAmenRouteImport } from './routes/api/public/app-prayer-amen'
 import { Route as ApiPublicAppPrayerCommentsRouteImport } from './routes/api/public/app-prayer-comments'
 import { Route as ApiPublicAppPrayersRouteImport } from './routes/api/public/app-prayers'
+import { Route as ApiPublicAppProfileEventsRouteImport } from './routes/api/public/app-profile-events'
+import { Route as ApiPublicAppProfilePostsRouteImport } from './routes/api/public/app-profile-posts'
 import { Route as ApiPublicAppQuickAskRouteImport } from './routes/api/public/app-quick-ask'
 import { Route as ApiPublicAppReportsRouteImport } from './routes/api/public/app-reports'
 import { Route as ApiPublicAppShotAmenRouteImport } from './routes/api/public/app-shot-amen'
@@ -540,6 +542,18 @@ const ApiPublicAppPrayersRoute = ApiPublicAppPrayersRouteImport.update({
   path: '/api/public/app-prayers',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicAppProfileEventsRoute =
+  ApiPublicAppProfileEventsRouteImport.update({
+    id: '/api/public/app-profile-events',
+    path: '/api/public/app-profile-events',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicAppProfilePostsRoute =
+  ApiPublicAppProfilePostsRouteImport.update({
+    id: '/api/public/app-profile-posts',
+    path: '/api/public/app-profile-posts',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicAppQuickAskRoute = ApiPublicAppQuickAskRouteImport.update({
   id: '/api/public/app-quick-ask',
   path: '/api/public/app-quick-ask',
@@ -707,6 +721,8 @@ export interface FileRoutesByFullPath {
   '/api/public/app-prayer-amen': typeof ApiPublicAppPrayerAmenRoute
   '/api/public/app-prayer-comments': typeof ApiPublicAppPrayerCommentsRoute
   '/api/public/app-prayers': typeof ApiPublicAppPrayersRoute
+  '/api/public/app-profile-events': typeof ApiPublicAppProfileEventsRoute
+  '/api/public/app-profile-posts': typeof ApiPublicAppProfilePostsRoute
   '/api/public/app-quick-ask': typeof ApiPublicAppQuickAskRoute
   '/api/public/app-reports': typeof ApiPublicAppReportsRoute
   '/api/public/app-shot-amen': typeof ApiPublicAppShotAmenRoute
@@ -807,6 +823,8 @@ export interface FileRoutesByTo {
   '/api/public/app-prayer-amen': typeof ApiPublicAppPrayerAmenRoute
   '/api/public/app-prayer-comments': typeof ApiPublicAppPrayerCommentsRoute
   '/api/public/app-prayers': typeof ApiPublicAppPrayersRoute
+  '/api/public/app-profile-events': typeof ApiPublicAppProfileEventsRoute
+  '/api/public/app-profile-posts': typeof ApiPublicAppProfilePostsRoute
   '/api/public/app-quick-ask': typeof ApiPublicAppQuickAskRoute
   '/api/public/app-reports': typeof ApiPublicAppReportsRoute
   '/api/public/app-shot-amen': typeof ApiPublicAppShotAmenRoute
@@ -909,6 +927,8 @@ export interface FileRoutesById {
   '/api/public/app-prayer-amen': typeof ApiPublicAppPrayerAmenRoute
   '/api/public/app-prayer-comments': typeof ApiPublicAppPrayerCommentsRoute
   '/api/public/app-prayers': typeof ApiPublicAppPrayersRoute
+  '/api/public/app-profile-events': typeof ApiPublicAppProfileEventsRoute
+  '/api/public/app-profile-posts': typeof ApiPublicAppProfilePostsRoute
   '/api/public/app-quick-ask': typeof ApiPublicAppQuickAskRoute
   '/api/public/app-reports': typeof ApiPublicAppReportsRoute
   '/api/public/app-shot-amen': typeof ApiPublicAppShotAmenRoute
@@ -1011,6 +1031,8 @@ export interface FileRouteTypes {
     | '/api/public/app-prayer-amen'
     | '/api/public/app-prayer-comments'
     | '/api/public/app-prayers'
+    | '/api/public/app-profile-events'
+    | '/api/public/app-profile-posts'
     | '/api/public/app-quick-ask'
     | '/api/public/app-reports'
     | '/api/public/app-shot-amen'
@@ -1111,6 +1133,8 @@ export interface FileRouteTypes {
     | '/api/public/app-prayer-amen'
     | '/api/public/app-prayer-comments'
     | '/api/public/app-prayers'
+    | '/api/public/app-profile-events'
+    | '/api/public/app-profile-posts'
     | '/api/public/app-quick-ask'
     | '/api/public/app-reports'
     | '/api/public/app-shot-amen'
@@ -1212,6 +1236,8 @@ export interface FileRouteTypes {
     | '/api/public/app-prayer-amen'
     | '/api/public/app-prayer-comments'
     | '/api/public/app-prayers'
+    | '/api/public/app-profile-events'
+    | '/api/public/app-profile-posts'
     | '/api/public/app-quick-ask'
     | '/api/public/app-reports'
     | '/api/public/app-shot-amen'
@@ -1300,6 +1326,8 @@ export interface RootRouteChildren {
   ApiPublicAppPrayerAmenRoute: typeof ApiPublicAppPrayerAmenRoute
   ApiPublicAppPrayerCommentsRoute: typeof ApiPublicAppPrayerCommentsRoute
   ApiPublicAppPrayersRoute: typeof ApiPublicAppPrayersRoute
+  ApiPublicAppProfileEventsRoute: typeof ApiPublicAppProfileEventsRoute
+  ApiPublicAppProfilePostsRoute: typeof ApiPublicAppProfilePostsRoute
   ApiPublicAppQuickAskRoute: typeof ApiPublicAppQuickAskRoute
   ApiPublicAppReportsRoute: typeof ApiPublicAppReportsRoute
   ApiPublicAppShotAmenRoute: typeof ApiPublicAppShotAmenRoute
@@ -1907,6 +1935,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicAppPrayersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/app-profile-events': {
+      id: '/api/public/app-profile-events'
+      path: '/api/public/app-profile-events'
+      fullPath: '/api/public/app-profile-events'
+      preLoaderRoute: typeof ApiPublicAppProfileEventsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/app-profile-posts': {
+      id: '/api/public/app-profile-posts'
+      path: '/api/public/app-profile-posts'
+      fullPath: '/api/public/app-profile-posts'
+      preLoaderRoute: typeof ApiPublicAppProfilePostsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/app-quick-ask': {
       id: '/api/public/app-quick-ask'
       path: '/api/public/app-quick-ask'
@@ -2125,6 +2167,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicAppPrayerAmenRoute: ApiPublicAppPrayerAmenRoute,
   ApiPublicAppPrayerCommentsRoute: ApiPublicAppPrayerCommentsRoute,
   ApiPublicAppPrayersRoute: ApiPublicAppPrayersRoute,
+  ApiPublicAppProfileEventsRoute: ApiPublicAppProfileEventsRoute,
+  ApiPublicAppProfilePostsRoute: ApiPublicAppProfilePostsRoute,
   ApiPublicAppQuickAskRoute: ApiPublicAppQuickAskRoute,
   ApiPublicAppReportsRoute: ApiPublicAppReportsRoute,
   ApiPublicAppShotAmenRoute: ApiPublicAppShotAmenRoute,

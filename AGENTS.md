@@ -48,3 +48,4 @@
 - Shot Amens, comments and messages are server-only (`app-shot-*`); `on_home` gates the home row only.
 - Uploads pass `media-scan.server.ts`; hearts only via `agreements.server.ts`.
 - Message photos and videos: private `message-media` bucket under `<conversation id>/`, stored and signed only by `src/lib/message-media.server.ts` after participant, block and picture checks.
+- Post `audience` is enforced by restrictive row-level security; profile-only posts and `profile_events` reach others only via `listProfilePosts` (privileged, after block check). Never add a second foreign key to `churches` on a post table: it breaks `churches(...)` embeds.

@@ -232,6 +232,8 @@ export type Database = {
       church_free_items: {
         Row: {
           anonymous: boolean
+          audience: string
+          audience_church_id: string | null
           church_id: string | null
           city: string
           created_at: string
@@ -247,6 +249,8 @@ export type Database = {
         ComputedFields: never
         Insert: {
           anonymous?: boolean
+          audience?: string
+          audience_church_id?: string | null
           church_id?: string | null
           city?: string
           created_at?: string
@@ -261,6 +265,8 @@ export type Database = {
         }
         Update: {
           anonymous?: boolean
+          audience?: string
+          audience_church_id?: string | null
           church_id?: string | null
           city?: string
           created_at?: string
@@ -563,6 +569,8 @@ export type Database = {
       }
       community_events: {
         Row: {
+          audience: string
+          audience_church_id: string | null
           church_id: string
           city: string
           created_at: string
@@ -579,6 +587,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          audience?: string
+          audience_church_id?: string | null
           church_id: string
           city: string
           created_at?: string
@@ -594,6 +604,8 @@ export type Database = {
           zip: string
         }
         Update: {
+          audience?: string
+          audience_church_id?: string | null
           church_id?: string
           city?: string
           created_at?: string
@@ -1538,6 +1550,8 @@ export type Database = {
       prayers: {
         Row: {
           anonymous: boolean
+          audience: string
+          audience_church_id: string | null
           body: string
           church_id: string | null
           city: string
@@ -1556,6 +1570,8 @@ export type Database = {
         ComputedFields: never
         Insert: {
           anonymous?: boolean
+          audience?: string
+          audience_church_id?: string | null
           body?: string
           church_id?: string | null
           city?: string
@@ -1573,6 +1589,8 @@ export type Database = {
         }
         Update: {
           anonymous?: boolean
+          audience?: string
+          audience_church_id?: string | null
           body?: string
           church_id?: string | null
           city?: string
@@ -1594,6 +1612,60 @@ export type Database = {
             columns: ["church_id"]
             isOneToOne: false
             referencedRelation: "churches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profile_events: {
+        Row: {
+          city: string
+          created_at: string
+          description: string
+          id: string
+          owner_id: string
+          starts_at: string
+          status: string
+          time_zone: string
+          title: string
+          updated_at: string
+          venue: string
+          zip: string
+        }
+        ComputedFields: never
+        Insert: {
+          city?: string
+          created_at?: string
+          description?: string
+          id?: string
+          owner_id: string
+          starts_at: string
+          status?: string
+          time_zone: string
+          title: string
+          updated_at?: string
+          venue?: string
+          zip?: string
+        }
+        Update: {
+          city?: string
+          created_at?: string
+          description?: string
+          id?: string
+          owner_id?: string
+          starts_at?: string
+          status?: string
+          time_zone?: string
+          title?: string
+          updated_at?: string
+          venue?: string
+          zip?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profile_events_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -2019,6 +2091,8 @@ export type Database = {
       }
       user_ministries: {
         Row: {
+          audience: string
+          audience_church_id: string | null
           avatar_url: string | null
           city: string
           country_code: string
@@ -2040,6 +2114,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          audience?: string
+          audience_church_id?: string | null
           avatar_url?: string | null
           city: string
           country_code?: string
@@ -2060,6 +2136,8 @@ export type Database = {
           zip?: string
         }
         Update: {
+          audience?: string
+          audience_church_id?: string | null
           avatar_url?: string | null
           city?: string
           country_code?: string
@@ -2083,6 +2161,8 @@ export type Database = {
       }
       user_needs: {
         Row: {
+          audience: string
+          audience_church_id: string | null
           avatar_url: string | null
           category: string | null
           city: string
@@ -2104,6 +2184,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          audience?: string
+          audience_church_id?: string | null
           avatar_url?: string | null
           category?: string | null
           city?: string
@@ -2124,6 +2206,8 @@ export type Database = {
           zip?: string
         }
         Update: {
+          audience?: string
+          audience_church_id?: string | null
           avatar_url?: string | null
           category?: string | null
           city?: string
@@ -2345,6 +2429,7 @@ export type Database = {
           reviews: number
         }[]
       }
+      in_church_audience: { Args: { _church_id: string }; Returns: boolean }
       is_church_insider: { Args: { _church_id: string }; Returns: boolean }
       is_church_moderator: {
         Args: { _church_id: string; _user_id: string }

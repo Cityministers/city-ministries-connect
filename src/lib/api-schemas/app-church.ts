@@ -1,3 +1,4 @@
+import { Audience } from "./app-audience";
 import { z } from "zod/v4";
 
 import { AppChurch } from "./app-feed";
@@ -184,6 +185,8 @@ export const NewFreeItem = z.object({
     .max(Math.ceil(FREE_LIMITS.photoBytes / 3) * 4),
   /** The giver's name and picture stay off the item. */
   anonymous: z.boolean().optional(),
+  /** Who sees it; left out, everyone. "church" puts it on the giver's Home Church board. */
+  audience: Audience.optional(),
 });
 
 /** Who an item says it is from: nobody, when it was given anonymously. */

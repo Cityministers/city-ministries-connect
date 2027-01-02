@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useCallback } from "react";
 
 import { ShotCard } from "@/components/ShotShelf";
@@ -55,6 +55,7 @@ export default function StoriesPage() {
           filters={filters}
           label="Search stories"
           autoFocus={focus === "search"}
+          add={{ label: "Add a story", onPress: () => router.push("/shots/new") }}
         />
       }
       renderCard={(item, cardWidth) => (

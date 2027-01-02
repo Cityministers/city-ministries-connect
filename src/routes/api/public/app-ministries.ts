@@ -17,7 +17,9 @@ export const Route = createFileRoute("/api/public/app-ministries")({
           let query = supabase
             .from("user_ministries")
             .select("id, owner_id, short_title, title, description, city, zip, lat, lng, icon_id, motivation_ref, motivation_text")
-            .eq("status", "active");
+            .eq("status", "active")
+            // A profile-only post stays off the boards, for its owner too.
+            .neq("audience", "profile");
           // A signed-in member never sees posts from someone they blocked.
           const { blockedBy } = await import("@/lib/blocks.server");
           const hidden = exceptOwners(await blockedBy(supabase, userId));
@@ -54,10 +56,14 @@ export const Route = createFileRoute("/api/public/app-ministries")({
           const { memberCountry, pinFor } = await import("@/lib/app-place.server");
           const country = await memberCountry(supabase, userId);
           const pin = await pinFor(input.city, input.zip, country);
+          const { audienceOf } = await import("@/lib/audience.server");
+          const where = await audienceOf(supabase, userId, input.audience);
           const { data: row, error } = await supabase
             .from("user_ministries")
             .insert({
               owner_id: userId,
+              audience: where.audience,
+              audience_church_id: where.churchId,
               short_title: input.title,
               title: input.title,
               description: input.description,

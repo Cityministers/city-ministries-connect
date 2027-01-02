@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useCallback } from "react";
 
 import { FreeCard, SampleFreeCard } from "@/components/FreeShelf";
@@ -64,6 +64,7 @@ export default function FreePage() {
           filters={filters}
           label="Search free items"
           autoFocus={focus === "search"}
+          add={{ label: "Post free item", onPress: () => router.push("/free/new") }}
         />
       }
       renderCard={(item) =>

@@ -9,6 +9,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { AddButton } from "@/components/AddButton";
 import { Action, Note, TextLink } from "@/components/Form";
 import { SearchField } from "@/components/SearchField";
 import type { SearchBy } from "@/lib/feed";
@@ -26,6 +27,7 @@ export function SectionSearch({
   filters,
   label,
   autoFocus = false,
+  add,
 }: {
   text: string;
   onText: (text: string) => void;
@@ -34,18 +36,25 @@ export function SectionSearch({
   filters: readonly SectionFilter[];
   label: string;
   autoFocus?: boolean;
+  /** The round plus beside the search field, starting a new post of this kind. */
+  add?: { label: string; onPress: () => void };
 }) {
   const colors = useThemeColors();
   const current = filters.find((filter) => filter.value === by) ?? filters[0]!;
   return (
     <View className="gap-item pb-inset">
-      <SearchField
-        value={text}
-        onChange={onText}
-        placeholder={current.hint}
-        label={label}
-        autoFocus={autoFocus}
-      />
+      <View className="flex-row items-center gap-stack">
+        <View className="flex-1">
+          <SearchField
+            value={text}
+            onChange={onText}
+            placeholder={current.hint}
+            label={label}
+            autoFocus={autoFocus}
+          />
+        </View>
+        {add ? <AddButton label={add.label} onPress={add.onPress} size={52} /> : null}
+      </View>
       <View
         className="flex-row flex-wrap gap-stack"
         accessibilityRole="radiogroup"

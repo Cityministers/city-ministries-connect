@@ -10,6 +10,7 @@ import { AuthGate } from "@/components/AuthGate";
 import { ContactFace } from "@/components/ContactFace";
 import { Action, Heading, Note, TextLink } from "@/components/Form";
 import { KindBadge } from "@/components/KindBadge";
+import { ProfilePosts } from "@/components/ProfilePosts";
 import { useToast } from "@/components/ui/Toast";
 import {
   closeFreeItem,
@@ -401,6 +402,7 @@ function Account({ me }: { me: Me }) {
 
   const footer = (
     <View className="mt-group gap-item px-margin">
+      <ProfilePosts person={`u.${me.id}`} mine />
       <View className="flex-row gap-group">
         <TextLink label="Terms" onPress={() => open(home.data?.termsUrl)} />
         <TextLink label="Privacy Policy" onPress={() => open(home.data?.privacyUrl)} />

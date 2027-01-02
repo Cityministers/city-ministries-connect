@@ -34,7 +34,7 @@ export const Route = createFileRoute("/api/public/app-free-items")({
             .select("id, owner_id, church_id, title, description, photo_path, city, zip, anonymous, created_at")
             .eq("status", "active");
           // A church's own board is on its page, not on the shelf; one of its items still opens by id.
-          if (!input.id) query = query.is("church_id", null);
+          if (!input.id) query = query.is("church_id", null).neq("audience", "profile");
           const { blockedBy } = await import("@/lib/blocks.server");
           const hidden = exceptOwners(await blockedBy(supabase, userId));
           if (hidden) query = query.not("owner_id", "in", hidden);
@@ -133,11 +133,15 @@ export const Route = createFileRoute("/api/public/app-free-items")({
           let city = "";
           let zip = "";
           let church: { owner_id: string; name: string } | null = null;
-          if (input.churchId) {
+          // "Church only" puts the item on the giver's Home Church board, under that board's own rules.
+          const { audienceOf } = await import("@/lib/audience.server");
+          const where = await audienceOf(supabase, userId, input.churchId ? undefined : input.audience);
+          const churchId = input.churchId ?? where.churchId ?? undefined;
+          if (churchId) {
             const { data } = await supabase
               .from("churches")
               .select("owner_id, name")
-              .eq("id", input.churchId)
+              .eq("id", churchId)
               .eq("status", "active")
               .maybeSingle();
             if (!data) throw apiError(404, "This church is no longer listed.");
@@ -155,7 +159,8 @@ export const Route = createFileRoute("/api/public/app-free-items")({
           const { data, error } = await supabase
             .from("church_free_items")
             .insert({
-              church_id: input.churchId ?? null,
+              church_id: churchId ?? null,
+              audience: where.audience === "profile" ? "profile" : "public",
               owner_id: userId,
               title: input.title,
               description: input.description,
@@ -180,7 +185,7 @@ export const Route = createFileRoute("/api/public/app-free-items")({
               kind: "church_post",
               title: "Someone wants to give something away",
               body: `"${input.title}" is waiting for your approval on ${church.name}'s Free board.`,
-              link: `/church/${input.churchId}`,
+              link: `/church/${churchId}`,
             });
           }
           return { id: data.id, pending: status === "pending" };

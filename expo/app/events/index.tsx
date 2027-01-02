@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useCallback } from "react";
 
 import { EventCard } from "@/components/EventShelf";
@@ -56,6 +56,7 @@ export default function EventsPage() {
           filters={filters}
           label="Search community events"
           autoFocus={focus === "search"}
+          add={{ label: "Post community event", onPress: () => router.push("/events/new") }}
         />
       }
       renderCard={(item, cardWidth) => <EventCard item={item} width={cardWidth} />}

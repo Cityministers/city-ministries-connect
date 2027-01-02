@@ -1,3 +1,4 @@
+import { EventAudience } from "./app-audience";
 import { z } from "zod/v4";
 
 /**
@@ -51,6 +52,8 @@ export const EventInput = z.object({
   venue: z.string().trim().min(1).max(200),
   city: z.string().trim().min(1).max(100),
   zip: z.string().trim().min(1).max(20),
+  /** Everyone, or only the hosting church's people; left out, everyone. */
+  audience: EventAudience.optional(),
 });
 export const EventMedia = z.object({ id: z.uuid(), video: z.boolean(), url: z.string() });
 export const CommunityEvent = z.object({

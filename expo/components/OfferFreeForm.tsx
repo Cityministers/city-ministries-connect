@@ -4,6 +4,7 @@ import { SymbolView } from "expo-symbols";
 import { useState } from "react";
 import { ActivityIndicator, Pressable, Switch, Text, View } from "react-native";
 
+import { AUDIENCE_ERROR, AudienceChoice, type Audience } from "@/components/AudienceChoice";
 import { Action, Field, FormScreen, Heading, Note, TextLink } from "@/components/Form";
 import { useToast } from "@/components/ui/Toast";
 import { ApiError, offerFreeItem } from "@/lib/api.gen";
@@ -26,6 +27,10 @@ export function OfferFreeForm({ churchId }: { churchId?: string }) {
   const [tried, setTried] = useState(false);
   const [error, setError] = useState("");
   const [anonymous, setAnonymous] = useState(false);
+  // Opened from a church's page, the item already has its board.
+  const [audience, setAudience] = useState<Audience | null>(null);
+  const audienceError = !churchId && !audience ? AUDIENCE_ERROR : "";
+  const profileOnly = !churchId && audience === "profile";
 
   const titleError =
     title.trim().length < freeLimits.title.min ? "Say what you are giving away." : "";
@@ -49,7 +54,7 @@ export function OfferFreeForm({ churchId }: { churchId?: string }) {
   async function send() {
     setTried(true);
     // No photo, no post.
-    if (titleError || !photo) return;
+    if (titleError || !photo || audienceError) return;
     setBusy(true);
     setError("");
     try {
@@ -58,10 +63,15 @@ export function OfferFreeForm({ churchId }: { churchId?: string }) {
         title: title.trim(),
         description: description.trim(),
         photo: photo.base64,
-        ...(anonymous ? { anonymous: true } : {}),
+        ...(anonymous && !profileOnly ? { anonymous: true } : {}),
+        ...(!churchId && audience ? { audience } : {}),
       });
       toast.show({
-        message: made.pending ? "Sent to the church for approval" : "Your item is listed",
+        message: made.pending
+          ? "Sent to the church for approval"
+          : profileOnly
+            ? "Posted to your profile only"
+            : "Your item is listed",
       });
       router.back();
     } catch (failure) {
@@ -70,7 +80,7 @@ export function OfferFreeForm({ churchId }: { churchId?: string }) {
         status === 403
           ? failure instanceof ApiError && /confirm/i.test(JSON.stringify(failure.body ?? ""))
             ? "Confirm your email before posting a free item. Open the link we emailed you, then try again."
-            : "Only members of this church can offer something here."
+            : "Only members of this church can offer something on its Free board."
           : status === 404
             ? "This church is no longer listed."
             : status === 503
@@ -174,6 +184,14 @@ export function OfferFreeForm({ churchId }: { churchId?: string }) {
         multiline
         max={freeLimits.description}
       />
+      {churchId ? null : (
+        <AudienceChoice
+          value={audience}
+          onChange={setAudience}
+          error={tried ? audienceError || undefined : undefined}
+        />
+      )}
+      {profileOnly ? null : (
       <View className="min-h-[56px] flex-row items-center gap-item rounded-control bg-secondary px-inset py-stack">
         <View className="flex-1">
           <Note tone="plain">Give anonymously</Note>
@@ -190,6 +208,7 @@ export function OfferFreeForm({ churchId }: { churchId?: string }) {
           trackColor={{ true: colors.primary }}
         />
       </View>
+      )}
       {error ? <Note tone="error">{error}</Note> : null}
       <Action label="List this item" onPress={() => void send()} busy={busy} />
     </FormScreen>

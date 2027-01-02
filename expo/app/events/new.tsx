@@ -1,26 +1,31 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
+import { AUDIENCE_ERROR, AudienceChoice, type Audience } from "@/components/AudienceChoice";
 import { AuthGate } from "@/components/AuthGate";
 import { Action, Field, FormScreen, Heading, Note } from "@/components/Form";
 import {
   ApiError,
   createCommunityEvent,
+  createProfileEvent,
   editCommunityEvent,
   getCommunityEvent,
   listEventHosts,
   type ListEventHostsOutput,
 } from "@/lib/api.gen";
+import { useToast } from "@/components/ui/Toast";
 import { fonts } from "@/lib/kinds";
 import { useThemeColors } from "@/lib/theme";
 function EventForm() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const colors = useThemeColors();
+  const toast = useToast();
   const [hosts, setHosts] = useState<ListEventHostsOutput["churches"] | null>(null);
   const [failed, setFailed] = useState(false);
   const [retry, setRetry] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [audience, setAudience] = useState<Audience | null>(null);
   const [form, setForm] = useState({
     churchId: "",
     title: "",
@@ -72,6 +77,10 @@ function EventForm() {
   }, [id, retry]);
   async function save() {
     setError("");
+    if (!id && !personal && !audience) {
+      setError(AUDIENCE_ERROR);
+      return;
+    }
     if (!form.title.trim() || !form.venue.trim() || !form.city.trim() || !form.zip.trim()) {
       setError("Add a title, venue, city and ZIP code.");
       return;
@@ -82,9 +91,20 @@ function EventForm() {
     }
     setBusy(true);
     try {
+      if (personal) {
+        // An event of the member's own: on their profile, never in Community events or on a church page.
+        const { churchId: _church, ...own } = form;
+        await createProfileEvent(own);
+        toast.show({ message: "Posted to your profile only" });
+        router.replace("/you");
+        return;
+      }
       const result = id
         ? await editCommunityEvent({ ...form, id })
-        : await createCommunityEvent(form);
+        : await createCommunityEvent({
+            ...form,
+            ...(audience === "church" ? { audience: "church" as const } : { audience: "public" as const }),
+          });
       // A new event goes on to its photos and videos; an edited one back to its page.
       router.replace(
         id
@@ -94,7 +114,7 @@ function EventForm() {
     } catch (e) {
       setError(
         e instanceof ApiError && e.status === 403
-          ? "Only the owner of a church approved for events can post here."
+          ? "Only the owner of a church approved for events can post here. You can still put it on your own profile."
           : e instanceof ApiError && e.status === 400
             ? "Check your fields and choose a valid future date, time and time zone."
             : "Your event wasn’t saved. Please try again.",
@@ -103,11 +123,13 @@ function EventForm() {
       setBusy(false);
     }
   }
+  // With no approved church, or when the member chooses it, the event is their own.
+  const personal = !id && (hosts?.length === 0 || audience === "profile");
   const update = (key: keyof typeof form, value: string) =>
     setForm((f) => ({ ...f, [key]: value }));
   return (
     <FormScreen>
-      <Heading>{id ? "Edit event" : "Post community event"}</Heading>
+      <Heading>{id ? "Edit event" : personal ? "Add an event" : "Post community event"}</Heading>
       {failed ? (
         <>
           <Note>We couldn’t load your churches.</Note>
@@ -118,7 +140,7 @@ function EventForm() {
           <View className="h-[52px] rounded-control bg-muted" />
           <View className="h-[132px] rounded-control bg-muted" />
         </View>
-      ) : hosts.length === 0 ? (
+      ) : hosts.length === 0 && id ? (
         <>
           <Note>
             Only the owner of a church personally approved by City Ministers can post community
@@ -135,8 +157,20 @@ function EventForm() {
         </>
       ) : (
         <>
-          <Note>Hosting church</Note>
-          {hosts.map((h) => (
+          {id ? null : hosts.length === 0 ? (
+            <Note>
+              This event goes on your own profile. Public and church events are posted by churches
+              approved by City Ministers.
+            </Note>
+          ) : (
+            <AudienceChoice
+              value={audience}
+              onChange={setAudience}
+              churchName={hosts.find((h) => h.id === form.churchId)?.name}
+            />
+          )}
+          {personal ? null : <Note>Hosting church</Note>}
+          {(personal ? [] : hosts).map((h) => (
             <Pressable
               key={h.id}
               accessibilityRole="radio"
@@ -197,7 +231,7 @@ function EventForm() {
           />
           {error ? <Note tone="error">{error}</Note> : null}
           <Action
-            label={id ? "Save event" : "Publish event"}
+            label={id ? "Save event" : personal ? "Add to my profile" : "Publish event"}
             busy={busy}
             onPress={() => void save()}
           />
