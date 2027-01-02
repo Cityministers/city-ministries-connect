@@ -46,4 +46,4 @@
 - A member-owned table must cascade from `profiles`/`auth.users` or be cleared in `src/lib/account.server.ts`; stores require account deletion to remove everything.
 - Church details and media change only through `ownedChurch` (owner only). App samples hang off `SHOW_SAMPLES`.
 - Shot Amens, comments and messages are server-only (`app-shot-*`); `on_home` gates the home row only.
-- Uploads pass `media-scan.server.ts` before storing; hearts only via `agreements.server.ts`; anonymous givers masked server-side (`giverShown`, `anonymousGivers`).
+- Uploads pass `media-scan.server.ts`; hearts only via `agreements.server.ts`.
